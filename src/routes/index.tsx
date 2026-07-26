@@ -112,7 +112,7 @@ function Home() {
       </section>
 
       {/* FEATURES */}
-      <section className="mx-auto max-w-7xl px-6 py-24">
+      <section id="features" className="mx-auto max-w-7xl px-6 py-24 scroll-mt-20">
         <div className="text-center mb-16">
           <div className="text-sm text-accent font-medium mb-3">EVERYTHING YOU NEED</div>
           <h2 className="text-4xl md:text-5xl font-bold tracking-tight">Ship faster on any codebase</h2>
