@@ -17,11 +17,16 @@ export const Route = createFileRoute("/analyze")({
   component: Analyze,
 });
 
+const GITHUB_URL_RE = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/i;
+
 function Analyze() {
   const [url, setUrl] = useState("https://github.com/vercel/next.js");
   const [running, setRunning] = useState(false);
   const [step, setStep] = useState(0);
   const navigate = useNavigate();
+
+  const isValid = GITHUB_URL_RE.test(url.trim());
+  const showError = url.length > 0 && !isValid;
 
   useEffect(() => {
     if (!running) return;
@@ -44,18 +49,24 @@ function Analyze() {
           <p className="text-muted-foreground mt-3">Paste any public GitHub URL. We'll do the rest.</p>
         </div>
 
-        <div className="glass-strong rounded-2xl p-2">
+        <div className={`glass-strong rounded-2xl p-2 transition-colors ${showError ? "ring-1 ring-danger/60" : ""}`}>
           <div className="flex items-center gap-2 p-2">
             <div className="pl-3"><Github className="w-5 h-5 text-muted-foreground" /></div>
             <Input value={url} onChange={(e) => setUrl(e.target.value)} disabled={running}
               placeholder="https://github.com/owner/repo"
               className="h-12 border-0 bg-transparent text-base focus-visible:ring-0 shadow-none" />
-            <Button onClick={() => { setRunning(true); setStep(0); }} disabled={running}
-              className="h-12 px-6 gradient-primary text-white border-0">
+            <Button
+              onClick={() => { if (isValid) { setRunning(true); setStep(0); } }}
+              disabled={running || !isValid}
+              className="h-12 px-6 gradient-primary text-white border-0 disabled:opacity-50"
+            >
               {running ? <Loader2 className="w-4 h-4 animate-spin" /> : "Analyze"}
             </Button>
           </div>
         </div>
+        {showError && (
+          <p className="text-xs text-danger mt-2 pl-2">Enter a valid GitHub URL like https://github.com/owner/repo</p>
+        )}
 
         <AnimatePresence>
           {running && (

@@ -1,5 +1,8 @@
 import { Logo } from "./Logo";
 
+const productLinks = ["Features", "Pricing", "Changelog", "Roadmap"];
+const companyLinks = ["About", "Blog", "Careers", "Contact"];
+
 export function Footer() {
   return (
     <footer className="border-t border-border/60 mt-20">
@@ -13,13 +16,21 @@ export function Footer() {
         <div>
           <h4 className="font-medium text-sm mb-3">Product</h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li>Features</li><li>Pricing</li><li>Changelog</li><li>Roadmap</li>
+            {productLinks.map((l) => (
+              <li key={l}>
+                <a href="#" className="hover:text-foreground transition-colors">{l}</a>
+              </li>
+            ))}
           </ul>
         </div>
         <div>
           <h4 className="font-medium text-sm mb-3">Company</h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li>About</li><li>Blog</li><li>Careers</li><li>Contact</li>
+            {companyLinks.map((l) => (
+              <li key={l}>
+                <a href="#" className="hover:text-foreground transition-colors">{l}</a>
+              </li>
+            ))}
           </ul>
         </div>
       </div>
