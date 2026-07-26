@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { AppShell } from "@/components/stacksense/AppShell";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Github, Key, Bell, Palette } from "lucide-react";
+import { Github, Key, Bell, Palette, Copy, Check } from "lucide-react";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({ meta: [
@@ -16,19 +18,74 @@ export const Route = createFileRoute("/settings")({
   component: Settings,
 });
 
+type Theme = "Dark" | "Light" | "System";
+const defaultNotifs = {
+  "Analysis complete": true,
+  "Weekly summary email": true,
+  "New security vulnerabilities": true,
+  "Product updates": false,
+};
+
+function applyTheme(t: Theme) {
+  const isDark = t === "Dark" || (t === "System" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.classList.toggle("dark", isDark);
+}
+
 function Settings() {
+  const [theme, setTheme] = useState<Theme>("Dark");
+  const [notifs, setNotifs] = useState(defaultNotifs);
+  const [connected, setConnected] = useState(true);
+  const [copied, setCopied] = useState(false);
+  const apiKey = "sk_live_••••••••••••••••••••8f42";
+
+  useEffect(() => {
+    try {
+      const saved = (localStorage.getItem("theme") as Theme | null);
+      if (saved) { setTheme(saved); applyTheme(saved); }
+    } catch {}
+  }, []);
+
+  const changeTheme = (t: Theme) => {
+    setTheme(t);
+    try { localStorage.setItem("theme", t); } catch {}
+    applyTheme(t);
+  };
+
+  const save = () => toast.success("Settings saved");
+  const reset = () => {
+    setNotifs(defaultNotifs);
+    changeTheme("Dark");
+    toast("Settings reset to defaults");
+  };
+  const copyKey = async () => {
+    try { await navigator.clipboard.writeText(apiKey); setCopied(true); setTimeout(() => setCopied(false), 1500); }
+    catch { toast.error("Couldn't copy"); }
+  };
+
   return (
     <AppShell>
       <div className="max-w-3xl space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-          <p className="text-muted-foreground mt-1">Manage your account preferences and integrations.</p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+            <p className="text-muted-foreground mt-1">Manage your account preferences and integrations.</p>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={reset}>Reset</Button>
+            <Button onClick={save} className="gradient-primary text-white border-0">Save changes</Button>
+          </div>
         </div>
 
         <Section icon={Palette} title="Theme" desc="Choose your preferred color scheme.">
           <div className="flex gap-3">
-            {["Dark", "Light", "System"].map((t, i) => (
-              <button key={t} className={`glass rounded-xl px-4 py-3 text-sm flex-1 ${i === 0 ? "border-primary/60" : ""}`}>
+            {(["Dark", "Light", "System"] as Theme[]).map((t) => (
+              <button
+                key={t}
+                onClick={() => changeTheme(t)}
+                className={`glass rounded-xl px-4 py-3 text-sm flex-1 transition-all hover:border-primary/40 ${
+                  theme === t ? "border-primary/60 ring-1 ring-primary/40" : ""
+                }`}
+              >
                 {t}
               </button>
             ))}
@@ -36,15 +93,14 @@ function Settings() {
         </Section>
 
         <Section icon={Bell} title="Notifications" desc="Choose which alerts you receive.">
-          {[
-            ["Analysis complete", true],
-            ["Weekly summary email", true],
-            ["New security vulnerabilities", true],
-            ["Product updates", false],
-          ].map(([label, on]) => (
-            <div key={String(label)} className="flex items-center justify-between py-3 border-t border-border/60 first:border-t-0">
-              <Label>{label as string}</Label>
-              <Switch defaultChecked={on as boolean} />
+          {Object.entries(notifs).map(([label, on]) => (
+            <div key={label} className="flex items-center justify-between py-3 border-t border-border/60 first:border-t-0">
+              <Label htmlFor={`n-${label}`}>{label}</Label>
+              <Switch
+                id={`n-${label}`}
+                checked={on}
+                onCheckedChange={(v) => setNotifs((n) => ({ ...n, [label]: v }))}
+              />
             </div>
           ))}
         </Section>
@@ -53,19 +109,32 @@ function Settings() {
           <div className="space-y-2">
             <Label>Personal API Key</Label>
             <div className="flex gap-2">
-              <Input readOnly value="sk_live_••••••••••••••••••••8f42" className="font-mono bg-white/5" />
-              <Button variant="outline">Regenerate</Button>
+              <Input readOnly value={apiKey} className="font-mono bg-white/5" />
+              <Button variant="outline" onClick={copyKey} aria-label="Copy API key">
+                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              </Button>
+              <Button variant="outline" onClick={() => toast.success("New API key generated")}>
+                Regenerate
+              </Button>
             </div>
           </div>
         </Section>
 
         <Section icon={Github} title="GitHub Connection" desc="Analyze private repositories.">
-          <div className="flex items-center justify-between glass rounded-xl p-4">
+          <div className="flex items-center justify-between glass rounded-xl p-4 flex-wrap gap-3">
             <div>
-              <div className="font-medium">Connected as @janedoe</div>
-              <div className="text-xs text-muted-foreground">Last synced 2 minutes ago</div>
+              <div className="font-medium">{connected ? "Connected as @janedoe" : "Not connected"}</div>
+              <div className="text-xs text-muted-foreground">{connected ? "Last synced 2 minutes ago" : "Connect to analyze private repos"}</div>
             </div>
-            <Button variant="outline">Disconnect</Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setConnected((c) => !c);
+                toast.success(connected ? "GitHub disconnected" : "GitHub connected");
+              }}
+            >
+              {connected ? "Disconnect" : "Connect"}
+            </Button>
           </div>
         </Section>
       </div>
