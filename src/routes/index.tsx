@@ -38,6 +38,21 @@ function Home() {
         <div className="absolute inset-0 -z-10" style={{ background: "var(--gradient-hero)" }} />
         <div className="absolute inset-0 -z-10 opacity-40"
           style={{ backgroundImage: "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.08) 1px, transparent 0)", backgroundSize: "40px 40px" }} />
+        {/* Floating orbs */}
+        <motion.div
+          aria-hidden
+          className="absolute -top-24 -left-24 w-96 h-96 rounded-full -z-10 blur-3xl opacity-30"
+          style={{ background: "var(--gradient-primary)" }}
+          animate={{ y: [0, 30, 0], x: [0, 20, 0] }}
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          aria-hidden
+          className="absolute top-40 -right-24 w-80 h-80 rounded-full -z-10 blur-3xl opacity-20"
+          style={{ background: "var(--gradient-primary)" }}
+          animate={{ y: [0, -25, 0], x: [0, -15, 0] }}
+          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+        />
         <div className="mx-auto max-w-7xl px-6 pt-24 pb-32 text-center">
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
             className="inline-flex items-center gap-2 glass rounded-full px-4 py-1.5 mb-8 text-xs">
@@ -60,7 +75,12 @@ function Home() {
                 Get started <ArrowRight className="ml-1 w-4 h-4" />
               </Button>
             </Link>
-            <Button size="lg" variant="outline" className="h-12 px-6 border-border/60 bg-white/5 backdrop-blur">
+            <Button
+              size="lg"
+              variant="outline"
+              className="h-12 px-6 border-border/60 bg-white/5 backdrop-blur"
+              onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })}
+            >
               Learn more
             </Button>
           </motion.div>

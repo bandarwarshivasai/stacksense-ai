@@ -1,19 +1,35 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./Logo";
 
+const links = [
+  { to: "/" as const, label: "Home" },
+  { to: "/dashboard" as const, label: "Dashboard" },
+  { to: "/analyze" as const, label: "Analyze" },
+  { to: "/chat" as const, label: "AI Chat" },
+];
+
 export function Navbar() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
     <header className="sticky top-0 z-50 w-full">
       <div className="glass-strong border-b border-border/60">
         <div className="mx-auto max-w-7xl px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-8">
             <Logo />
-            <nav className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
-              <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
-              <Link to="/dashboard" className="hover:text-foreground transition-colors">Dashboard</Link>
-              <Link to="/analyze" className="hover:text-foreground transition-colors">Analyze</Link>
-              <Link to="/chat" className="hover:text-foreground transition-colors">AI Chat</Link>
+            <nav className="hidden md:flex items-center gap-6 text-sm">
+              {links.map((l) => {
+                const active = pathname === l.to;
+                return (
+                  <Link
+                    key={l.to}
+                    to={l.to}
+                    className={`transition-colors ${active ? "text-foreground font-medium" : "text-muted-foreground hover:text-foreground"}`}
+                  >
+                    {l.label}
+                  </Link>
+                );
+              })}
             </nav>
           </div>
           <div className="flex items-center gap-2">
