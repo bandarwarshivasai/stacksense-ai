@@ -1,225 +1,393 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { Send, Sparkles, Plus, MessageSquare, Copy, RotateCcw, Trash2, Check } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Send, Sparkles, Copy, RefreshCw, Plus, Search, Pin, MessageSquare, User as UserIcon,
+  Check, PanelLeftClose, PanelLeftOpen,
+} from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/stacksense/AppShell";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { suggestedQuestions } from "@/lib/mock-data";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { Panel, Chip, EmptyState } from "@/components/stacksense/ui-kit";
+import { conversations, suggestedQuestions, analyzedRepos } from "@/lib/analysis-data";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/chat")({
   head: () => ({ meta: [
-    { title: "AI Chat — StackSense AI" },
-    { name: "description", content: "Chat with your repository. Ask anything about code, architecture, or security." },
-    { property: "og:title", content: "AI Chat — StackSense AI" },
-    { property: "og:description", content: "Chat with any GitHub repository." },
+    { title: "AI Repository Chat — StackSense AI" },
+    { name: "description", content: "Ask questions about any analyzed repository and get grounded answers with code references." },
+    { property: "og:title", content: "AI Repository Chat — StackSense AI" },
+    { property: "og:description", content: "Chat with your codebase — architecture, auth, tests and more." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ]}),
   component: Chat,
 });
 
 type Msg = { id: string; role: "user" | "assistant"; content: string };
 
-const seed: Msg[] = [
-  { id: "m1", role: "user", content: "Explain the overall architecture of this repo" },
-  { id: "m2", role: "assistant", content: "Next.js follows a modular monorepo architecture with three primary packages:\n\n1. **next** — the framework runtime, routing, and rendering.\n2. **@next/swc** — Rust-based compiler for JS/TS transformation.\n3. **create-next-app** — scaffolding CLI.\n\nRequests flow through the Router → Renderer → RSC boundary → Client. Both Turbopack and Webpack are supported as bundlers." },
-];
+const seedAnswer = (q: string) => `Here's what I found in the repository for **${q.toLowerCase().replace(/\?$/, "")}**.
 
-const history = [
-  { id: "1", title: "Explain architecture", when: "2m ago" },
-  { id: "2", title: "Where is auth handled?", when: "1h ago" },
-  { id: "3", title: "List security concerns", when: "yesterday" },
-  { id: "4", title: "How does routing work?", when: "2d ago" },
-];
+The relevant logic lives in \`packages/next/src/server/\`, which is wired up during the request lifecycle. Composition follows the framework's layered structure, so the entry point delegates to a resolver before hitting the runtime.
 
-const uid = () => Math.random().toString(36).slice(2, 10);
+\`\`\`ts
+// packages/next/src/server/resolve-route.ts
+export async function resolveRoute(req: Request) {
+  const match = router.match(new URL(req.url).pathname)
+  if (!match) return notFound()
+  return match.handler(req)
+}
+\`\`\`
+
+Follow \`resolveRoute\` upward to see how middleware composes around it, then read the runtime adapter for the deployment target you care about.`;
 
 function Chat() {
-  const [messages, setMessages] = useState<Msg[]>(seed);
+  const [activeId, setActiveId] = useState(conversations[0].id);
+  const [repo, setRepo] = useState(analyzedRepos[0].path);
+  const [query, setQuery] = useState("");
   const [input, setInput] = useState("");
-  const [typing, setTyping] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const [sending, setSending] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [messages, setMessages] = useState<Msg[]>([
+    {
+      id: "m0",
+      role: "assistant",
+      content: `I've indexed **${analyzedRepos[0].path}** — 12,483 files across 847 folders.\n\nAsk me about the architecture, security posture, testing strategy or where a specific behaviour is implemented.`,
+    },
+  ]);
+  const endRef = useRef<HTMLDivElement>(null);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return conversations.filter((c) => !q || c.title.toLowerCase().includes(q) || c.repo.toLowerCase().includes(q));
+  }, [query]);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, typing]);
-
-  const respondTo = (text: string, replaceLastAssistant = false) => {
-    setTyping(true);
-    setTimeout(() => {
-      const reply: Msg = {
-        id: uid(),
-        role: "assistant",
-        content: `Great question about "${text.slice(0, 60)}" — here's a grounded answer with citations from the repo…`,
-      };
-      setMessages((m) => {
-        if (replaceLastAssistant) {
-          const idx = [...m].reverse().findIndex((x) => x.role === "assistant");
-          if (idx !== -1) {
-            const abs = m.length - 1 - idx;
-            const copy = m.slice();
-            copy[abs] = { ...reply, id: m[abs].id };
-            return copy;
-          }
-        }
-        return [...m, reply];
-      });
-      setTyping(false);
-    }, 1000);
-  };
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, sending]);
 
   const send = (text: string) => {
-    const trimmed = text.trim();
-    if (!trimmed || typing) return;
-    setMessages((m) => [...m, { id: uid(), role: "user", content: trimmed }]);
+    const value = text.trim();
+    if (!value || sending) return;
+    setMessages((m) => [...m, { id: crypto.randomUUID(), role: "user", content: value }]);
     setInput("");
-    respondTo(trimmed);
-  };
-
-  const copy = async (m: Msg) => {
-    try {
-      await navigator.clipboard.writeText(m.content);
-      setCopiedId(m.id);
-      setTimeout(() => setCopiedId(null), 1500);
-    } catch {
-      toast.error("Couldn't copy to clipboard");
-    }
-  };
-
-  const regenerate = () => {
-    const lastUser = [...messages].reverse().find((m) => m.role === "user");
-    if (!lastUser) return;
-    respondTo(lastUser.content, true);
-  };
-
-  const clearChat = () => {
-    setMessages([]);
-    toast.success("Chat cleared");
+    setSending(true);
+    setTimeout(() => {
+      setMessages((m) => [...m, { id: crypto.randomUUID(), role: "assistant", content: seedAnswer(value) }]);
+      setSending(false);
+    }, 1100);
   };
 
   return (
     <AppShell>
-      <div className="grid gap-6 lg:grid-cols-[260px_1fr] h-[calc(100dvh-8rem)]">
-        {/* History */}
-        <aside className="glass rounded-2xl p-4 hidden lg:flex flex-col">
-          <Button onClick={() => setMessages([])} className="gradient-primary text-white border-0 mb-4">
-            <Plus className="w-4 h-4 mr-1" /> New chat
-          </Button>
-          <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">History</div>
-          <div className="space-y-1 overflow-auto">
-            {history.map((h) => (
-              <button
-                key={h.id}
-                onClick={() => toast(`Loading "${h.title}"`)}
-                className="w-full text-left rounded-lg px-3 py-2 hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
-              >
-                <div className="flex items-center gap-2 text-sm truncate"><MessageSquare className="w-3.5 h-3.5 shrink-0" />{h.title}</div>
-                <div className="text-xs text-muted-foreground mt-0.5">{h.when}</div>
-              </button>
-            ))}
-          </div>
-        </aside>
+      <div className="flex gap-4 min-w-0 h-[calc(100vh-9rem)]">
+        {/* Conversation rail */}
+        <AnimatePresence initial={false}>
+          {sidebarOpen && (
+            <motion.aside
+              initial={{ width: 0, opacity: 0 }}
+              animate={{ width: 280, opacity: 1 }}
+              exit={{ width: 0, opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="hidden xl:flex shrink-0 overflow-hidden"
+            >
+              <Panel className="w-[280px] p-3 flex flex-col h-full">
+                <Button
+                  className="w-full gradient-primary text-primary-foreground border-0 mb-3"
+                  onClick={() => {
+                    setMessages([{ id: crypto.randomUUID(), role: "assistant", content: `New session on **${repo}**. What would you like to know?` }]);
+                    toast.success("Started a new conversation");
+                  }}
+                >
+                  <Plus className="w-4 h-4 mr-1.5" /> New chat
+                </Button>
+                <div className="relative mb-3">
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search conversations…"
+                    aria-label="Search conversations"
+                    className="h-9 pl-9 bg-white/5"
+                  />
+                </div>
 
-        {/* Chat */}
-        <section className="glass-strong rounded-2xl flex flex-col overflow-hidden min-h-0">
-          <div className="border-b border-border/60 p-4 flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center"><Sparkles className="w-4 h-4 text-white" /></div>
-            <div className="flex-1 min-w-0">
-              <div className="font-medium text-sm truncate">vercel/next.js</div>
-              <div className="text-xs text-muted-foreground">Powered by StackSense AI</div>
-            </div>
-            <Button size="sm" variant="ghost" onClick={regenerate} disabled={typing || !messages.some(m => m.role === "user")} title="Regenerate last response">
-              <RotateCcw className="w-4 h-4" />
-            </Button>
-            <Button size="sm" variant="ghost" onClick={clearChat} disabled={messages.length === 0} title="Clear chat">
-              <Trash2 className="w-4 h-4" />
-            </Button>
-          </div>
-
-          <div ref={scrollRef} className="flex-1 overflow-auto p-6 space-y-6">
-            {messages.length === 0 && !typing && (
-              <div className="text-center text-sm text-muted-foreground py-12">
-                <Sparkles className="w-6 h-6 mx-auto mb-2 text-accent" />
-                Start a new conversation with the repo.
-              </div>
-            )}
-            {messages.map((m) => (
-              <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-                className={`flex gap-3 group ${m.role === "user" ? "justify-end" : ""}`}>
-                {m.role === "assistant" && (
-                  <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center shrink-0">
-                    <Sparkles className="w-4 h-4 text-white" />
-                  </div>
-                )}
-                <div className="max-w-[75%]">
-                  <div className={`rounded-2xl px-4 py-3 text-sm whitespace-pre-wrap ${
-                    m.role === "user" ? "gradient-primary text-white" : "glass"
-                  }`}>{m.content}</div>
-                  {m.role === "assistant" && (
-                    <button
-                      onClick={() => copy(m)}
-                      aria-label="Copy response"
-                      className="mt-1.5 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity"
-                    >
-                      {copiedId === m.id ? <><Check className="w-3 h-3" /> Copied</> : <><Copy className="w-3 h-3" /> Copy</>}
-                    </button>
+                <div className="flex-1 overflow-y-auto space-y-4 pr-1">
+                  {filtered.some((c) => c.pinned) && (
+                    <ConversationGroup
+                      label="Pinned"
+                      items={filtered.filter((c) => c.pinned)}
+                      activeId={activeId}
+                      onSelect={setActiveId}
+                    />
+                  )}
+                  {filtered.some((c) => !c.pinned) && (
+                    <ConversationGroup
+                      label="Recent"
+                      items={filtered.filter((c) => !c.pinned)}
+                      activeId={activeId}
+                      onSelect={setActiveId}
+                    />
+                  )}
+                  {filtered.length === 0 && (
+                    <EmptyState icon={MessageSquare} title="No conversations" description="Nothing matches that search yet." />
                   )}
                 </div>
-              </motion.div>
-            ))}
+              </Panel>
+            </motion.aside>
+          )}
+        </AnimatePresence>
 
-            {typing && (
-              <div className="flex gap-3">
-                <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center shrink-0">
-                  <Sparkles className="w-4 h-4 text-white" />
-                </div>
-                <div className="glass rounded-2xl px-4 py-3 flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-muted-foreground animate-bounce" style={{ animationDelay: "0ms" }} />
-                  <span className="w-2 h-2 rounded-full bg-muted-foreground animate-bounce" style={{ animationDelay: "150ms" }} />
-                  <span className="w-2 h-2 rounded-full bg-muted-foreground animate-bounce" style={{ animationDelay: "300ms" }} />
-                </div>
-              </div>
-            )}
+        {/* Main chat */}
+        <Panel strong className="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
+          <header className="flex flex-wrap items-center gap-3 p-3 sm:p-4 border-b border-border/60">
+            <button
+              onClick={() => setSidebarOpen((s) => !s)}
+              aria-label={sidebarOpen ? "Hide conversation list" : "Show conversation list"}
+              className="hidden xl:flex w-9 h-9 rounded-lg glass items-center justify-center hover:border-primary/40 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+            >
+              {sidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
+            </button>
+            <div className="min-w-0">
+              <div className="text-xs text-muted-foreground">Repository context</div>
+              <div className="text-sm font-medium truncate">{repo}</div>
+            </div>
+            <div className="ml-auto flex items-center gap-2">
+              <Select value={repo} onValueChange={setRepo}>
+                <SelectTrigger className="h-9 w-[170px] sm:w-[210px]" aria-label="Select repository">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {analyzedRepos.map((r) => <SelectItem key={r.id} value={r.path}>{r.path}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+          </header>
 
-            {messages.length <= 2 && !typing && (
-              <div className="pt-4">
-                <div className="text-xs text-muted-foreground mb-3">Suggested questions</div>
-                <div className="flex flex-wrap gap-2">
-                  {suggestedQuestions.map((q) => (
-                    <button key={q} onClick={() => send(q)}
-                      className="text-sm glass rounded-xl px-3 py-2 hover:border-primary/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
-                      {q}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+          <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-6">
+            {messages.map((m) => <Bubble key={m.id} msg={m} />)}
+            {sending && <Typing />}
+            <div ref={endRef} />
           </div>
 
-          <div className="border-t border-border/60 p-4">
-            <form onSubmit={(e) => { e.preventDefault(); send(input); }}
-              className="glass rounded-xl flex items-end gap-2 p-2 focus-within:border-primary/40 transition-colors">
+          {messages.length <= 1 && (
+            <div className="px-3 sm:px-6 pb-3 flex flex-wrap gap-2">
+              {suggestedQuestions.map((q) => (
+                <button
+                  key={q}
+                  onClick={() => send(q)}
+                  className="text-xs glass rounded-full px-3 py-1.5 text-muted-foreground hover:text-foreground hover:border-primary/40 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <form
+            className="p-3 sm:p-4 border-t border-border/60"
+            onSubmit={(e) => { e.preventDefault(); send(input); }}
+          >
+            <div className="glass rounded-2xl p-2 flex items-end gap-2">
               <Textarea
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    send(input);
-                  }
+                  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); }
                 }}
-                placeholder="Ask about the codebase… (Enter to send, Shift+Enter for new line)"
+                aria-label="Message the repository assistant"
+                placeholder={`Ask anything about ${repo}…`}
                 rows={1}
-                className="flex-1 bg-transparent border-0 resize-none min-h-[40px] max-h-40 text-sm focus-visible:ring-0 shadow-none"
+                className="min-h-11 max-h-40 resize-none border-0 bg-transparent focus-visible:ring-0 shadow-none text-sm"
               />
-              <Button type="submit" size="sm" disabled={!input.trim() || typing} className="gradient-primary text-white border-0">
+              <Button
+                type="submit"
+                size="icon"
+                disabled={!input.trim() || sending}
+                aria-label="Send message"
+                className="gradient-primary text-primary-foreground border-0 shrink-0 min-h-11 min-w-11 rounded-xl disabled:opacity-40"
+              >
                 <Send className="w-4 h-4" />
               </Button>
-            </form>
-          </div>
-        </section>
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-2 px-1">
+              Enter to send · Shift + Enter for a new line · Answers are grounded in the analyzed repository.
+            </p>
+          </form>
+        </Panel>
       </div>
     </AppShell>
+  );
+}
+
+function ConversationGroup({
+  label, items, activeId, onSelect,
+}: {
+  label: string;
+  items: typeof conversations;
+  activeId: string;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <div>
+      <div className="text-[11px] uppercase tracking-wide text-muted-foreground px-2 mb-2">{label}</div>
+      <ul className="space-y-1">
+        {items.map((c) => (
+          <li key={c.id}>
+            <button
+              onClick={() => onSelect(c.id)}
+              className={cn(
+                "w-full text-left rounded-xl px-3 py-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+                activeId === c.id ? "bg-primary/10 border border-primary/30" : "hover:bg-white/5 border border-transparent",
+              )}
+            >
+              <div className="flex items-center gap-2">
+                {c.pinned && <Pin className="w-3 h-3 text-accent shrink-0" />}
+                <span className="text-sm truncate">{c.title}</span>
+              </div>
+              <div className="text-[11px] text-muted-foreground truncate mt-0.5">{c.repo} · {c.when}</div>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Typing() {
+  return (
+    <div className="flex gap-3">
+      <Avatar role="assistant" />
+      <div className="flex items-center gap-1.5 h-9">
+        {[0, 1, 2].map((i) => (
+          <motion.span
+            key={i}
+            className="w-1.5 h-1.5 rounded-full bg-muted-foreground"
+            animate={{ opacity: [0.3, 1, 0.3] }}
+            transition={{ duration: 1.1, repeat: Infinity, delay: i * 0.18 }}
+          />
+        ))}
+        <span className="text-xs text-muted-foreground ml-2">Thinking…</span>
+      </div>
+    </div>
+  );
+}
+
+function Avatar({ role }: { role: "user" | "assistant" }) {
+  return (
+    <div
+      className={cn(
+        "w-8 h-8 shrink-0 rounded-lg flex items-center justify-center",
+        role === "assistant" ? "gradient-primary text-primary-foreground" : "bg-white/5 text-muted-foreground",
+      )}
+      aria-hidden
+    >
+      {role === "assistant" ? <Sparkles className="w-4 h-4" /> : <UserIcon className="w-4 h-4" />}
+    </div>
+  );
+}
+
+function Bubble({ msg }: { msg: Msg }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    navigator.clipboard.writeText(msg.content);
+    setCopied(true);
+    toast.success("Copied to clipboard");
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  if (msg.role === "user") {
+    return (
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3 justify-end">
+        <div className="max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-tr-sm bg-primary text-primary-foreground px-4 py-2.5 text-sm break-words">
+          {msg.content}
+        </div>
+        <Avatar role="user" />
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3 group min-w-0">
+      <Avatar role="assistant" />
+      <div className="min-w-0 flex-1">
+        <MessageBody text={msg.content} />
+        <div className="flex items-center gap-2 mt-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+          <button onClick={copy} className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1" aria-label="Copy answer">
+            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />} Copy
+          </button>
+          <button onClick={() => toast("Regenerating answer…")} className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1" aria-label="Regenerate answer">
+            <RefreshCw className="w-3.5 h-3.5" /> Regenerate
+          </button>
+          <Chip className="ml-auto hidden sm:inline-flex">grounded answer</Chip>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+/** Lightweight markdown: paragraphs, **bold**, `inline code` and fenced code blocks. */
+function MessageBody({ text }: { text: string }) {
+  const blocks = text.split(/```/);
+  return (
+    <div className="space-y-3 text-sm leading-relaxed min-w-0">
+      {blocks.map((block, i) =>
+        i % 2 === 1 ? <CodeBlock key={i} raw={block} /> : (
+          <div key={i} className="space-y-3">
+            {block.split("\n\n").filter(Boolean).map((para, j) => (
+              <p key={j} className="text-muted-foreground break-words">
+                {para.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, k) => {
+                  if (part.startsWith("**") && part.endsWith("**"))
+                    return <strong key={k} className="text-foreground font-semibold">{part.slice(2, -2)}</strong>;
+                  if (part.startsWith("`") && part.endsWith("`"))
+                    return <code key={k} className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-accent">{part.slice(1, -1)}</code>;
+                  return part;
+                })}
+              </p>
+            ))}
+          </div>
+        ),
+      )}
+    </div>
+  );
+}
+
+const KEYWORDS = /\b(export|async|function|const|let|return|if|new|await|import|from)\b/g;
+
+function CodeBlock({ raw }: { raw: string }) {
+  const [lang, ...rest] = raw.replace(/^\n/, "").split("\n");
+  const code = rest.join("\n").replace(/\n$/, "");
+  const copy = () => { navigator.clipboard.writeText(code); toast.success("Code copied"); };
+  return (
+    <div className="rounded-xl border border-border bg-background/60 overflow-hidden">
+      <div className="flex items-center justify-between px-3 py-1.5 border-b border-border/60">
+        <span className="text-[11px] font-mono text-muted-foreground">{lang || "code"}</span>
+        <button onClick={copy} className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1" aria-label="Copy code">
+          <Copy className="w-3 h-3" /> Copy
+        </button>
+      </div>
+      <pre className="p-3 overflow-x-auto text-xs font-mono leading-relaxed">
+        <code>
+          {code.split("\n").map((line, i) => (
+            <div key={i}>
+              {line.split(KEYWORDS).map((part, j) =>
+                KEYWORDS.test(part) ? (
+                  <span key={j} className="text-primary">{part}</span>
+                ) : part.trim().startsWith("//") ? (
+                  <span key={j} className="text-muted-foreground">{part}</span>
+                ) : (
+                  <span key={j}>{part}</span>
+                ),
+              )}
+            </div>
+          ))}
+        </code>
+      </pre>
+    </div>
   );
 }
