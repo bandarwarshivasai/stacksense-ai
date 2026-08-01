@@ -137,10 +137,92 @@ function Settings() {
             </Button>
           </div>
         </Section>
+
+        <Section icon={ScanSearch} title="Analysis Preferences" desc="Control how deeply StackSense inspects your repositories.">
+          {Object.entries(analysis).map(([label, on]) => (
+            <div key={label} className="flex items-center justify-between py-3 border-t border-border/60 first:border-t-0">
+              <Label htmlFor={`a-${label}`}>{label}</Label>
+              <Switch
+                id={`a-${label}`}
+                checked={on}
+                onCheckedChange={(v) => setAnalysis((a) => ({ ...a, [label]: v }))}
+              />
+            </div>
+          ))}
+        </Section>
+
+        <div className="rounded-2xl border border-danger/30 bg-danger/5 p-6">
+          <div className="flex items-start gap-3 mb-5">
+            <div className="w-9 h-9 rounded-lg bg-danger/10 flex items-center justify-center">
+              <AlertTriangle className="w-4 h-4 text-danger" />
+            </div>
+            <div>
+              <h3 className="font-semibold">Danger Zone</h3>
+              <p className="text-sm text-muted-foreground">Irreversible actions. Please be certain.</p>
+            </div>
+          </div>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between glass rounded-xl p-4 flex-wrap gap-3">
+              <div>
+                <div className="font-medium">Clear analysis history</div>
+                <div className="text-xs text-muted-foreground">Removes all stored reports and chat conversations.</div>
+              </div>
+              <ConfirmAction
+                trigger="Clear history"
+                title="Clear all analysis history?"
+                description="Every repository report and AI conversation will be permanently deleted."
+                confirmLabel="Clear history"
+                onConfirm={() => toast.success("Analysis history cleared")}
+              />
+            </div>
+            <div className="flex items-center justify-between glass rounded-xl p-4 flex-wrap gap-3">
+              <div>
+                <div className="font-medium">Delete account</div>
+                <div className="text-xs text-muted-foreground">Permanently removes your account and all associated data.</div>
+              </div>
+              <ConfirmAction
+                trigger="Delete account"
+                title="Delete your StackSense account?"
+                description="This cannot be undone. All reports, keys and workspace data will be lost."
+                confirmLabel="Delete account"
+                onConfirm={() => toast.success("Account deletion requested")}
+              />
+            </div>
+          </div>
+        </div>
       </div>
     </AppShell>
   );
 }
+
+function ConfirmAction({
+  trigger, title, description, confirmLabel, onConfirm,
+}: {
+  trigger: string; title: string; description: string; confirmLabel: string; onConfirm: () => void;
+}) {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button variant="outline" className="border-danger/40 text-danger hover:bg-danger/10 hover:text-danger">
+          {trigger}
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent className="glass-strong">
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction onClick={onConfirm} className="bg-danger text-white hover:bg-danger/90">
+            {confirmLabel}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 
 function Section({ icon: Icon, title, desc, children }: any) {
   return (
