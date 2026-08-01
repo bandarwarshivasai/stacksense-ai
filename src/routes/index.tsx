@@ -2,10 +2,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import {
   MessageSquare, ShieldCheck, GitBranch, FileText, Compass, Activity, ArrowRight, Github, Sparkles,
+  Check, Link2, ScanSearch, Brain,
 } from "lucide-react";
 import { Navbar } from "@/components/stacksense/Navbar";
 import { Footer } from "@/components/stacksense/Footer";
 import { Button } from "@/components/ui/button";
+import {
+  Accordion, AccordionContent, AccordionItem, AccordionTrigger,
+} from "@/components/ui/accordion";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -14,6 +18,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "AI-powered repository intelligence. Analyze architecture, detect security issues, generate docs, and chat with your codebase." },
       { property: "og:title", content: "StackSense AI — Repository Intelligence" },
       { property: "og:description", content: "Chat with any GitHub repo. Understand architecture, security & health." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Home,
@@ -27,6 +33,52 @@ const features = [
   { icon: FileText, title: "Documentation Generator", desc: "Auto-generated READMEs, API docs, and developer guides." },
   { icon: Compass, title: "Developer Learning Path", desc: "AI-curated reading order to onboard onto any repo in hours, not weeks." },
 ];
+
+const stats = [
+  { value: "48k+", label: "Repositories analyzed" },
+  { value: "2.1M", label: "Files understood" },
+  { value: "94%", label: "Issue detection accuracy" },
+  { value: "< 3 min", label: "Average time to insight" },
+];
+
+const steps = [
+  { icon: Link2, title: "Paste a repo URL", desc: "Point StackSense at any public GitHub repository — no setup, no config files." },
+  { icon: ScanSearch, title: "AI analyzes the stack", desc: "We map architecture, dependencies, security posture, CI/CD and quality signals." },
+  { icon: Brain, title: "Explore & chat", desc: "Read the intelligence report, then ask follow-up questions with full repo context." },
+];
+
+const testimonials = [
+  { name: "Maya Chen", role: "Staff Engineer, Fintech", quote: "I onboarded onto a 400k-line monorepo in an afternoon. The architecture map alone paid for itself." },
+  { name: "Diego Ramos", role: "Engineering Manager", quote: "Every new hire starts with a StackSense report now. Ramp-up time dropped by more than half." },
+  { name: "Priya Nair", role: "Security Lead", quote: "The risk scoring surfaced two unsafe patterns our own review missed. Genuinely useful signal." },
+];
+
+const plans = [
+  {
+    name: "Free", price: "$0", period: "/mo", desc: "For students and open-source explorers.",
+    cta: "Start free", featured: false,
+    features: ["Unlimited public repositories", "Health score & quality report", "50 AI chat messages / month", "Community support"],
+  },
+  {
+    name: "Pro", price: "$19", period: "/mo", desc: "For professional developers shipping daily.",
+    cta: "Start 14-day trial", featured: true,
+    features: ["Private repositories", "Unlimited AI chat", "Security & CI/CD deep scans", "Documentation generator", "Priority analysis queue"],
+  },
+  {
+    name: "Team", price: "$49", period: "/user/mo", desc: "For teams standardising onboarding.",
+    cta: "Contact sales", featured: false,
+    features: ["Everything in Pro", "Shared workspaces", "Onboarding learning paths", "SSO & audit log", "Dedicated support"],
+  },
+];
+
+const faqs = [
+  { q: "Does StackSense store my source code?", a: "No. Repositories are analyzed in an ephemeral sandbox and the working copy is discarded once the intelligence report is generated. Only derived metrics and summaries are retained." },
+  { q: "Which languages are supported?", a: "TypeScript, JavaScript, Python, Go, Java, Rust, Ruby, PHP and C# have full architecture and quality analysis. Every other language still receives structural and dependency insights." },
+  { q: "How accurate is the health score?", a: "The score blends maintainability, test coverage signals, dependency freshness, documentation and security findings. It is a directional indicator designed for comparison, not a certification." },
+  { q: "Can I analyze private repositories?", a: "Yes, on the Pro and Team plans. Connect your GitHub account from Settings and grant read-only access to the repositories you choose." },
+  { q: "Do I need to install anything?", a: "No. StackSense runs entirely in the browser — paste a URL and the analysis starts immediately." },
+];
+
 
 function Home() {
   return (
@@ -136,7 +188,131 @@ function Home() {
         </div>
       </section>
 
+      {/* STATS BAND */}
+      <section className="mx-auto max-w-7xl px-6 pb-8">
+        <div className="glass-strong rounded-3xl grid gap-6 sm:grid-cols-2 lg:grid-cols-4 p-8">
+          {stats.map((s) => (
+            <div key={s.label} className="text-center">
+              <div className="text-3xl md:text-4xl font-bold tabular-nums text-gradient">{s.value}</div>
+              <div className="text-xs text-muted-foreground mt-1">{s.label}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* HOW IT WORKS */}
+      <section className="mx-auto max-w-7xl px-6 py-24">
+        <div className="text-center mb-14">
+          <div className="text-sm text-accent font-medium mb-3">HOW IT WORKS</div>
+          <h2 className="text-4xl md:text-5xl font-bold tracking-tight">Three steps to full clarity</h2>
+        </div>
+        <div className="grid gap-5 md:grid-cols-3">
+          {steps.map((s, i) => (
+            <motion.div key={s.title}
+              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }} transition={{ duration: 0.5, delay: i * 0.08 }}
+              className="glass rounded-2xl p-6 relative">
+              <div className="text-5xl font-bold text-primary/15 absolute top-4 right-5 tabular-nums">{i + 1}</div>
+              <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
+                <s.icon className="w-5 h-5 text-primary" />
+              </div>
+              <h3 className="font-semibold text-lg mb-2">{s.title}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* TESTIMONIALS */}
+      <section className="mx-auto max-w-7xl px-6 pb-24">
+        <div className="text-center mb-14">
+          <div className="text-sm text-accent font-medium mb-3">LOVED BY ENGINEERS</div>
+          <h2 className="text-4xl md:text-5xl font-bold tracking-tight">Onboarding, solved</h2>
+        </div>
+        <div className="grid gap-5 md:grid-cols-3">
+          {testimonials.map((t, i) => (
+            <motion.figure key={t.name}
+              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }} transition={{ duration: 0.5, delay: i * 0.08 }}
+              className="glass rounded-2xl p-6 flex flex-col gap-4">
+              <blockquote className="text-sm leading-relaxed text-foreground/90">“{t.quote}”</blockquote>
+              <figcaption className="flex items-center gap-3 mt-auto">
+                <div className="w-9 h-9 rounded-full gradient-primary flex items-center justify-center text-xs font-semibold text-white">
+                  {t.name.split(" ").map((n) => n[0]).join("")}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-medium truncate">{t.name}</div>
+                  <div className="text-xs text-muted-foreground truncate">{t.role}</div>
+                </div>
+              </figcaption>
+            </motion.figure>
+          ))}
+        </div>
+      </section>
+
+      {/* PRICING */}
+      <section id="pricing" className="mx-auto max-w-7xl px-6 pb-24 scroll-mt-20">
+        <div className="text-center mb-14">
+          <div className="text-sm text-accent font-medium mb-3">PRICING</div>
+          <h2 className="text-4xl md:text-5xl font-bold tracking-tight">Simple, predictable plans</h2>
+          <p className="mt-4 text-muted-foreground">Free forever for public repositories.</p>
+        </div>
+        <div className="grid gap-5 md:grid-cols-3 items-stretch">
+          {plans.map((p, i) => (
+            <motion.div key={p.name}
+              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }} transition={{ duration: 0.5, delay: i * 0.08 }}
+              className={`rounded-2xl p-6 flex flex-col ${p.featured ? "glass-strong border-primary/40 ring-1 ring-primary/30" : "glass"}`}>
+              {p.featured && (
+                <div className="self-start mb-3 rounded-full gradient-primary px-3 py-1 text-[11px] font-semibold text-white">
+                  Most popular
+                </div>
+              )}
+              <h3 className="font-semibold text-lg">{p.name}</h3>
+              <div className="mt-3 flex items-baseline gap-1">
+                <span className="text-4xl font-bold tabular-nums">{p.price}</span>
+                <span className="text-sm text-muted-foreground">{p.period}</span>
+              </div>
+              <p className="text-sm text-muted-foreground mt-2">{p.desc}</p>
+              <ul className="mt-6 space-y-2.5 text-sm">
+                {p.features.map((f) => (
+                  <li key={f} className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-success shrink-0 mt-0.5" />
+                    <span className="text-muted-foreground">{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link to="/register" className="mt-8 block">
+                <Button
+                  className={`w-full h-11 ${p.featured ? "gradient-primary text-white border-0 glow" : ""}`}
+                  variant={p.featured ? "default" : "outline"}
+                >
+                  {p.cta}
+                </Button>
+              </Link>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="mx-auto max-w-3xl px-6 pb-24 scroll-mt-20">
+        <div className="text-center mb-10">
+          <div className="text-sm text-accent font-medium mb-3">FAQ</div>
+          <h2 className="text-4xl font-bold tracking-tight">Questions, answered</h2>
+        </div>
+        <Accordion type="single" collapsible className="glass rounded-2xl px-5">
+          {faqs.map((f) => (
+            <AccordionItem key={f.q} value={f.q} className="border-border/60">
+              <AccordionTrigger className="text-left text-sm font-medium">{f.q}</AccordionTrigger>
+              <AccordionContent className="text-sm text-muted-foreground leading-relaxed">{f.a}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </section>
+
       {/* CTA */}
+
       <section className="mx-auto max-w-5xl px-6 pb-24">
         <div className="glass-strong rounded-3xl p-12 text-center relative overflow-hidden">
           <div className="absolute inset-0 -z-10" style={{ background: "var(--gradient-hero)" }} />
