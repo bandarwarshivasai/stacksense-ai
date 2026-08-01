@@ -31,6 +31,13 @@ const defaultNotifs = {
   "Product updates": false,
 };
 
+const defaultAnalysis: Record<string, boolean> = {
+  "Deep security scan": true,
+  "Generate documentation": true,
+  "Detect architecture patterns": true,
+  "Include test coverage signals": false,
+};
+
 function applyTheme(t: Theme) {
   const isDark = t === "Dark" || (t === "System" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("dark", isDark);
