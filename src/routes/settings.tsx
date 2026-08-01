@@ -46,6 +46,7 @@ function applyTheme(t: Theme) {
 function Settings() {
   const [theme, setTheme] = useState<Theme>("Dark");
   const [notifs, setNotifs] = useState(defaultNotifs);
+  const [analysis, setAnalysis] = useState(defaultAnalysis);
   const [connected, setConnected] = useState(true);
   const [copied, setCopied] = useState(false);
   const apiKey = "sk_live_••••••••••••••••••••8f42";
