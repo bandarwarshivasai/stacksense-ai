@@ -29,22 +29,31 @@ export function Footer() {
           <h4 className="font-medium text-sm mb-3">Product</h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
             {productLinks.map((l) => (
-              <li key={l}>
-                <a href="#" className="hover:text-foreground transition-colors">{l}</a>
+              <li key={l.label}>
+                <Link
+                  to={l.to}
+                  hash={"hash" in l ? l.hash : undefined}
+                  className="hover:text-foreground transition-colors"
+                >
+                  {l.label}
+                </Link>
               </li>
             ))}
           </ul>
         </div>
         <div>
-          <h4 className="font-medium text-sm mb-3">Company</h4>
+          <h4 className="font-medium text-sm mb-3">Workspace</h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
             {companyLinks.map((l) => (
-              <li key={l}>
-                <a href="#" className="hover:text-foreground transition-colors">{l}</a>
+              <li key={l.label}>
+                <Link to={l.to} className="hover:text-foreground transition-colors">
+                  {l.label}
+                </Link>
               </li>
             ))}
           </ul>
         </div>
+
       </div>
       <div className="border-t border-border/60 py-6 text-center text-xs text-muted-foreground">
         © {new Date().getFullYear()} StackSense AI. Built with intelligence.
