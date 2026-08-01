@@ -67,6 +67,7 @@ function Settings() {
   const save = () => toast.success("Settings saved");
   const reset = () => {
     setNotifs(defaultNotifs);
+    setAnalysis(defaultAnalysis);
     changeTheme("Dark");
     toast("Settings reset to defaults");
   };
