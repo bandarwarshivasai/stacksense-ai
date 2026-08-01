@@ -2,10 +2,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import {
   MessageSquare, ShieldCheck, GitBranch, FileText, Compass, Activity, ArrowRight, Github, Sparkles,
+  Check, Link2, ScanSearch, Brain,
 } from "lucide-react";
 import { Navbar } from "@/components/stacksense/Navbar";
 import { Footer } from "@/components/stacksense/Footer";
 import { Button } from "@/components/ui/button";
+import {
+  Accordion, AccordionContent, AccordionItem, AccordionTrigger,
+} from "@/components/ui/accordion";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -14,6 +18,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "AI-powered repository intelligence. Analyze architecture, detect security issues, generate docs, and chat with your codebase." },
       { property: "og:title", content: "StackSense AI — Repository Intelligence" },
       { property: "og:description", content: "Chat with any GitHub repo. Understand architecture, security & health." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Home,
@@ -27,6 +33,52 @@ const features = [
   { icon: FileText, title: "Documentation Generator", desc: "Auto-generated READMEs, API docs, and developer guides." },
   { icon: Compass, title: "Developer Learning Path", desc: "AI-curated reading order to onboard onto any repo in hours, not weeks." },
 ];
+
+const stats = [
+  { value: "48k+", label: "Repositories analyzed" },
+  { value: "2.1M", label: "Files understood" },
+  { value: "94%", label: "Issue detection accuracy" },
+  { value: "< 3 min", label: "Average time to insight" },
+];
+
+const steps = [
+  { icon: Link2, title: "Paste a repo URL", desc: "Point StackSense at any public GitHub repository — no setup, no config files." },
+  { icon: ScanSearch, title: "AI analyzes the stack", desc: "We map architecture, dependencies, security posture, CI/CD and quality signals." },
+  { icon: Brain, title: "Explore & chat", desc: "Read the intelligence report, then ask follow-up questions with full repo context." },
+];
+
+const testimonials = [
+  { name: "Maya Chen", role: "Staff Engineer, Fintech", quote: "I onboarded onto a 400k-line monorepo in an afternoon. The architecture map alone paid for itself." },
+  { name: "Diego Ramos", role: "Engineering Manager", quote: "Every new hire starts with a StackSense report now. Ramp-up time dropped by more than half." },
+  { name: "Priya Nair", role: "Security Lead", quote: "The risk scoring surfaced two unsafe patterns our own review missed. Genuinely useful signal." },
+];
+
+const plans = [
+  {
+    name: "Free", price: "$0", period: "/mo", desc: "For students and open-source explorers.",
+    cta: "Start free", featured: false,
+    features: ["Unlimited public repositories", "Health score & quality report", "50 AI chat messages / month", "Community support"],
+  },
+  {
+    name: "Pro", price: "$19", period: "/mo", desc: "For professional developers shipping daily.",
+    cta: "Start 14-day trial", featured: true,
+    features: ["Private repositories", "Unlimited AI chat", "Security & CI/CD deep scans", "Documentation generator", "Priority analysis queue"],
+  },
+  {
+    name: "Team", price: "$49", period: "/user/mo", desc: "For teams standardising onboarding.",
+    cta: "Contact sales", featured: false,
+    features: ["Everything in Pro", "Shared workspaces", "Onboarding learning paths", "SSO & audit log", "Dedicated support"],
+  },
+];
+
+const faqs = [
+  { q: "Does StackSense store my source code?", a: "No. Repositories are analyzed in an ephemeral sandbox and the working copy is discarded once the intelligence report is generated. Only derived metrics and summaries are retained." },
+  { q: "Which languages are supported?", a: "TypeScript, JavaScript, Python, Go, Java, Rust, Ruby, PHP and C# have full architecture and quality analysis. Every other language still receives structural and dependency insights." },
+  { q: "How accurate is the health score?", a: "The score blends maintainability, test coverage signals, dependency freshness, documentation and security findings. It is a directional indicator designed for comparison, not a certification." },
+  { q: "Can I analyze private repositories?", a: "Yes, on the Pro and Team plans. Connect your GitHub account from Settings and grant read-only access to the repositories you choose." },
+  { q: "Do I need to install anything?", a: "No. StackSense runs entirely in the browser — paste a URL and the analysis starts immediately." },
+];
+
 
 function Home() {
   return (
