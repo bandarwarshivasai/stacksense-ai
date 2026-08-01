@@ -1,7 +1,19 @@
+import { Link } from "@tanstack/react-router";
 import { Logo } from "./Logo";
 
-const productLinks = ["Features", "Pricing", "Changelog", "Roadmap"];
-const companyLinks = ["About", "Blog", "Careers", "Contact"];
+const productLinks = [
+  { label: "Features", to: "/", hash: "features" },
+  { label: "Pricing", to: "/", hash: "pricing" },
+  { label: "FAQ", to: "/", hash: "faq" },
+  { label: "Dashboard", to: "/dashboard" },
+] as const;
+const companyLinks = [
+  { label: "Analyze a repo", to: "/analyze" },
+  { label: "AI Chat", to: "/chat" },
+  { label: "Profile", to: "/profile" },
+  { label: "Settings", to: "/settings" },
+] as const;
+
 
 export function Footer() {
   return (
