@@ -276,7 +276,7 @@ function AppShellLayout({ children }: { children: ReactNode }) {
         {!collapsed && <ProBanner />}
         <div className="p-3 border-t border-border/60">
           <button
-            onClick={() => setCollapsed((c) => !c)}
+            onClick={toggleCollapsed}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             className="w-full h-9 rounded-lg glass flex items-center justify-center gap-2 text-xs text-muted-foreground hover:text-foreground hover:border-primary/40 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
           >
@@ -311,12 +311,14 @@ function AppShellLayout({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-2 sm:gap-3">
             <form
               className="hidden md:block relative"
-              onSubmit={(e) => { e.preventDefault(); navigate({ to: "/analyze" }); }}
+              onSubmit={onSearch}
             >
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <Input
                 aria-label="Search repositories"
                 placeholder="Search repositories…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
                 className="h-9 w-44 lg:w-64 pl-9 bg-white/5 border-border"
               />
             </form>
