@@ -1,14 +1,18 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Github, Mail, Eye, EyeOff, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Logo } from "@/components/stacksense/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useAuth, AuthError } from "@/lib/auth";
 
 export const Route = createFileRoute("/login")({
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } => ({
+    redirect: typeof search.redirect === "string" ? search.redirect : undefined,
+  }),
   head: () => ({ meta: [
     { title: "Sign in — StackSense AI" },
     { name: "description", content: "Sign in to your StackSense AI account." },
@@ -20,13 +24,22 @@ export const Route = createFileRoute("/login")({
 
 function Login() {
   const navigate = useNavigate();
+  const { redirect } = Route.useSearch();
+  const { signIn, signInWithProvider, status } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
   const [socialLoading, setSocialLoading] = useState<null | "github" | "google">(null);
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
+
+  const destination = redirect && redirect.startsWith("/") ? redirect : "/dashboard";
+
+  // Already signed in? Skip the form.
+  useEffect(() => {
+    if (status === "authenticated") navigate({ to: destination, replace: true });
+  }, [status, destination, navigate]);
 
   const validate = () => {
     const e: typeof errors = {};
@@ -36,31 +49,48 @@ function Login() {
     return Object.keys(e).length === 0;
   };
 
-  const onSubmit = (ev: React.FormEvent) => {
+  const onSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault();
     if (!validate()) return;
     setLoading(true);
-    setTimeout(() => {
+    try {
+      const user = await signIn(email, password);
+      toast.success(`Welcome back, ${user.name.split(" ")[0]}`);
+      navigate({ to: destination, replace: true });
+    } catch (err) {
+      const message = err instanceof AuthError ? err.message : "Something went wrong. Please try again.";
+      const field = err instanceof AuthError ? err.field : undefined;
+      setErrors(field ? { [field]: message } : { form: message });
+      toast.error(message);
+    } finally {
       setLoading(false);
-      toast.success("Signed in successfully");
-      navigate({ to: "/dashboard" });
-    }, 900);
+    }
   };
 
-  const social = (provider: "github" | "google") => {
+  const social = async (provider: "github" | "google") => {
     setSocialLoading(provider);
-    setTimeout(() => {
-      setSocialLoading(null);
+    try {
+      await signInWithProvider(provider);
       toast.success(`Signed in with ${provider === "github" ? "GitHub" : "Google"}`);
-      navigate({ to: "/dashboard" });
-    }, 900);
+      navigate({ to: destination, replace: true });
+    } catch {
+      toast.error("Provider sign-in failed. Please try again.");
+    } finally {
+      setSocialLoading(null);
+    }
+  };
+
+  const fillDemo = () => {
+    setEmail("jane@stacksense.ai");
+    setPassword("stacksense");
+    setErrors({});
   };
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2">
       <div className="hidden lg:flex flex-col justify-between p-10 relative overflow-hidden border-r border-border/60">
         <div className="absolute inset-0 -z-10" style={{ background: "var(--gradient-hero)" }} />
-        <Logo />
+        <Link to="/" aria-label="Back to home"><Logo /></Link>
         <div>
           <blockquote className="text-2xl font-medium leading-relaxed">
             "StackSense onboarded me to a 400k-line codebase in an afternoon. It's the tool I wish I had five years ago."
@@ -68,9 +98,9 @@ function Login() {
           <div className="mt-6 text-sm text-muted-foreground">— Ana K., Staff Engineer at Kepler</div>
         </div>
       </div>
-      <div className="flex items-center justify-center p-8">
+      <div className="flex items-center justify-center p-6 sm:p-8">
         <div className="w-full max-w-sm">
-          <div className="lg:hidden mb-8"><Logo /></div>
+          <div className="lg:hidden mb-8"><Link to="/" aria-label="Back to home"><Logo /></Link></div>
           <h1 className="text-3xl font-bold tracking-tight">Welcome back</h1>
           <p className="text-sm text-muted-foreground mt-2">Sign in to continue to StackSense AI.</p>
 
@@ -106,10 +136,15 @@ function Login() {
           </div>
 
           <form className="space-y-4" onSubmit={onSubmit} noValidate>
+            {errors.form && (
+              <div role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
+                {errors.form}
+              </div>
+            )}
             <div className="space-y-1.5">
               <Label htmlFor="email">Email</Label>
               <Input
-                id="email" type="email" placeholder="you@company.com"
+                id="email" type="email" placeholder="you@company.com" autoComplete="email"
                 value={email} onChange={(e) => setEmail(e.target.value)}
                 aria-invalid={!!errors.email}
                 className="h-11 bg-white/5"
@@ -119,17 +154,11 @@ function Login() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">Password</Label>
-                <button
-                  type="button"
-                  onClick={() => toast("Password reset link sent")}
-                  className="text-xs text-primary hover:underline"
-                >
-                  Forgot?
-                </button>
+                <Link to="/forgot-password" className="text-xs text-primary hover:underline">Forgot?</Link>
               </div>
               <div className="relative">
                 <Input
-                  id="password" type={show ? "text" : "password"}
+                  id="password" type={show ? "text" : "password"} autoComplete="current-password"
                   value={password} onChange={(e) => setPassword(e.target.value)}
                   aria-invalid={!!errors.password}
                   className="h-11 bg-white/5 pr-10"
@@ -148,11 +177,19 @@ function Login() {
               <Checkbox id="remember" checked={remember} onCheckedChange={(v) => setRemember(!!v)} />
               <Label htmlFor="remember" className="text-xs text-muted-foreground cursor-pointer">Remember me for 30 days</Label>
             </div>
-            <Button type="submit" disabled={loading} className="w-full h-11 gradient-primary text-white border-0">
+            <Button type="submit" disabled={loading || !!socialLoading} className="w-full h-11 gradient-primary text-primary-foreground border-0">
               {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Mail className="w-4 h-4 mr-2" />}
               {loading ? "Signing in…" : "Sign in"}
             </Button>
           </form>
+
+          <button
+            type="button"
+            onClick={fillDemo}
+            className="mt-4 w-full text-xs text-muted-foreground hover:text-foreground transition-colors"
+          >
+            Use demo credentials — jane@stacksense.ai / stacksense
+          </button>
 
           <p className="mt-6 text-sm text-muted-foreground text-center">
             Don't have an account? <Link to="/register" className="text-primary hover:underline">Create one</Link>

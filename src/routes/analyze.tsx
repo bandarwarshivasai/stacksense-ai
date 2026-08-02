@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 import { Github, Sparkles, Check, Loader2, ArrowRight, ScanLine } from "lucide-react";
 import { AppShell } from "@/components/stacksense/AppShell";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,9 @@ import { Panel, FadeIn } from "@/components/stacksense/ui-kit";
 import { analyzeSteps, exampleRepos } from "@/lib/analysis-data";
 
 export const Route = createFileRoute("/analyze")({
+  validateSearch: (search: Record<string, unknown>): { repo?: string } => ({
+    repo: typeof search.repo === "string" ? search.repo : undefined,
+  }),
   head: () => ({ meta: [
     { title: "Analyze a Repository — StackSense AI" },
     { name: "description", content: "Paste a GitHub URL and let StackSense AI clone, scan, and explain any repository in minutes." },
@@ -22,8 +26,17 @@ export const Route = createFileRoute("/analyze")({
 
 const GITHUB_URL_RE = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/i;
 
+function normalizeRepoInput(value: string) {
+  const v = value.trim();
+  if (!v) return "";
+  if (/^https?:\/\//i.test(v)) return v;
+  if (/^[\w.-]+\/[\w.-]+$/.test(v)) return `https://github.com/${v}`;
+  return v;
+}
+
 function Analyze() {
-  const [url, setUrl] = useState("https://github.com/vercel/next.js");
+  const { repo } = Route.useSearch();
+  const [url, setUrl] = useState(() => normalizeRepoInput(repo ?? "https://github.com/vercel/next.js"));
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState(false);
   const [step, setStep] = useState(0);
@@ -31,6 +44,11 @@ function Analyze() {
 
   const isValid = GITHUB_URL_RE.test(url.trim());
   const showError = url.length > 0 && !isValid;
+
+  useEffect(() => {
+    if (repo) setUrl(normalizeRepoInput(repo));
+  }, [repo]);
+
 
   useEffect(() => {
     if (!running) return;
@@ -81,6 +99,15 @@ function Analyze() {
               >
                 {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Analyze <ArrowRight className="w-4 h-4 ml-1.5" /></>}
               </Button>
+              {running && !done && (
+                <Button
+                  variant="outline"
+                  className="h-12 px-4 shrink-0"
+                  onClick={() => { setRunning(false); setStep(0); setDone(false); toast("Analysis cancelled"); }}
+                >
+                  Cancel
+                </Button>
+              )}
             </div>
           </div>
         </FadeIn>

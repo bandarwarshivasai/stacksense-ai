@@ -108,7 +108,57 @@
   --gradient-text: linear-gradient(135deg, #fff 0%, #a5b4fc 50%, #67e8f9 100%);
   --shadow-glow: 0 0 60px -10px oklch(0.63 0.19 258 / 0.5);
   --shadow-card: 0 8px 32px -8px oklch(0 0 0 / 0.5);
+  --glass-border: oklch(1 0 0 / 0.09);
 }
+
+/* Light theme — applied when <html> carries the .light class */
+.light {
+  --background: oklch(0.985 0.004 250);
+  --foreground: oklch(0.21 0.03 265);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.03 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.03 265);
+
+  --primary: oklch(0.55 0.2 262);
+  --primary-foreground: oklch(0.99 0 0);
+
+  --secondary: oklch(0.955 0.008 250);
+  --secondary-foreground: oklch(0.25 0.03 265);
+
+  --muted: oklch(0.955 0.008 250);
+  --muted-foreground: oklch(0.5 0.02 258);
+
+  --accent: oklch(0.62 0.13 210);
+  --accent-foreground: oklch(0.99 0 0);
+
+  --success: oklch(0.6 0.16 145);
+  --success-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.68 0.15 75);
+  --warning-foreground: oklch(0.99 0 0);
+  --danger: oklch(0.58 0.22 25);
+  --destructive: oklch(0.58 0.22 25);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --border: oklch(0.21 0.03 265 / 12%);
+  --input: oklch(0.21 0.03 265 / 14%);
+  --ring: oklch(0.55 0.2 262);
+
+  --sidebar: oklch(0.995 0.003 250);
+  --sidebar-foreground: oklch(0.21 0.03 265);
+  --sidebar-accent: oklch(0.955 0.008 250);
+  --sidebar-accent-foreground: oklch(0.25 0.03 265);
+  --sidebar-border: oklch(0.21 0.03 265 / 10%);
+
+  --gradient-hero: radial-gradient(ellipse at top, oklch(0.55 0.2 262 / 0.14), transparent 60%),
+                   radial-gradient(ellipse at bottom right, oklch(0.62 0.13 210 / 0.12), transparent 55%);
+  --gradient-text: linear-gradient(135deg, oklch(0.28 0.05 265) 0%, oklch(0.5 0.18 262) 50%, oklch(0.58 0.13 210) 100%);
+  --shadow-glow: 0 0 60px -12px oklch(0.55 0.2 262 / 0.28);
+  --shadow-card: 0 8px 28px -12px oklch(0.21 0.03 265 / 0.22);
+  --glass-border: oklch(0.21 0.03 265 / 0.1);
+}
+
 
 @layer base {
   * { border-color: var(--color-border); }
@@ -125,19 +175,33 @@
     background-attachment: fixed;
     min-height: 100vh;
   }
+  .light body {
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, oklch(0.55 0.2 262 / 0.10), transparent),
+      radial-gradient(ellipse 60% 40% at 80% 110%, oklch(0.62 0.13 210 / 0.08), transparent);
+  }
+  /* Frosted surfaces authored for dark mode, remapped for light mode */
+  .light .bg-white\/5 { background-color: oklch(0.21 0.03 265 / 0.035); }
+  .light .bg-white\/10 { background-color: oklch(0.21 0.03 265 / 0.06); }
+  .light .border-white\/10 { border-color: oklch(0.21 0.03 265 / 0.1); }
+  html { color-scheme: dark; }
+  html.light { color-scheme: light; }
 }
+
+
 
 @utility glass {
   background: color-mix(in oklab, var(--card) 55%, transparent);
   backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid oklch(1 0 0 / 0.08);
+  border: 1px solid var(--glass-border);
 }
 
 @utility glass-strong {
   background: color-mix(in oklab, var(--card) 78%, transparent);
   backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid oklch(1 0 0 / 0.1);
+  border: 1px solid var(--glass-border);
 }
+
 
 @utility text-gradient {
   background: var(--gradient-text);

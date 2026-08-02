@@ -6,7 +6,8 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Github, Key, Bell, Palette, Copy, Check, ScanSearch, AlertTriangle } from "lucide-react";
+import { Github, Key, Bell, Palette, Copy, Check, ScanSearch, AlertTriangle, Moon, Sun, Monitor, Loader2 } from "lucide-react";
+import { useTheme, type Theme } from "@/lib/theme";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -23,7 +24,6 @@ export const Route = createFileRoute("/settings")({
   component: Settings,
 });
 
-type Theme = "Dark" | "Light" | "System";
 const defaultNotifs = {
   "Analysis complete": true,
   "Weekly summary email": true,
@@ -38,43 +38,69 @@ const defaultAnalysis: Record<string, boolean> = {
   "Include test coverage signals": false,
 };
 
-function applyTheme(t: Theme) {
-  const isDark = t === "Dark" || (t === "System" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.classList.toggle("dark", isDark);
-}
+const PREFS_KEY = "stacksense.preferences";
+
+const themeOptions: { value: Theme; label: string; icon: typeof Moon; hint: string }[] = [
+  { value: "dark", label: "Dark", icon: Moon, hint: "Always dark" },
+  { value: "light", label: "Light", icon: Sun, hint: "Always light" },
+  { value: "system", label: "System", icon: Monitor, hint: "Match your OS" },
+];
 
 function Settings() {
-  const [theme, setTheme] = useState<Theme>("Dark");
+  const { theme, resolvedTheme, setTheme } = useTheme();
   const [notifs, setNotifs] = useState(defaultNotifs);
   const [analysis, setAnalysis] = useState(defaultAnalysis);
   const [connected, setConnected] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [saving, setSaving] = useState(false);
   const apiKey = "sk_live_••••••••••••••••••••8f42";
 
+  // Restore saved preferences.
   useEffect(() => {
     try {
-      const saved = (localStorage.getItem("theme") as Theme | null);
-      if (saved) { setTheme(saved); applyTheme(saved); }
-    } catch {}
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { notifs?: typeof defaultNotifs; analysis?: Record<string, boolean>; connected?: boolean };
+      if (parsed.notifs) setNotifs({ ...defaultNotifs, ...parsed.notifs });
+      if (parsed.analysis) setAnalysis({ ...defaultAnalysis, ...parsed.analysis });
+      if (typeof parsed.connected === "boolean") setConnected(parsed.connected);
+    } catch { /* ignore malformed prefs */ }
   }, []);
 
   const changeTheme = (t: Theme) => {
     setTheme(t);
-    try { localStorage.setItem("theme", t); } catch {}
-    applyTheme(t);
+    toast.success(`Theme set to ${t === "system" ? "System" : t === "dark" ? "Dark" : "Light"}`);
   };
 
-  const save = () => toast.success("Settings saved");
+
+  const persist = (next: { notifs?: typeof notifs; analysis?: typeof analysis; connected?: boolean }) => {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ notifs, analysis, connected, ...next }));
+    } catch { /* storage unavailable */ }
+  };
+
+  const save = async () => {
+    setSaving(true);
+    await new Promise((r) => setTimeout(r, 500));
+    persist({});
+    setSaving(false);
+    toast.success("Settings saved");
+  };
+
   const reset = () => {
     setNotifs(defaultNotifs);
     setAnalysis(defaultAnalysis);
-    changeTheme("Dark");
+    setConnected(true);
+    setTheme("dark");
+    try { localStorage.removeItem(PREFS_KEY); } catch { /* ignore */ }
     toast("Settings reset to defaults");
   };
+
   const copyKey = async () => {
-    try { await navigator.clipboard.writeText(apiKey); setCopied(true); setTimeout(() => setCopied(false), 1500); }
+    try { await navigator.clipboard.writeText(apiKey); setCopied(true); setTimeout(() => setCopied(false), 1500); toast.success("API key copied"); }
     catch { toast.error("Couldn't copy"); }
   };
+
 
   return (
     <AppShell>
@@ -86,25 +112,34 @@ function Settings() {
           </div>
           <div className="flex gap-2">
             <Button variant="outline" onClick={reset}>Reset</Button>
-            <Button onClick={save} className="gradient-primary text-white border-0">Save changes</Button>
+            <Button onClick={save} disabled={saving} className="gradient-primary text-primary-foreground border-0">{saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}{saving ? "Saving…" : "Save changes"}</Button>
           </div>
         </div>
 
         <Section icon={Palette} title="Theme" desc="Choose your preferred color scheme.">
-          <div className="flex gap-3">
-            {(["Dark", "Light", "System"] as Theme[]).map((t) => (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {themeOptions.map(({ value, label, icon: Icon, hint }) => (
               <button
-                key={t}
-                onClick={() => changeTheme(t)}
-                className={`glass rounded-xl px-4 py-3 text-sm flex-1 transition-all hover:border-primary/40 ${
-                  theme === t ? "border-primary/60 ring-1 ring-primary/40" : ""
+                key={value}
+                type="button"
+                aria-pressed={theme === value}
+                onClick={() => changeTheme(value)}
+                className={`glass rounded-xl px-4 py-3 text-sm text-left transition-all hover:border-primary/40 ${
+                  theme === value ? "border-primary/60 ring-1 ring-primary/40" : ""
                 }`}
               >
-                {t}
+                <span className="flex items-center gap-2 font-medium">
+                  <Icon className="w-4 h-4 text-primary" /> {label}
+                </span>
+                <span className="block text-xs text-muted-foreground mt-1">{hint}</span>
               </button>
             ))}
           </div>
+          <p className="text-xs text-muted-foreground mt-3">
+            Currently showing the <span className="text-foreground font-medium">{resolvedTheme}</span> appearance.
+          </p>
         </Section>
+
 
         <Section icon={Bell} title="Notifications" desc="Choose which alerts you receive.">
           {Object.entries(notifs).map(([label, on]) => (
