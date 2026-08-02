@@ -73,17 +73,34 @@ function Settings() {
   };
 
 
-  const save = () => toast.success("Settings saved");
+  const persist = (next: { notifs?: typeof notifs; analysis?: typeof analysis; connected?: boolean }) => {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ notifs, analysis, connected, ...next }));
+    } catch { /* storage unavailable */ }
+  };
+
+  const save = async () => {
+    setSaving(true);
+    await new Promise((r) => setTimeout(r, 500));
+    persist({});
+    setSaving(false);
+    toast.success("Settings saved");
+  };
+
   const reset = () => {
     setNotifs(defaultNotifs);
     setAnalysis(defaultAnalysis);
-    changeTheme("Dark");
+    setConnected(true);
+    setTheme("dark");
+    try { localStorage.removeItem(PREFS_KEY); } catch { /* ignore */ }
     toast("Settings reset to defaults");
   };
+
   const copyKey = async () => {
-    try { await navigator.clipboard.writeText(apiKey); setCopied(true); setTimeout(() => setCopied(false), 1500); }
+    try { await navigator.clipboard.writeText(apiKey); setCopied(true); setTimeout(() => setCopied(false), 1500); toast.success("API key copied"); }
     catch { toast.error("Couldn't copy"); }
   };
+
 
   return (
     <AppShell>
