@@ -23,7 +23,6 @@ export const Route = createFileRoute("/settings")({
   component: Settings,
 });
 
-type Theme = "Dark" | "Light" | "System";
 const defaultNotifs = {
   "Analysis complete": true,
   "Weekly summary email": true,
@@ -38,31 +37,40 @@ const defaultAnalysis: Record<string, boolean> = {
   "Include test coverage signals": false,
 };
 
-function applyTheme(t: Theme) {
-  const isDark = t === "Dark" || (t === "System" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.classList.toggle("dark", isDark);
-}
+const PREFS_KEY = "stacksense.preferences";
+
+const themeOptions: { value: Theme; label: string; icon: typeof Moon; hint: string }[] = [
+  { value: "dark", label: "Dark", icon: Moon, hint: "Always dark" },
+  { value: "light", label: "Light", icon: Sun, hint: "Always light" },
+  { value: "system", label: "System", icon: Monitor, hint: "Match your OS" },
+];
 
 function Settings() {
-  const [theme, setTheme] = useState<Theme>("Dark");
+  const { theme, resolvedTheme, setTheme } = useTheme();
   const [notifs, setNotifs] = useState(defaultNotifs);
   const [analysis, setAnalysis] = useState(defaultAnalysis);
   const [connected, setConnected] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [saving, setSaving] = useState(false);
   const apiKey = "sk_live_••••••••••••••••••••8f42";
 
+  // Restore saved preferences.
   useEffect(() => {
     try {
-      const saved = (localStorage.getItem("theme") as Theme | null);
-      if (saved) { setTheme(saved); applyTheme(saved); }
-    } catch {}
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { notifs?: typeof defaultNotifs; analysis?: Record<string, boolean>; connected?: boolean };
+      if (parsed.notifs) setNotifs({ ...defaultNotifs, ...parsed.notifs });
+      if (parsed.analysis) setAnalysis({ ...defaultAnalysis, ...parsed.analysis });
+      if (typeof parsed.connected === "boolean") setConnected(parsed.connected);
+    } catch { /* ignore malformed prefs */ }
   }, []);
 
   const changeTheme = (t: Theme) => {
     setTheme(t);
-    try { localStorage.setItem("theme", t); } catch {}
-    applyTheme(t);
+    toast.success(`Theme set to ${t === "system" ? "System" : t === "dark" ? "Dark" : "Light"}`);
   };
+
 
   const save = () => toast.success("Settings saved");
   const reset = () => {
