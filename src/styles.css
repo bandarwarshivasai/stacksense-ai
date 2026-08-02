@@ -175,7 +175,20 @@
     background-attachment: fixed;
     min-height: 100vh;
   }
+  .light body {
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, oklch(0.55 0.2 262 / 0.10), transparent),
+      radial-gradient(ellipse 60% 40% at 80% 110%, oklch(0.62 0.13 210 / 0.08), transparent);
+  }
+  /* Frosted surfaces authored for dark mode, remapped for light mode */
+  .light .bg-white\/5 { background-color: oklch(0.21 0.03 265 / 0.035); }
+  .light .bg-white\/10 { background-color: oklch(0.21 0.03 265 / 0.06); }
+  .light .border-white\/10 { border-color: oklch(0.21 0.03 265 / 0.1); }
+  html { color-scheme: dark; }
+  html.light { color-scheme: light; }
 }
+
+
 
 @utility glass {
   background: color-mix(in oklab, var(--card) 55%, transparent);
