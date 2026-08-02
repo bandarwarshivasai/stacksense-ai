@@ -130,14 +130,15 @@
 @utility glass {
   background: color-mix(in oklab, var(--card) 55%, transparent);
   backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid oklch(1 0 0 / 0.08);
+  border: 1px solid var(--glass-border);
 }
 
 @utility glass-strong {
   background: color-mix(in oklab, var(--card) 78%, transparent);
   backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid oklch(1 0 0 / 0.1);
+  border: 1px solid var(--glass-border);
 }
+
 
 @utility text-gradient {
   background: var(--gradient-text);
