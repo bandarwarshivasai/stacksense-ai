@@ -128,13 +128,23 @@ function NotificationsMenu() {
 
 function UserMenu() {
   const navigate = useNavigate();
-  const toggleTheme = () => {
-    const el = document.documentElement;
-    const isDark = el.classList.contains("dark");
-    el.classList.toggle("dark", !isDark);
-    try { localStorage.setItem("theme", !isDark ? "dark" : "light"); } catch { /* ignore */ }
-    toast(`${!isDark ? "Dark" : "Light"} mode enabled`);
+  const { user, signOut } = useAuth();
+  const { resolvedTheme, toggleTheme } = useTheme();
+  const [signingOut, setSigningOut] = useState(false);
+
+  const initials = user?.initials ?? "SS";
+
+  const onSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+      toast.success("Signed out");
+      navigate({ to: "/login", replace: true });
+    } finally {
+      setSigningOut(false);
+    }
   };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -142,15 +152,15 @@ function UserMenu() {
           aria-label="Open user menu"
           className="w-9 h-9 rounded-full gradient-primary flex items-center justify-center text-primary-foreground text-xs font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 transition"
         >
-          JD
+          {initials}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64 glass-strong">
         <DropdownMenuLabel className="flex items-center gap-3 py-3">
-          <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center text-primary-foreground text-sm font-semibold">JD</div>
+          <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center text-primary-foreground text-sm font-semibold">{initials}</div>
           <div className="min-w-0">
-            <div className="text-sm font-medium truncate">Jane Doe</div>
-            <div className="text-xs text-muted-foreground truncate">jane@stacksense.ai</div>
+            <div className="text-sm font-medium truncate">{user?.name ?? "StackSense user"}</div>
+            <div className="text-xs text-muted-foreground truncate">{user?.email ?? ""}</div>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
@@ -163,25 +173,34 @@ function UserMenu() {
         <DropdownMenuItem onClick={() => navigate({ to: "/settings" })}>
           <Settings className="w-4 h-4 mr-2" /> Settings
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={toggleTheme}>
-          <Sun className="w-4 h-4 mr-2 dark:hidden" />
-          <Moon className="w-4 h-4 mr-2 hidden dark:block" />
-          Toggle Theme
+        <DropdownMenuItem
+          onSelect={(e) => {
+            e.preventDefault();
+            toggleTheme();
+          }}
+        >
+          {resolvedTheme === "dark" ? <Sun className="w-4 h-4 mr-2" /> : <Moon className="w-4 h-4 mr-2" />}
+          Switch to {resolvedTheme === "dark" ? "light" : "dark"} mode
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => toast("Help center coming soon")}>
-          <HelpCircle className="w-4 h-4 mr-2" /> Help
+        <DropdownMenuItem onClick={() => navigate({ to: "/", hash: "faq" })}>
+          <HelpCircle className="w-4 h-4 mr-2" /> Help & FAQ
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          onClick={() => { toast.success("Signed out"); navigate({ to: "/login" }); }}
+          disabled={signingOut}
+          onSelect={(e) => {
+            e.preventDefault();
+            void onSignOut();
+          }}
           className="text-danger focus:text-danger"
         >
-          <LogOut className="w-4 h-4 mr-2" /> Logout
+          <LogOut className="w-4 h-4 mr-2" /> {signingOut ? "Signing out…" : "Logout"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
+
 
 function Breadcrumbs({ pathname }: { pathname: string }) {
   const current = nav.find((n) => isActivePath(pathname, n.to));
