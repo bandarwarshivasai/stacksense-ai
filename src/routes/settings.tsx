@@ -117,20 +117,29 @@ function Settings() {
         </div>
 
         <Section icon={Palette} title="Theme" desc="Choose your preferred color scheme.">
-          <div className="flex gap-3">
-            {(["Dark", "Light", "System"] as Theme[]).map((t) => (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {themeOptions.map(({ value, label, icon: Icon, hint }) => (
               <button
-                key={t}
-                onClick={() => changeTheme(t)}
-                className={`glass rounded-xl px-4 py-3 text-sm flex-1 transition-all hover:border-primary/40 ${
-                  theme === t ? "border-primary/60 ring-1 ring-primary/40" : ""
+                key={value}
+                type="button"
+                aria-pressed={theme === value}
+                onClick={() => changeTheme(value)}
+                className={`glass rounded-xl px-4 py-3 text-sm text-left transition-all hover:border-primary/40 ${
+                  theme === value ? "border-primary/60 ring-1 ring-primary/40" : ""
                 }`}
               >
-                {t}
+                <span className="flex items-center gap-2 font-medium">
+                  <Icon className="w-4 h-4 text-primary" /> {label}
+                </span>
+                <span className="block text-xs text-muted-foreground mt-1">{hint}</span>
               </button>
             ))}
           </div>
+          <p className="text-xs text-muted-foreground mt-3">
+            Currently showing the <span className="text-foreground font-medium">{resolvedTheme}</span> appearance.
+          </p>
         </Section>
+
 
         <Section icon={Bell} title="Notifications" desc="Choose which alerts you receive.">
           {Object.entries(notifs).map(([label, on]) => (
