@@ -112,7 +112,7 @@ function Settings() {
           </div>
           <div className="flex gap-2">
             <Button variant="outline" onClick={reset}>Reset</Button>
-            <Button onClick={save} className="gradient-primary text-white border-0">Save changes</Button>
+            <Button onClick={save} disabled={saving} className="gradient-primary text-primary-foreground border-0">{saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}{saving ? "Saving…" : "Save changes"}</Button>
           </div>
         </div>
 
