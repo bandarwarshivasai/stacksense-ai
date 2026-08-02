@@ -218,10 +218,44 @@ function Breadcrumbs({ pathname }: { pathname: string }) {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <RequireAuth>
+      <AppShellLayout>{children}</AppShellLayout>
+    </RequireAuth>
+  );
+}
+
+function AppShellLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [query, setQuery] = useState("");
   const navigate = useNavigate();
+
+  useEffect(() => {
+    try {
+      setCollapsed(localStorage.getItem("stacksense.sidebar") === "collapsed");
+    } catch { /* storage unavailable */ }
+  }, []);
+
+  const toggleCollapsed = () =>
+    setCollapsed((c) => {
+      const next = !c;
+      try { localStorage.setItem("stacksense.sidebar", next ? "collapsed" : "expanded"); } catch { /* ignore */ }
+      return next;
+    });
+
+  const onSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = query.trim();
+    if (!q) {
+      toast("Type a repository name or URL to analyze");
+      return;
+    }
+    setQuery("");
+    navigate({ to: "/analyze", search: { repo: q } });
+  };
+
 
   return (
     <div className="min-h-screen flex w-full overflow-x-hidden">
