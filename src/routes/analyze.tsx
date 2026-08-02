@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 import { Github, Sparkles, Check, Loader2, ArrowRight, ScanLine } from "lucide-react";
 import { AppShell } from "@/components/stacksense/AppShell";
 import { Button } from "@/components/ui/button";
@@ -98,6 +99,15 @@ function Analyze() {
               >
                 {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Analyze <ArrowRight className="w-4 h-4 ml-1.5" /></>}
               </Button>
+              {running && !done && (
+                <Button
+                  variant="outline"
+                  className="h-12 px-4 shrink-0"
+                  onClick={() => { setRunning(false); setStep(0); setDone(false); toast("Analysis cancelled"); }}
+                >
+                  Cancel
+                </Button>
+              )}
             </div>
           </div>
         </FadeIn>
