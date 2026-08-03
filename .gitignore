@@ -30,3 +30,20 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+# =========================
+# Python
+# =========================
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Environment
+.env
+backend/.env
+
+# Backend cache
+backend/__pycache__/
+
+# Cloned repositories
+backend/cloned_repos/
