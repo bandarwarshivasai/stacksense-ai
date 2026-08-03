@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Github, MapPin, Link as LinkIcon, Pencil, Upload, Trophy, GitBranch, Sparkles, Gauge, Lock } from "lucide-react";
 import { AppShell } from "@/components/stacksense/AppShell";
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Panel, SectionCard, StatCard, FadeIn, ScoreBadge } from "@/components/stacksense/ui-kit";
 import { analyzedRepos, achievements, activityFeed } from "@/lib/analysis-data";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({ meta: [
