@@ -132,7 +132,7 @@ function Profile() {
                   </div>
                   <DialogFooter>
                     <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-                    <Button onClick={save} className="gradient-primary text-primary-foreground border-0">Save changes</Button>
+                    <Button onClick={save} disabled={saving} className="gradient-primary text-primary-foreground border-0">{saving ? "Saving…" : "Save changes"}</Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
