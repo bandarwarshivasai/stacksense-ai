@@ -25,11 +25,15 @@ export const Route = createFileRoute("/repository")({
 });
 
 const tooltipStyle = {
-  background: "oklch(0.215 0.04 265)",
-  border: "1px solid oklch(1 0 0 / 0.1)",
+  background: "var(--popover)",
+  color: "var(--popover-foreground)",
+  border: "1px solid var(--border)",
   borderRadius: 12,
   fontSize: 12,
+  boxShadow: "var(--shadow-card)",
 } as const;
+const tooltipItemStyle = { color: "var(--popover-foreground)" } as const;
+const tooltipLabelStyle = { color: "var(--muted-foreground)" } as const;
 
 const TABS = [
   { value: "overview", label: "Overview" },
@@ -162,7 +166,7 @@ function Overview() {
                 <Pie data={repoDetail.languageBreakdown} dataKey="value" innerRadius={44} outerRadius={70} paddingAngle={3} stroke="none">
                   {repoDetail.languageBreakdown.map((l) => <Cell key={l.name} fill={l.color} />)}
                 </Pie>
-                <Tooltip contentStyle={tooltipStyle} />
+                <Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} />
               </PieChart>
             </ResponsiveContainer>
           </div>

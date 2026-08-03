@@ -33,11 +33,15 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 const tooltipStyle = {
-  background: "oklch(0.215 0.04 265)",
-  border: "1px solid oklch(1 0 0 / 0.1)",
+  background: "var(--popover)",
+  color: "var(--popover-foreground)",
+  border: "1px solid var(--border)",
   borderRadius: 12,
   fontSize: 12,
+  boxShadow: "var(--shadow-card)",
 } as const;
+const tooltipItemStyle = { color: "var(--popover-foreground)" } as const;
+const tooltipLabelStyle = { color: "var(--muted-foreground)" } as const;
 
 function Dashboard() {
   const [query, setQuery] = useState("");
@@ -103,7 +107,7 @@ function Dashboard() {
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
                   <XAxis dataKey="month" stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
                   <YAxis domain={[60, 100]} stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} width={32} />
-                  <Tooltip contentStyle={tooltipStyle} />
+                  <Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} />
                   <Area type="monotone" dataKey="score" stroke="#3B82F6" strokeWidth={2} fill="url(#scoreFill)" />
                 </AreaChart>
               </ResponsiveContainer>
@@ -117,7 +121,7 @@ function Dashboard() {
                   <Pie data={languageDistribution} dataKey="value" innerRadius={44} outerRadius={70} paddingAngle={3} stroke="none">
                     {languageDistribution.map((l) => <Cell key={l.name} fill={l.color} />)}
                   </Pie>
-                  <Tooltip contentStyle={tooltipStyle} />
+                  <Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -143,7 +147,7 @@ function Dashboard() {
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
                   <XAxis dataKey="name" stroke="rgba(255,255,255,0.4)" fontSize={11} tickLine={false} axisLine={false} interval={0} angle={-15} textAnchor="end" height={46} />
                   <YAxis stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} width={28} allowDecimals={false} />
-                  <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} contentStyle={tooltipStyle} />
+                  <Tooltip cursor={{ fill: "var(--muted)", fillOpacity: 0.5 }} contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} />
                   <Bar dataKey="count" fill="#06B6D4" radius={[6, 6, 0, 0]} maxBarSize={44} />
                 </BarChart>
               </ResponsiveContainer>

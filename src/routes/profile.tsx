@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Github, MapPin, Link as LinkIcon, Pencil, Upload, Trophy, GitBranch, Sparkles, Gauge, Lock } from "lucide-react";
 import { AppShell } from "@/components/stacksense/AppShell";
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Panel, SectionCard, StatCard, FadeIn, ScoreBadge } from "@/components/stacksense/ui-kit";
 import { analyzedRepos, achievements, activityFeed } from "@/lib/analysis-data";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({ meta: [
@@ -26,29 +27,53 @@ export const Route = createFileRoute("/profile")({
 });
 
 function Profile() {
-  const [name, setName] = useState("Jane Doe");
+  const { user, updateProfile } = useAuth();
+  const [name, setName] = useState(user?.name ?? "Jane Doe");
   const [title, setTitle] = useState("Senior Frontend Engineer");
   const [location, setLocation] = useState("San Francisco, CA");
   const [website, setWebsite] = useState("janedoe.dev");
-  const [avatar, setAvatar] = useState<string | null>(null);
+  const [avatar, setAvatar] = useState<string | null>(user?.avatarUrl ?? null);
   const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [draft, setDraft] = useState({ name, title, location, website });
   const fileRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    if (user?.name) setName(user.name);
+    if (user?.avatarUrl) setAvatar(user.avatarUrl);
+  }, [user?.name, user?.avatarUrl]);
+
   const openEdit = () => { setDraft({ name, title, location, website }); setOpen(true); };
-  const save = () => {
-    setName(draft.name); setTitle(draft.title); setLocation(draft.location); setWebsite(draft.website);
-    setOpen(false);
-    toast.success("Profile updated");
+  const save = async () => {
+    if (!draft.name.trim()) { toast.error("Name cannot be empty"); return; }
+    setSaving(true);
+    try {
+      await updateProfile({ name: draft.name.trim() });
+      setName(draft.name.trim()); setTitle(draft.title); setLocation(draft.location); setWebsite(draft.website);
+      setOpen(false);
+      toast.success("Profile updated");
+    } catch {
+      toast.error("Could not update profile. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   };
-  const onAvatar = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
-    setAvatar(URL.createObjectURL(f));
-    toast.success("Avatar updated");
+    if (!f.type.startsWith("image/")) { toast.error("Please choose an image file"); return; }
+    const url = URL.createObjectURL(f);
+    setAvatar(url);
+    try {
+      await updateProfile({ avatarUrl: url });
+      toast.success("Avatar updated");
+    } catch {
+      toast.error("Could not update avatar");
+    }
   };
 
-  const initials = name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase();
+
+  const initials = name.split(" ").map((n: string) => n[0]).slice(0, 2).join("").toUpperCase();
 
   return (
     <AppShell>
@@ -107,7 +132,7 @@ function Profile() {
                   </div>
                   <DialogFooter>
                     <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-                    <Button onClick={save} className="gradient-primary text-primary-foreground border-0">Save changes</Button>
+                    <Button onClick={save} disabled={saving} className="gradient-primary text-primary-foreground border-0">{saving ? "Saving…" : "Save changes"}</Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>

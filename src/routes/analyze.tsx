@@ -146,12 +146,13 @@ function Analyze() {
                         }`}>
                           {isDone ? <Check className="w-3.5 h-3.5" /> : active ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : i + 1}
                         </div>
-                        <span className={isDone ? "text-muted-foreground" : active ? "text-foreground" : "text-muted-foreground"}>
+                        <span className={isDone ? "text-muted-foreground line-through decoration-success/70 decoration-2" : active ? "text-foreground" : "text-muted-foreground"}>
                           {label}
                         </span>
                         {active && <span className="ml-auto text-xs text-primary shrink-0">Running…</span>}
                         {isDone && <span className="ml-auto text-xs text-success shrink-0">Done</span>}
                       </li>
+
                     );
                   })}
                 </ul>
