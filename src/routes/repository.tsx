@@ -25,11 +25,15 @@ export const Route = createFileRoute("/repository")({
 });
 
 const tooltipStyle = {
-  background: "oklch(0.215 0.04 265)",
-  border: "1px solid oklch(1 0 0 / 0.1)",
+  background: "var(--popover)",
+  color: "var(--popover-foreground)",
+  border: "1px solid var(--border)",
   borderRadius: 12,
   fontSize: 12,
+  boxShadow: "var(--shadow-card)",
 } as const;
+const tooltipItemStyle = { color: "var(--popover-foreground)" } as const;
+const tooltipLabelStyle = { color: "var(--muted-foreground)" } as const;
 
 const TABS = [
   { value: "overview", label: "Overview" },
