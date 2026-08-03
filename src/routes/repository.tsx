@@ -166,7 +166,7 @@ function Overview() {
                 <Pie data={repoDetail.languageBreakdown} dataKey="value" innerRadius={44} outerRadius={70} paddingAngle={3} stroke="none">
                   {repoDetail.languageBreakdown.map((l) => <Cell key={l.name} fill={l.color} />)}
                 </Pie>
-                <Tooltip contentStyle={tooltipStyle} />
+                <Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} />
               </PieChart>
             </ResponsiveContainer>
           </div>
