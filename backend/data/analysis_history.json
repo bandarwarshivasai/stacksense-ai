@@ -1,6 +1,6 @@
 [
   {
-    "id": "bf46754f-81b6-4e9b-8af5-7d950323a0e0",
+    "id": "84bb6e5f-786b-4b55-b43e-608708b801ab",
     "repository": "next.js",
     "url": "https://github.com/vercel/next.js",
     "path": "cloned_repos\\next.js",
@@ -667,10 +667,997 @@
     },
     "total_files": 30732,
     "total_folders": 14703,
-    "analyzed_at": "2026-08-14T18:05:09.918670+00:00"
+    "analyzed_at": "2026-08-14T19:22:01.157078+00:00",
+    "full_analysis": {
+      "repository": {
+        "repository": "next.js",
+        "path": "cloned_repos\\next.js",
+        "message": "Repository already exists"
+      },
+      "analysis": {
+        "total_files": 30732,
+        "total_folders": 14703,
+        "file_types": {
+          ".json": 1540,
+          ".toml": 79,
+          ".md": 499,
+          ".lock": 5,
+          ".mjs": 267,
+          ".js": 10819,
+          ".yaml": 41,
+          ".yml": 72,
+          ".txt": 253,
+          ".sh": 29,
+          ".approvers": 2,
+          ".sample": 17,
+          ".idx": 1,
+          ".pack": 1,
+          ".rev": 1,
+          ".Dockerfile": 5,
+          ".ts": 5106,
+          ".map": 320,
+          ".MD": 1,
+          ".css": 716,
+          ".tsx": 6459,
+          ".cjs": 95,
+          ".ico": 157,
+          ".woff": 3,
+          ".svg": 212,
+          ".jsx": 242,
+          ".dev": 1,
+          ".rs": 1012,
+          ".stderr": 102,
+          ".mdx": 721,
+          ".example": 80,
+          ".woff2": 40,
+          ".jpg": 84,
+          ".jpeg": 6,
+          ".png": 278,
+          ".xml": 30,
+          ".webmanifest": 21,
+          ".eot": 1,
+          ".ttf": 6,
+          ".zip": 3,
+          ".scss": 204,
+          ".config": 1,
+          ".gql": 3,
+          ".development": 6,
+          ".prisma": 3,
+          ".html": 14,
+          ".bun": 1,
+          ".serve": 1,
+          ".conf": 1,
+          ".esdl": 1,
+          ".edgeql": 1,
+          ".gif": 11,
+          ".flow": 1,
+          ".graphql": 5,
+          ".snap": 5,
+          ".po": 2,
+          ".production": 4,
+          ".sql": 1,
+          ".avif": 11,
+          ".glb": 3,
+          ".styl": 1,
+          ".wasm": 15,
+          ".jsonc": 2,
+          ".patch": 13,
+          ".bat": 1,
+          ".node": 8,
+          ".jsonlike": 1,
+          ".jsonlike2": 1,
+          ".local": 9,
+          ".xyz": 1,
+          ".pem": 10,
+          ".webp": 12,
+          ".sass": 10,
+          ".cts": 8,
+          ".mts": 21,
+          ".tar": 2,
+          ".mp4": 2,
+          ".data": 8,
+          ".custom-data": 1,
+          ".bak": 3,
+          ".test": 1,
+          ".bmp": 7,
+          ".heic": 2,
+          ".icns": 2,
+          ".jp2": 2,
+          ".jxl": 2,
+          ".pdf": 2,
+          ".pic": 1,
+          ".tiff": 7,
+          ".sqlite": 1,
+          ".default": 1,
+          ".plugin": 1,
+          ".preset": 1,
+          ".swc": 2,
+          ".adapter-path": 1,
+          ".cache-components": 1,
+          ".custom-routes": 1,
+          ".filesystem-cache": 1,
+          ".i18n-images": 1,
+          ".middleware-options": 1,
+          ".next-script-workers": 1,
+          ".optimize-css": 1,
+          ".reactCompiler-base": 1,
+          ".reactCompiler-options": 1,
+          ".swc-plugins": 2,
+          ".transpile-packages": 1,
+          ".use-cache": 1,
+          ".webpack": 1,
+          ".babel": 1,
+          ".skip": 2,
+          ".empty": 2,
+          ".bin": 1,
+          ".alt": 1,
+          ".pid": 1,
+          ".trs": 5,
+          ".snapshot": 285,
+          ".wat": 1,
+          ".pug": 1,
+          ".exe": 1,
+          ".py": 1
+        }
+      },
+      "tech_stack": {
+        "languages": [
+          "JavaScript",
+          "Rust",
+          "TypeScript"
+        ],
+        "frontend": [
+          "Next.js",
+          "React"
+        ],
+        "backend": [
+          "Express",
+          "Node.js"
+        ],
+        "styling": [
+          "Emotion",
+          "Material UI",
+          "PostCSS",
+          "Sass",
+          "Tailwind CSS"
+        ],
+        "database": [],
+        "orm": [],
+        "package_manager": [
+          "pnpm"
+        ],
+        "build_tools": [
+          "Babel",
+          "Vite",
+          "Webpack"
+        ],
+        "testing": [
+          "Jest",
+          "Jest DOM",
+          "Playwright",
+          "React Testing Library",
+          "Vitest"
+        ],
+        "state_management": [],
+        "authentication": [],
+        "cloud": [
+          "Firebase"
+        ],
+        "mobile": [],
+        "ai_ml": [],
+        "analytics": [],
+        "logging": [],
+        "api": [],
+        "devops": [
+          "Containerized Application",
+          "Docker",
+          "Docker Compose",
+          "GitHub Actions",
+          "Multi-Stage Docker Build",
+          "Nginx"
+        ]
+      },
+      "architecture": [
+        "Component-Based Architecture",
+        "Monorepo"
+      ],
+      "repository_features": [
+        "API Layer",
+        "Application Directory",
+        "Automation Scripts",
+        "Components",
+        "Configuration",
+        "Database Migrations",
+        "Docker",
+        "Documentation",
+        "Example Projects",
+        "Extensions",
+        "GitHub Actions",
+        "Helper Functions",
+        "Internationalization",
+        "Library",
+        "Localization",
+        "Middleware",
+        "Models",
+        "Packages",
+        "Pages Directory",
+        "Plugin System",
+        "Prisma",
+        "Public Assets",
+        "React Context",
+        "React Hooks",
+        "Routing",
+        "Schemas",
+        "Shared Libraries",
+        "Shared Modules",
+        "Source Code",
+        "Static Assets",
+        "Styles",
+        "Testing",
+        "Testing Fixtures",
+        "Utility Functions"
+      ],
+      "folders": [
+        ".github",
+        "__tests__",
+        "api",
+        "app",
+        "assets",
+        "components",
+        "config",
+        "configs",
+        "context",
+        "contexts",
+        "docker",
+        "docs",
+        "examples",
+        "extensions",
+        "fixtures",
+        "helpers",
+        "hooks",
+        "i18n",
+        "lib",
+        "libs",
+        "locales",
+        "middleware",
+        "middlewares",
+        "migrations",
+        "models",
+        "packages",
+        "pages",
+        "plugins",
+        "prisma",
+        "public",
+        "routes",
+        "schemas",
+        "scripts",
+        "shared",
+        "src",
+        "styles",
+        "tests",
+        "utils"
+      ],
+      "docker": {
+        "score": "<app.services.detectors.score_engine.TechnologyScore object at 0x0000027C9DCDBCD0>",
+        "files": [
+          "cloned_repos\\next.js\\.github\\actions\\next-stats-action\\Dockerfile",
+          "cloned_repos\\next.js\\examples\\cache-handler-redis\\compose.yaml",
+          "cloned_repos\\next.js\\examples\\with-docker\\compose.yml",
+          "cloned_repos\\next.js\\examples\\with-docker\\Dockerfile",
+          "cloned_repos\\next.js\\examples\\with-docker-export-output\\compose.yml",
+          "cloned_repos\\next.js\\examples\\with-docker-export-output\\Dockerfile",
+          "cloned_repos\\next.js\\examples\\with-docker-multi-env\\docker\\development\\compose.yaml",
+          "cloned_repos\\next.js\\examples\\with-docker-multi-env\\docker\\development\\Dockerfile",
+          "cloned_repos\\next.js\\examples\\with-docker-multi-env\\docker\\production\\compose.yaml",
+          "cloned_repos\\next.js\\examples\\with-docker-multi-env\\docker\\production\\Dockerfile",
+          "cloned_repos\\next.js\\examples\\with-docker-multi-env\\docker\\staging\\compose.yaml",
+          "cloned_repos\\next.js\\examples\\with-docker-multi-env\\docker\\staging\\Dockerfile"
+        ],
+        "contents": [
+          "# syntax=docker.io/docker/dockerfile:1\n\n# buildpack-deps already includes curl, ca-certificates, and git, so we avoid\n# apt-get entirely (the arm64 apt mirror, ports.ubuntu.com, is unreliable).\nFROM buildpack-deps:noble-scm AS base\n\nRUN curl -sfLS https://install-node.vercel.app/v20.9.0 | bash -s -- -f\nRUN npm i -g corepack@0.34.6\nRUN corepack enable\n\n\n\nFROM base AS pnpm-deploy\n\nWORKDIR /dot-github\nCOPY --exclude=node_modules --exclude=actions/*/node_modules . .\nRUN ls -l\nRUN pnpm deploy --filter=next-stats-action --production /next-stats\n\n\n\nFROM base AS next-stats-action\n\nLABEL com.github.actions.name=\"Next.js PR Stats\"\nLABEL com.github.actions.description=\"Compares stats of a PR with the main branch\"\nLABEL repository=\"https://github.com/vercel/next.js\"\n\nRUN git config --global user.email 'stats@localhost' && \\\n    git config --global user.name 'next stats'\n\nWORKDIR /next-stats\n\nCOPY --from=pnpm-deploy /next-stats .\nRUN pnpm install --production\n\nCOPY entrypoint.sh /entrypoint.sh\nENTRYPOINT [\"/entrypoint.sh\"]\n",
+          "services:\n  redis-stack:\n    image: redis/redis-stack:latest\n    container_name: cache-handler-redis\n    ports:\n      - \"6379:6379\"\n      - \"8001:8001\"\n",
+          "services:\n  # Node.js service (use with: docker compose up nextjs-standalone --build)\n  nextjs-standalone:\n    build:\n      context: .\n      dockerfile: Dockerfile\n    image: nextjs-standalone-image\n    container_name: nextjs-standalone-container\n    environment:\n      NODE_ENV: production\n      PORT: \"3000\"\n    ports:\n      - \"3000:3000\"\n    restart: unless-stopped\n\n  # Bun service (use with: docker compose up nextjs-standalone-with-bun --build)\n  nextjs-standalone-with-bun:\n    build:\n      context: .\n      dockerfile: Dockerfile.bun\n    image: nextjs-standalone-bun-image\n    container_name: nextjs-standalone-bun-container\n    environment:\n      NODE_ENV: production\n      PORT: \"3000\"\n    ports:\n      - \"3000:3000\"\n    restart: unless-stopped\n",
+          "# ============================================\n# Stage 1: Dependencies Installation Stage\n# ============================================\n\n# IMPORTANT: Node.js Version Maintenance\n# This Dockerfile uses Node.js 24.13.0-slim, which was the latest LTS version at the time of writing.\n# To ensure security and compatibility, regularly update the NODE_VERSION ARG to the latest LTS version.\nARG NODE_VERSION=24.13.0-slim\n\nFROM node:${NODE_VERSION} AS dependencies\n\n# Set working directory\nWORKDIR /app\n\n# Copy package-related files first to leverage Docker's caching mechanism\nCOPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* ./\n\n# Install project dependencies with frozen lockfile for reproducible builds\nRUN --mount=type=cache,target=/root/.npm \\\n    --mount=type=cache,target=/usr/local/share/.cache/yarn \\\n    --mount=type=cache,target=/root/.local/share/pnpm/store \\\n  if [ -f package-lock.json ]; then \\\n    npm ci --no-audit --no-fund; \\\n  elif [ -f yarn.lock ]; then \\\n    corepack enable yarn && yarn install --frozen-lockfile --production=false; \\\n  elif [ -f pnpm-lock.yaml ]; then \\\n    corepack enable pnpm && pnpm install --frozen-lockfile; \\\n  else \\\n    echo \"No lockfile found.\" && exit 1; \\\n  fi\n\n# ============================================\n# Stage 2: Build Next.js application in standalone mode\n# ============================================\n\nFROM node:${NODE_VERSION} AS builder\n\n# Set working directory\nWORKDIR /app\n\n# Copy project dependencies from dependencies stage\nCOPY --from=dependencies /app/node_modules ./node_modules\n\n# Copy application source code\nCOPY . .\n\nENV NODE_ENV=production\n\n# Next.js collects completely anonymous telemetry data about general usage.\n# Learn more here: https://nextjs.org/telemetry\n# Uncomment the following line in case you want to disable telemetry during the build.\n# ENV NEXT_TELEMETRY_DISABLED=1\n\n# Build Next.js application\n# If you want to speed up Docker rebuilds, you can cache the build artifacts\n# by adding: --mount=type=cache,target=/app/.next/cache\n# This caches the .next/cache directory across builds, but it also prevents\n# .next/cache/fetch-cache from being included in the final image, meaning\n# cached fetch responses from the build won't be available at runtime.\nRUN if [ -f package-lock.json ]; then \\\n    npm run build; \\\n  elif [ -f yarn.lock ]; then \\\n    corepack enable yarn && yarn build; \\\n  elif [ -f pnpm-lock.yaml ]; then \\\n    corepack enable pnpm && pnpm build; \\\n  else \\\n    echo \"No lockfile found.\" && exit 1; \\\n  fi\n\n# ============================================\n# Stage 3: Run Next.js application\n# ============================================\n\nFROM node:${NODE_VERSION} AS runner\n\n# Set working directory\nWORKDIR /app\n\n# Set production environment variables\nENV NODE_ENV=production\nENV PORT=3000\nENV HOSTNAME=\"0.0.0.0\"\n\n# Next.js collects completely anonymous telemetry data about general usage.\n# Learn more here: https://nextjs.org/telemetry\n# Uncomment the following line in case you want to disable telemetry during the run time.\n# ENV NEXT_TELEMETRY_DISABLED=1\n\n# Copy production assets\nCOPY --from=builder --chown=node:node /app/public ./public\n\n# Set the correct permission for prerender cache\nRUN mkdir .next\nRUN chown node:node .next\n\n# Automatically leverage output traces to reduce image size\n# https://nextjs.org/docs/advanced-features/output-file-tracing\nCOPY --from=builder --chown=node:node /app/.next/standalone ./\nCOPY --from=builder --chown=node:node /app/.next/static ./.next/static\n\n# If you want to persist the fetch cache generated during the build so that\n# cached responses are available immediately on startup, uncomment this line:\n# COPY --from=builder --chown=node:node /app/.next/cache ./.next/cache\n\n# Switch to non-root user for security best practices\nUSER node\n\n# Expose port 3000 to allow HTTP traffic\nEXPOSE 3000\n\n# Start Next.js standalone server\nCMD [\"node\", \"server.js\"]\n",
+          "services:\n  # Nginx service (use with: docker compose up nextjs-static-export --build)\n  nextjs-static-export:\n    build:\n      context: .\n      dockerfile: Dockerfile\n    image: nextjs-static-export-image\n    container_name: nextjs-static-export-container\n    environment:\n      NODE_ENV: production\n    ports:\n      - \"8080:8080\"\n    restart: unless-stopped\n\n  # Serve variant (use with: docker compose up nextjs-static-export-with-serve --build)\n  nextjs-static-export-with-serve:\n    build:\n      context: .\n      dockerfile: Dockerfile.serve\n    image: nextjs-static-export-serve-image\n    container_name: nextjs-static-export-serve-container\n    environment:\n      NODE_ENV: production\n      PORT: 3000\n    ports:\n      - \"3000:3000\"\n    restart: unless-stopped\n",
+          "# ============================================\n# Stage 1: Dependencies Installation Stage\n# ============================================\n\n# IMPORTANT: Node.js and Nginxinc Image Version Maintenance\n# This Dockerfile uses Node.js 24.13.0-slim and Nginxinc image with alpine3.22, which was the latest LTS version at the time of writing.\n# To ensure security and compatibility, regularly validate and update the NODE_VERSION ARG and NGINXINC_IMAGE_TAG to the latest LTS versions.\n\nARG NODE_VERSION=24.13.0-slim\nARG NGINXINC_IMAGE_TAG=alpine3.22\n\nFROM node:${NODE_VERSION} AS dependencies\n\n# Set the working directory\nWORKDIR /app\n\n# Copy package-related files first to leverage Docker's caching mechanism\nCOPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* ./\n\n# Install project dependencies with frozen lockfile for reproducible builds\nRUN --mount=type=cache,target=/root/.npm \\\n    --mount=type=cache,target=/usr/local/share/.cache/yarn \\\n    --mount=type=cache,target=/root/.local/share/pnpm/store \\\n  if [ -f package-lock.json ]; then \\\n    npm ci --no-audit --no-fund; \\\n  elif [ -f yarn.lock ]; then \\\n    corepack enable yarn && yarn install --frozen-lockfile --production=false; \\\n  elif [ -f pnpm-lock.yaml ]; then \\\n    corepack enable pnpm && pnpm install --frozen-lockfile; \\\n  else \\\n    echo \"No lockfile found.\" && exit 1; \\\n  fi\n\n# ============================================\n# Stage 2: Build Next.js Application\n# ============================================\n\nFROM node:${NODE_VERSION} AS builder\n\n# Set the working directory\nWORKDIR /app\n\n# Copy project dependencies from dependencies stage\nCOPY --from=dependencies /app/node_modules ./node_modules\n\n# Copy application source code\nCOPY . .\n\nENV NODE_ENV=production\n\n# Next.js collects completely anonymous telemetry data about general usage.\n# Learn more here: https://nextjs.org/telemetry\n# Uncomment the following line in case you want to disable telemetry during the build.\n# ENV NEXT_TELEMETRY_DISABLED=1\n\n# Build Next.js application\nRUN --mount=type=cache,target=/app/.next/cache \\\n  if [ -f package-lock.json ]; then \\\n    npm run build; \\\n  elif [ -f yarn.lock ]; then \\\n    corepack enable yarn && yarn build; \\\n  elif [ -f pnpm-lock.yaml ]; then \\\n    corepack enable pnpm && pnpm build; \\\n  else \\\n    echo \"No lockfile found.\" && exit 1; \\\n  fi\n\n# =========================================\n# Stage 3: Serve Static Files with Nginx\n# =========================================\n\nFROM nginxinc/nginx-unprivileged:${NGINXINC_IMAGE_TAG} AS runner\n\n# Set the working directory\nWORKDIR /app\n\n# Next.js collects completely anonymous telemetry data about general usage.\n# Learn more here: https://nextjs.org/telemetry\n# Uncomment the following line in case you want to disable telemetry during the run time.\n# ENV NEXT_TELEMETRY_DISABLED=1\n\n# Copy custom Nginx config\nCOPY nginx.conf /etc/nginx/nginx.conf\n\n# Copy the static build output from the build stage to Nginx's default HTML serving directory\nCOPY --from=builder /app/out /usr/share/nginx/html\n\n# Non-root user for security best practices\nUSER nginx\n\n# Expose port 8080 to allow HTTP traffic\nEXPOSE 8080\n\n# Start Nginx directly with custom config\nENTRYPOINT [\"nginx\", \"-c\", \"/etc/nginx/nginx.conf\"]\nCMD [\"-g\", \"daemon off;\"]\n",
+          "services:\n  with-docker-multi-env-development:\n    build:\n      context: ../../\n      dockerfile: docker/development/Dockerfile\n    image: with-docker-multi-env-development\n    ports:\n      - \"3001:3000\"\n",
+          "# syntax=docker.io/docker/dockerfile:1\n\nFROM node:20-alpine AS base\n\n# 1. Install dependencies only when needed\nFROM base AS deps\n# Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.\nRUN apk add --no-cache libc6-compat\n\nWORKDIR /app\n\n# Install dependencies based on the preferred package manager\nCOPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* ./\nRUN \\\n  if [ -f yarn.lock ]; then yarn --frozen-lockfile; \\\n  elif [ -f package-lock.json ]; then npm ci; \\\n  elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm i; \\\n  else echo \"Lockfile not found.\" && exit 1; \\\n  fi\n\n# 2. Rebuild the source code only when needed\nFROM base AS builder\nWORKDIR /app\nCOPY --from=deps /app/node_modules ./node_modules\nCOPY . .\n# This will do the trick, use the corresponding env file for each environment.\nCOPY .env.development.sample .env.production\nRUN npm run build\n\n# 3. Production image, copy all the files and run next\nFROM base AS runner\nWORKDIR /app\n\nENV NODE_ENV=production\n\nRUN addgroup -g 1001 -S nodejs\nRUN adduser -S nextjs -u 1001\n\nCOPY --from=builder /app/public ./public\n\n# Automatically leverage output traces to reduce image size\n# https://nextjs.org/docs/advanced-features/output-file-tracing\nCOPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./\nCOPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static\n\n\nUSER nextjs\n\nEXPOSE 3000\n\nENV PORT=3000\n\nCMD HOSTNAME=\"0.0.0.0\" node server.js\n",
+          "services:\n  with-docker-multi-env-production:\n    build:\n      context: ../../\n      dockerfile: docker/production/Dockerfile\n    image: with-docker-multi-env-production\n    ports:\n      - \"3003:3000\"\n",
+          "# syntax=docker.io/docker/dockerfile:1\n\nFROM node:20-alpine AS base\n\n# 1. Install dependencies only when needed\nFROM base AS deps\n# Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.\nRUN apk add --no-cache libc6-compat\n\nWORKDIR /app\n\n# Install dependencies based on the preferred package manager\nCOPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* ./\nRUN \\\n  if [ -f yarn.lock ]; then yarn --frozen-lockfile; \\\n  elif [ -f package-lock.json ]; then npm ci; \\\n  elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm i; \\\n  else echo \"Lockfile not found.\" && exit 1; \\\n  fi\n\n\n# 2. Rebuild the source code only when needed\nFROM base AS builder\nWORKDIR /app\nCOPY --from=deps /app/node_modules ./node_modules\nCOPY . .\n# This will do the trick, use the corresponding env file for each environment.\nCOPY .env.production.sample .env.production\nRUN npm run build\n\n# 3. Production image, copy all the files and run next\nFROM base AS runner\nWORKDIR /app\n\nENV NODE_ENV=production\n\nRUN addgroup -g 1001 -S nodejs\nRUN adduser -S nextjs -u 1001\n\nCOPY --from=builder /app/public ./public\n\n# Automatically leverage output traces to reduce image size\n# https://nextjs.org/docs/advanced-features/output-file-tracing\nCOPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./\nCOPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static\n\n\nUSER nextjs\n\nEXPOSE 3000\n\nENV PORT=3000\n\nCMD HOSTNAME=\"0.0.0.0\" node server.js\n",
+          "services:\n  with-docker-multi-env-staging:\n    build:\n      context: ../../\n      dockerfile: docker/staging/Dockerfile\n    image: with-docker-multi-env-staging\n    ports:\n      - \"3002:3000\"\n",
+          "# syntax=docker.io/docker/dockerfile:1\n\nFROM node:20-alpine AS base\n\n# 1. Install dependencies only when needed\nFROM base AS deps\n# Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.\nRUN apk add --no-cache libc6-compat\n\nWORKDIR /app\n\n# Install dependencies based on the preferred package manager\nCOPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* ./\nRUN \\\n  if [ -f yarn.lock ]; then yarn --frozen-lockfile; \\\n  elif [ -f package-lock.json ]; then npm ci; \\\n  elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm i; \\\n  else echo \"Lockfile not found.\" && exit 1; \\\n  fi\n\n\n# 2. Rebuild the source code only when needed\nFROM base AS builder\nWORKDIR /app\nCOPY --from=deps /app/node_modules ./node_modules\nCOPY . .\n# This will do the trick, use the corresponding env file for each environment.\nCOPY .env.staging.sample .env.production\nRUN npm run build\n\n# 3. Production image, copy all the files and run next\nFROM base AS runner\nWORKDIR /app\n\nENV NODE_ENV=production\n\nRUN addgroup -g 1001 -S nodejs\nRUN adduser -S nextjs -u 1001\n\nCOPY --from=builder /app/public ./public\n\n# Automatically leverage output traces to reduce image size\n# https://nextjs.org/docs/advanced-features/output-file-tracing\nCOPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./\nCOPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static\n\n\nUSER nextjs\n\nEXPOSE 3000\n\nENV PORT=3000\n\nCMD HOSTNAME=\"0.0.0.0\" node server.js\n"
+        ]
+      },
+      "cicd": {
+        "score": "<app.services.detectors.score_engine.TechnologyScore object at 0x0000027C9D73B1B0>",
+        "files": [
+          "cloned_repos\\next.js\\.github/workflows"
+        ]
+      },
+      "security": {
+        "policy": {
+          "present": false,
+          "file": null
+        },
+        "automation": {
+          "dependabot": false,
+          "codeql": false,
+          "secret_scanning": false
+        },
+        "repository": {
+          "gitignore": true
+        },
+        "sensitive_files": {
+          "environment": [
+            {
+              "file": "cloned_repos\\next.js\\turbopack\\crates\\turbopack-tests\\tests\\snapshot\\env\\env\\input\\.env",
+              "filename": ".env",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\production\\standalone-mode\\required-server-files\\.env",
+              "filename": ".env",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\production\\standalone-mode\\required-server-files\\.env.local",
+              "filename": ".env.local",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": true
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\production\\standalone-mode\\required-server-files\\.env.production",
+              "filename": ".env.production",
+              "example": false,
+              "production": true,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\e2e\\env-config\\.env",
+              "filename": ".env",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\e2e\\env-config\\.env.development",
+              "filename": ".env.development",
+              "example": false,
+              "production": false,
+              "development": true,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\e2e\\env-config\\.env.local",
+              "filename": ".env.local",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": true
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\e2e\\env-config\\.env.production",
+              "filename": ".env.production",
+              "example": false,
+              "production": true,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\e2e\\env-config\\.env.test",
+              "filename": ".env.test",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": true,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\e2e\\app-dir\\app-static\\.env.development",
+              "filename": ".env.development",
+              "example": false,
+              "production": false,
+              "development": true,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\development\\app-dir\\typed-env\\.env",
+              "filename": ".env",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\development\\app-dir\\typed-env\\.env.development",
+              "filename": ".env.development",
+              "example": false,
+              "production": false,
+              "development": true,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\development\\app-dir\\typed-env\\.env.local",
+              "filename": ".env.local",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": true
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\development\\app-dir\\typed-env\\.env.production",
+              "filename": ".env.production",
+              "example": false,
+              "production": true,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\default-tw-empty\\js\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\default-tw-empty\\ts\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\default-tw\\js\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\default-tw\\ts\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\default-empty\\js\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\default-empty\\ts\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\default\\js\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\default\\ts\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\app-tw-empty\\js\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\app-tw-empty\\ts\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\app-tw\\js\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\app-tw\\ts\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\app-empty\\js\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\app-empty\\ts\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\app\\js\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\app\\ts\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\api-routes-apollo-server-and-client-auth\\.env",
+              "filename": ".env",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\auth\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\cms-payload\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\cms-sitecore-xmcloud\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\convex\\.env",
+              "filename": ".env",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\inngest\\.env.development",
+              "filename": ".env.development",
+              "example": false,
+              "production": false,
+              "development": true,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\next-forms\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\with-docker-compose\\.env",
+              "filename": ".env",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\with-docker-multi-env\\.env",
+              "filename": ".env",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\with-meilisearch\\.env.development",
+              "filename": ".env.development",
+              "example": false,
+              "production": false,
+              "development": true,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\with-msw\\.env.development",
+              "filename": ".env.development",
+              "example": false,
+              "production": false,
+              "development": true,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\with-msw\\.env.production",
+              "filename": ".env.production",
+              "example": false,
+              "production": true,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\with-mysql\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\with-passport\\.env",
+              "filename": ".env",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\with-passport-and-next-connect\\.env",
+              "filename": ".env",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\with-realm-web\\.env",
+              "filename": ".env",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\with-redis\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\with-relay-modern\\.env",
+              "filename": ".env",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\with-sitemap\\.env",
+              "filename": ".env",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\with-supabase\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\with-turso\\.env.example",
+              "filename": ".env.example",
+              "example": true,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\with-zones\\home\\.env",
+              "filename": ".env",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            }
+          ],
+          "keys": [
+            {
+              "file": "cloned_repos\\next.js\\test\\e2e\\custom-server\\ssh\\ca-key.pem",
+              "filename": "ca-key.pem",
+              "extension": ".pem",
+              "encrypted": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\e2e\\custom-server\\ssh\\ca.pem",
+              "filename": "ca.pem",
+              "extension": ".pem",
+              "encrypted": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\e2e\\custom-server\\ssh\\localhost-key.pem",
+              "filename": "localhost-key.pem",
+              "extension": ".pem",
+              "encrypted": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\e2e\\custom-server\\ssh\\localhost.pem",
+              "filename": "localhost.pem",
+              "extension": ".pem",
+              "encrypted": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\e2e\\cli\\certificates\\localhost-key.pem",
+              "filename": "localhost-key.pem",
+              "extension": ".pem",
+              "encrypted": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\e2e\\cli\\certificates\\localhost.pem",
+              "filename": "localhost.pem",
+              "extension": ".pem",
+              "encrypted": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\e2e\\app-dir\\next-image\\certificates\\localhost-key.pem",
+              "filename": "localhost-key.pem",
+              "extension": ".pem",
+              "encrypted": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\e2e\\app-dir\\next-image\\certificates\\localhost.pem",
+              "filename": "localhost.pem",
+              "extension": ".pem",
+              "encrypted": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\development\\experimental-https-server\\certificates\\localhost-key.pem",
+              "filename": "localhost-key.pem",
+              "extension": ".pem",
+              "encrypted": false
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\development\\experimental-https-server\\certificates\\localhost.pem",
+              "filename": "localhost.pem",
+              "extension": ".pem",
+              "encrypted": false
+            }
+          ],
+          "certificates": [],
+          "credentials": [
+            {
+              "file": "cloned_repos\\next.js\\.npmrc",
+              "filename": ".npmrc",
+              "type": "NPM Registry Credentials"
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\production\\pnpm-support\\app-multi-page\\.npmrc",
+              "filename": ".npmrc",
+              "type": "NPM Registry Credentials"
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\production\\app-dir\\typescript-cli\\.npmrc",
+              "filename": ".npmrc",
+              "type": "NPM Registry Credentials"
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\e2e\\styled-jsx\\.npmrc",
+              "filename": ".npmrc",
+              "type": "NPM Registry Credentials"
+            },
+            {
+              "file": "cloned_repos\\next.js\\test\\e2e\\app-dir\\nx-handling\\.npmrc",
+              "filename": ".npmrc",
+              "type": "NPM Registry Credentials"
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\cms-payload\\.npmrc",
+              "filename": ".npmrc",
+              "type": "NPM Registry Credentials"
+            },
+            {
+              "file": "cloned_repos\\next.js\\examples\\with-react-intl\\.npmrc",
+              "filename": ".npmrc",
+              "type": "NPM Registry Credentials"
+            }
+          ],
+          "docker_secrets": [],
+          "kubernetes_secrets": []
+        },
+        "risk": {
+          "score": 2,
+          "level": "Medium",
+          "issues": [
+            "Private key files detected",
+            "Credential files detected"
+          ],
+          "summary": "Some security improvements are recommended."
+        }
+      },
+      "quality": {
+        "overall_score": 70,
+        "grade": "B",
+        "breakdown": {
+          "Architecture": {
+            "score": 20,
+            "max_score": 20,
+            "reason": "2 architecture patterns and 34 repository features detected."
+          },
+          "Testing": {
+            "score": 15,
+            "max_score": 15,
+            "reason": "Jest, Jest DOM, Playwright, React Testing Library, Vitest"
+          },
+          "DevOps": {
+            "score": 10,
+            "max_score": 10,
+            "reason": "Containerized Application, Docker, Docker Compose, GitHub Actions, Multi-Stage Docker Build, Nginx"
+          },
+          "Structure": {
+            "score": 20,
+            "max_score": 20,
+            "reason": "38 important folders detected."
+          },
+          "License": {
+            "score": 5,
+            "max_score": 5,
+            "reason": "MIT license detected."
+          },
+          "Security": {
+            "score": 0,
+            "max_score": 10,
+            "reason": "Missing SECURITY.md, .gitignore detected, Credential files detected, Private key files detected"
+          }
+        },
+        "strengths": [
+          "CI/CD pipeline configured.",
+          "Comprehensive testing framework detected.",
+          "Docker support detected.",
+          "Documentation directory detected.",
+          "MIT license detected.",
+          "README documentation detected.",
+          "Well-defined project architecture.",
+          "Well-organized folder structure."
+        ],
+        "improvements": [
+          "Improve repository security practices."
+        ]
+      },
+      "recommendations": [
+        {
+          "category": "Security",
+          "priority": "Medium",
+          "title": "Enable CodeQL",
+          "description": "Use GitHub CodeQL to automatically detect security vulnerabilities."
+        },
+        {
+          "category": "Security",
+          "priority": "Medium",
+          "title": "Enable Secret Scanning",
+          "description": "Protect the repository by enabling secret scanning."
+        },
+        {
+          "category": "Documentation",
+          "priority": "Low",
+          "title": "Add SECURITY.md",
+          "description": "Provide responsible disclosure guidelines for security researchers."
+        },
+        {
+          "category": "Quality",
+          "priority": "Medium",
+          "title": "Improve Repository Quality",
+          "description": "Address missing best practices to increase the overall repository quality score."
+        }
+      ],
+      "ai_summary": {
+        "summary": "This repository is a Next.js, React based frontend project. It is primarily built using JavaScript, Rust, TypeScript. It follows Component-Based Architecture, Monorepo architecture. The repository is well organized with features such as API Layer, Application Directory, Automation Scripts, Components, Configuration. Testing is implemented using Jest, Jest DOM, Playwright, React Testing Library, Vitest. A CI/CD pipeline is configured. It is released under the MIT license. Docker support is available. The overall repository quality is rated B (70/100)."
+      },
+      "license": {
+        "name": "MIT",
+        "source": "LICENSE.md",
+        "file": "cloned_repos\\next.js\\LICENSE.md"
+      }
+    }
   },
   {
-    "id": "1ceb0409-24d5-4a16-9544-a061132d8fb7",
+    "id": "9fdf6789-c850-49ac-87e4-2528a2f85c26",
     "repository": "ai-academic-coach",
     "url": "https://github.com/bandarwarshivasai/ai-academic-coach",
     "path": "cloned_repos\\ai-academic-coach",
@@ -752,6 +1739,530 @@
     },
     "total_files": 95,
     "total_folders": 60,
-    "analyzed_at": "2026-08-14T12:38:13.698106+00:00"
+    "analyzed_at": "2026-08-14T19:19:16.916150+00:00",
+    "full_analysis": {
+      "repository": {
+        "repository": "ai-academic-coach",
+        "path": "cloned_repos\\ai-academic-coach",
+        "message": "Repository already exists"
+      },
+      "analysis": {
+        "total_files": 95,
+        "total_folders": 60,
+        "file_types": {
+          ".log": 1,
+          ".mjs": 2,
+          ".ts": 32,
+          ".json": 3,
+          ".md": 1,
+          ".sample": 14,
+          ".idx": 1,
+          ".pack": 1,
+          ".rev": 1,
+          ".svg": 5,
+          ".ico": 1,
+          ".css": 1,
+          ".tsx": 20
+        }
+      },
+      "tech_stack": {
+        "languages": [
+          "JavaScript",
+          "TypeScript"
+        ],
+        "frontend": [
+          "Next.js",
+          "React"
+        ],
+        "backend": [],
+        "styling": [
+          "Tailwind CSS"
+        ],
+        "database": [
+          "MongoDB"
+        ],
+        "orm": [
+          "Mongoose"
+        ],
+        "package_manager": [
+          "npm"
+        ],
+        "build_tools": [],
+        "testing": [],
+        "state_management": [],
+        "authentication": [
+          "NextAuth"
+        ],
+        "cloud": [
+          "Cloudinary"
+        ],
+        "mobile": [],
+        "ai_ml": [
+          "Google Gemini"
+        ],
+        "analytics": [
+          "Recharts"
+        ],
+        "logging": [],
+        "api": [],
+        "devops": []
+      },
+      "architecture": [],
+      "repository_features": [
+        "API Layer",
+        "Application Directory",
+        "Components",
+        "Library",
+        "Models",
+        "Public Assets",
+        "Source Code"
+      ],
+      "folders": [
+        "api",
+        "app",
+        "components",
+        "lib",
+        "models",
+        "public",
+        "src"
+      ],
+      "docker": {
+        "score": "<app.services.detectors.score_engine.TechnologyScore object at 0x0000027C9D75F100>",
+        "files": [],
+        "contents": []
+      },
+      "cicd": {
+        "score": "<app.services.detectors.score_engine.TechnologyScore object at 0x0000027C9D7B4B90>",
+        "files": []
+      },
+      "security": {
+        "policy": {
+          "present": false,
+          "file": null
+        },
+        "automation": {
+          "dependabot": false,
+          "codeql": false,
+          "secret_scanning": false
+        },
+        "repository": {
+          "gitignore": true
+        },
+        "sensitive_files": {
+          "environment": [],
+          "keys": [],
+          "certificates": [],
+          "credentials": [],
+          "docker_secrets": [],
+          "kubernetes_secrets": []
+        },
+        "risk": {
+          "score": 0,
+          "level": "Low",
+          "issues": [],
+          "summary": "Repository follows basic security practices."
+        }
+      },
+      "quality": {
+        "overall_score": 23,
+        "grade": "F",
+        "breakdown": {
+          "Architecture": {
+            "score": 3,
+            "max_score": 20,
+            "reason": "0 architecture patterns and 7 repository features detected."
+          },
+          "Testing": {
+            "score": 0,
+            "max_score": 15,
+            "reason": "No testing framework detected."
+          },
+          "DevOps": {
+            "score": 0,
+            "max_score": 10,
+            "reason": "No DevOps tooling detected."
+          },
+          "Structure": {
+            "score": 7,
+            "max_score": 20,
+            "reason": "7 important folders detected."
+          },
+          "License": {
+            "score": 5,
+            "max_score": 5,
+            "reason": "Unknown license detected."
+          },
+          "Security": {
+            "score": 8,
+            "max_score": 10,
+            "reason": "Missing SECURITY.md, .gitignore detected"
+          }
+        },
+        "strengths": [
+          "Good security practices detected.",
+          "README documentation detected.",
+          "Unknown license detected."
+        ],
+        "improvements": [
+          "Add a documentation directory.",
+          "Add automated testing.",
+          "Consider adding Docker support.",
+          "Improve project folder organization.",
+          "Improve project modularity."
+        ]
+      },
+      "recommendations": [
+        {
+          "category": "DevOps",
+          "priority": "High",
+          "title": "Add Docker Support",
+          "description": "Create a Dockerfile and docker-compose.yml to simplify deployment and development."
+        },
+        {
+          "category": "DevOps",
+          "priority": "High",
+          "title": "Configure CI/CD",
+          "description": "Set up GitHub Actions or another CI/CD pipeline for automated testing and deployment."
+        },
+        {
+          "category": "Security",
+          "priority": "Medium",
+          "title": "Enable CodeQL",
+          "description": "Use GitHub CodeQL to automatically detect security vulnerabilities."
+        },
+        {
+          "category": "Security",
+          "priority": "Medium",
+          "title": "Enable Secret Scanning",
+          "description": "Protect the repository by enabling secret scanning."
+        },
+        {
+          "category": "Documentation",
+          "priority": "Low",
+          "title": "Add SECURITY.md",
+          "description": "Provide responsible disclosure guidelines for security researchers."
+        },
+        {
+          "category": "Testing",
+          "priority": "Medium",
+          "title": "Add Automated Testing",
+          "description": "Introduce unit and integration tests to improve software reliability."
+        },
+        {
+          "category": "Quality",
+          "priority": "Medium",
+          "title": "Improve Repository Quality",
+          "description": "Address missing best practices to increase the overall repository quality score."
+        }
+      ],
+      "ai_summary": {
+        "summary": "This repository is a Next.js, React based frontend project. It is primarily built using JavaScript, TypeScript. The repository is well organized with features such as API Layer, Application Directory, Components, Library, Models. It is released under the Unknown license. Docker support is not configured. The overall repository quality is rated F (23/100)."
+      },
+      "license": {
+        "name": "Unknown",
+        "source": null,
+        "file": null
+      }
+    }
+  },
+  {
+    "id": "15eaee69-1245-4b08-9870-34d80873f75c",
+    "repository": "Medi_Stock",
+    "url": "https://github.com/bandarwarshivasai/Medi_Stock",
+    "path": "cloned_repos\\Medi_Stock",
+    "score": 40,
+    "grade": "F",
+    "languages": [
+      "JavaScript",
+      "TypeScript"
+    ],
+    "tech_stack": {
+      "languages": [
+        "JavaScript",
+        "TypeScript"
+      ],
+      "frontend": [
+        "React"
+      ],
+      "backend": [],
+      "styling": [
+        "PostCSS",
+        "Tailwind CSS"
+      ],
+      "database": [],
+      "orm": [],
+      "package_manager": [
+        "npm"
+      ],
+      "build_tools": [
+        "Vite"
+      ],
+      "testing": [
+        "Jest DOM",
+        "React Testing Library",
+        "Vitest"
+      ],
+      "state_management": [],
+      "authentication": [],
+      "cloud": [],
+      "mobile": [],
+      "ai_ml": [],
+      "analytics": [
+        "Recharts"
+      ],
+      "logging": [],
+      "api": [],
+      "devops": []
+    },
+    "security": {
+      "policy": {
+        "present": false,
+        "file": null
+      },
+      "automation": {
+        "dependabot": false,
+        "codeql": false,
+        "secret_scanning": false
+      },
+      "repository": {
+        "gitignore": true
+      },
+      "sensitive_files": {
+        "environment": [],
+        "keys": [],
+        "certificates": [],
+        "credentials": [],
+        "docker_secrets": [],
+        "kubernetes_secrets": []
+      },
+      "risk": {
+        "score": 0,
+        "level": "Low",
+        "issues": [],
+        "summary": "Repository follows basic security practices."
+      }
+    },
+    "total_files": 116,
+    "total_folders": 26,
+    "analyzed_at": "2026-08-14T19:21:23.098103+00:00",
+    "full_analysis": {
+      "repository": {
+        "repository": "Medi_Stock",
+        "path": "cloned_repos\\Medi_Stock",
+        "message": "Repository already exists"
+      },
+      "analysis": {
+        "total_files": 116,
+        "total_folders": 26,
+        "file_types": {
+          ".lockb": 1,
+          ".json": 6,
+          ".js": 2,
+          ".html": 1,
+          ".md": 1,
+          ".ts": 9,
+          ".sample": 14,
+          ".idx": 1,
+          ".pack": 1,
+          ".rev": 1,
+          ".ico": 1,
+          ".svg": 1,
+          ".txt": 1,
+          ".css": 2,
+          ".tsx": 61,
+          ".jpg": 1
+        }
+      },
+      "tech_stack": {
+        "languages": [
+          "JavaScript",
+          "TypeScript"
+        ],
+        "frontend": [
+          "React"
+        ],
+        "backend": [],
+        "styling": [
+          "PostCSS",
+          "Tailwind CSS"
+        ],
+        "database": [],
+        "orm": [],
+        "package_manager": [
+          "npm"
+        ],
+        "build_tools": [
+          "Vite"
+        ],
+        "testing": [
+          "Jest DOM",
+          "React Testing Library",
+          "Vitest"
+        ],
+        "state_management": [],
+        "authentication": [],
+        "cloud": [],
+        "mobile": [],
+        "ai_ml": [],
+        "analytics": [
+          "Recharts"
+        ],
+        "logging": [],
+        "api": [],
+        "devops": []
+      },
+      "architecture": [],
+      "repository_features": [
+        "Components",
+        "Library",
+        "Pages Directory",
+        "Public Assets",
+        "React Context",
+        "React Hooks",
+        "Source Code",
+        "Static Assets"
+      ],
+      "folders": [
+        "assets",
+        "components",
+        "context",
+        "hooks",
+        "lib",
+        "pages",
+        "public",
+        "src"
+      ],
+      "docker": {
+        "score": "<app.services.detectors.score_engine.TechnologyScore object at 0x0000027C9D723110>",
+        "files": [],
+        "contents": []
+      },
+      "cicd": {
+        "score": "<app.services.detectors.score_engine.TechnologyScore object at 0x0000027C9D7BAA50>",
+        "files": []
+      },
+      "security": {
+        "policy": {
+          "present": false,
+          "file": null
+        },
+        "automation": {
+          "dependabot": false,
+          "codeql": false,
+          "secret_scanning": false
+        },
+        "repository": {
+          "gitignore": true
+        },
+        "sensitive_files": {
+          "environment": [],
+          "keys": [],
+          "certificates": [],
+          "credentials": [],
+          "docker_secrets": [],
+          "kubernetes_secrets": []
+        },
+        "risk": {
+          "score": 0,
+          "level": "Low",
+          "issues": [],
+          "summary": "Repository follows basic security practices."
+        }
+      },
+      "quality": {
+        "overall_score": 40,
+        "grade": "F",
+        "breakdown": {
+          "Architecture": {
+            "score": 4,
+            "max_score": 20,
+            "reason": "0 architecture patterns and 8 repository features detected."
+          },
+          "Testing": {
+            "score": 15,
+            "max_score": 15,
+            "reason": "Jest DOM, React Testing Library, Vitest"
+          },
+          "DevOps": {
+            "score": 0,
+            "max_score": 10,
+            "reason": "No DevOps tooling detected."
+          },
+          "Structure": {
+            "score": 8,
+            "max_score": 20,
+            "reason": "8 important folders detected."
+          },
+          "License": {
+            "score": 5,
+            "max_score": 5,
+            "reason": "Unknown license detected."
+          },
+          "Security": {
+            "score": 8,
+            "max_score": 10,
+            "reason": "Missing SECURITY.md, .gitignore detected"
+          }
+        },
+        "strengths": [
+          "Comprehensive testing framework detected.",
+          "Good security practices detected.",
+          "README documentation detected.",
+          "Unknown license detected."
+        ],
+        "improvements": [
+          "Add a documentation directory.",
+          "Consider adding Docker support.",
+          "Improve project folder organization.",
+          "Improve project modularity."
+        ]
+      },
+      "recommendations": [
+        {
+          "category": "DevOps",
+          "priority": "High",
+          "title": "Add Docker Support",
+          "description": "Create a Dockerfile and docker-compose.yml to simplify deployment and development."
+        },
+        {
+          "category": "DevOps",
+          "priority": "High",
+          "title": "Configure CI/CD",
+          "description": "Set up GitHub Actions or another CI/CD pipeline for automated testing and deployment."
+        },
+        {
+          "category": "Security",
+          "priority": "Medium",
+          "title": "Enable CodeQL",
+          "description": "Use GitHub CodeQL to automatically detect security vulnerabilities."
+        },
+        {
+          "category": "Security",
+          "priority": "Medium",
+          "title": "Enable Secret Scanning",
+          "description": "Protect the repository by enabling secret scanning."
+        },
+        {
+          "category": "Documentation",
+          "priority": "Low",
+          "title": "Add SECURITY.md",
+          "description": "Provide responsible disclosure guidelines for security researchers."
+        },
+        {
+          "category": "Quality",
+          "priority": "Medium",
+          "title": "Improve Repository Quality",
+          "description": "Address missing best practices to increase the overall repository quality score."
+        }
+      ],
+      "ai_summary": {
+        "summary": "This repository is a React based frontend project. It is primarily built using JavaScript, TypeScript. The repository is well organized with features such as Components, Library, Pages Directory, Public Assets, React Context. Testing is implemented using Jest DOM, React Testing Library, Vitest. It is released under the Unknown license. Docker support is not configured. The overall repository quality is rated F (40/100)."
+      },
+      "license": {
+        "name": "Unknown",
+        "source": null,
+        "file": null
+      }
+    }
   }
 ]

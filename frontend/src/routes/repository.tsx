@@ -12,8 +12,13 @@ import {
 } from "@/components/stacksense/ui-kit";
 import { repoDetail } from "@/lib/analysis-data";
 import { useRepositoryStore } from "@/store/repositoryStore";
+import { getAnalysisById } from "@/api/repository";
+import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/repository")({
+  validateSearch: (search) => ({
+    repoId: typeof search.repoId === "string" ? search.repoId : undefined,
+  }),
   head: () => ({ meta: [
     { title: "vercel/next.js — Repository Intelligence | StackSense AI" },
     { name: "description", content: "AI analysis of vercel/next.js: quality score, architecture, tech stack, security posture, CI/CD, Docker and recommendations." },
@@ -49,8 +54,23 @@ const TABS = [
 ];
 
 function RepositoryPage() {
-  const analysis = useRepositoryStore((state) => state.analysis);
-    if (!analysis) {
+  const { repoId } = Route.useSearch();
+
+  const storedAnalysis = useRepositoryStore((state) => state.analysis);
+  const [selectedAnalysis, setSelectedAnalysis] = useState<any | null>(null);
+
+  useEffect(() => {
+    if (!repoId) {
+      setSelectedAnalysis(null);
+      return;
+    }
+
+    getAnalysisById(repoId).then(setSelectedAnalysis);
+  }, [repoId]);
+
+  const analysis = selectedAnalysis ?? storedAnalysis;
+
+  if (!analysis) {
     return (
       <AppShell>
         <div className="min-h-[60vh] flex flex-col items-center justify-center text-center">

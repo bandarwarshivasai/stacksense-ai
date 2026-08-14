@@ -7,6 +7,7 @@ export function RepoCard({ repo }: { repo: AnalyzedRepo }) {
   return (
     <Link
       to="/repository"
+      search={{ repoId: repo.id }}
       className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
       aria-label={`Open analysis for ${repo.path}`}
     >

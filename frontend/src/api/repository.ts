@@ -26,3 +26,24 @@ export async function getDashboardData() {
 
   return await response.json();
 }
+export async function getAnalysisById(repoId: string) {
+  const response = await fetch(`${API_BASE}/dashboard/${repoId}`);
+
+  if (!response.ok) {
+    if (response.status === 404) {
+      return null;
+    }
+
+    throw new Error("Failed to load repository analysis");
+  }
+
+  const data = await response.json();
+
+  console.log("Repository analysis response:", data);
+
+  const fullAnalysis = data?.analysis?.full_analysis;
+
+  console.log("Selected full analysis:", fullAnalysis);
+
+  return fullAnalysis ?? null;
+}
