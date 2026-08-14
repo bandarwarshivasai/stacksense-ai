@@ -17,9 +17,6 @@ import {
 } from "@/components/ui/select";
 import { StatCard, SectionCard, FadeIn, EmptyState, Panel } from "@/components/stacksense/ui-kit";
 import type { AnalyzedRepo } from "@/lib/analysis-data";
-import {
-  analyzedRepos, qualityTrend, languageDistribution, technologyBreakdown, activityFeed,
-} from "@/lib/analysis-data";
 import { getDashboardData } from "@/api/repository";
 
 export const Route = createFileRoute("/dashboard")({
@@ -108,7 +105,7 @@ const repos = useMemo(() => {
         ? a.tech_stack.languages
         : [],
       score: Number(a.score ?? 0),
-      grade: a.grade ?? "C",
+      grade: a.grade ?? "F",
       risk: a.security?.risk?.level ?? "Medium",
       files: Number(a.total_files ?? 0),
       stack: (
@@ -215,6 +212,25 @@ const realQualityTrend = useMemo(() => {
   );
 }, [dashboardData]);
 
+const realActivityFeed = useMemo(() => {
+  return (dashboardData?.analyses ?? [])
+    .slice()
+    .sort(
+      (a: any, b: any) =>
+        new Date(b.analyzed_at ?? 0).getTime() -
+        new Date(a.analyzed_at ?? 0).getTime()
+    )
+    .slice(0, 5)
+    .map((analysis: any) => ({
+      id: analysis.id ?? analysis.repository,
+      title: "Analysis completed",
+      detail: `${analysis.repository} scored ${analysis.score ?? 0} (${analysis.grade ?? "Unknown"})`,
+      when: analysis.analyzed_at
+        ? new Date(analysis.analyzed_at).toLocaleDateString()
+        : "Recently",
+    }));
+}, [dashboardData]);
+
   return (
     <AppShell>
       <div className="space-y-8">
@@ -314,7 +330,7 @@ const realQualityTrend = useMemo(() => {
           <SectionCard title="Recent activity" description="Latest events in your workspace">
             <ol className="relative space-y-5 pl-5">
               <span className="absolute left-1 top-1 bottom-1 w-px bg-border" aria-hidden />
-              {activityFeed.map((a) => (
+              {realActivityFeed.map((a: any) => (
                 <li key={a.id} className="relative">
                   <span className="absolute -left-4.25 top-1.5 w-2 h-2 rounded-full bg-primary ring-4 ring-primary/10" aria-hidden />
                   <div className="text-sm font-medium">{a.title}</div>

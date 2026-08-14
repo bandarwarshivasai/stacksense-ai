@@ -3,7 +3,7 @@
  * No GitHub vanity metrics (stars/forks/watchers) — only AI analysis output.
  */
 
-export type Grade = "A+" | "A" | "B" | "C" | "D";
+export type Grade = "A+" | "A" | "B" | "C" | "D" | "F";
 export type Risk = "Low" | "Medium" | "High" | "Critical";
 
 export type AnalyzedRepo = {
