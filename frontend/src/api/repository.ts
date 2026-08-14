@@ -17,3 +17,12 @@ export async function analyzeRepository(repoUrl: string) {
 
   return await response.json();
 }
+export async function getDashboardData() {
+  const response = await fetch(`${API_BASE}/dashboard/`);
+
+  if (!response.ok) {
+    throw new Error("Failed to load dashboard data");
+  }
+
+  return await response.json();
+}

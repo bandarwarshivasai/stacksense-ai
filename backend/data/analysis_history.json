@@ -1,0 +1,757 @@
+[
+  {
+    "id": "dc866cef-e0ca-42c7-8026-45abc17bf2b6",
+    "repository": "next.js",
+    "url": "https://github.com/vercel/next.js",
+    "path": "cloned_repos\\next.js",
+    "score": 70,
+    "grade": "B",
+    "languages": [
+      "JavaScript",
+      "Rust",
+      "TypeScript"
+    ],
+    "tech_stack": {
+      "languages": [
+        "JavaScript",
+        "Rust",
+        "TypeScript"
+      ],
+      "frontend": [
+        "Next.js",
+        "React"
+      ],
+      "backend": [
+        "Express",
+        "Node.js"
+      ],
+      "styling": [
+        "Emotion",
+        "Material UI",
+        "PostCSS",
+        "Sass",
+        "Tailwind CSS"
+      ],
+      "database": [],
+      "orm": [],
+      "package_manager": [
+        "pnpm"
+      ],
+      "build_tools": [
+        "Babel",
+        "Vite",
+        "Webpack"
+      ],
+      "testing": [
+        "Jest",
+        "Jest DOM",
+        "Playwright",
+        "React Testing Library",
+        "Vitest"
+      ],
+      "state_management": [],
+      "authentication": [],
+      "cloud": [
+        "Firebase"
+      ],
+      "mobile": [],
+      "ai_ml": [],
+      "analytics": [],
+      "logging": [],
+      "api": [],
+      "devops": [
+        "Containerized Application",
+        "Docker",
+        "Docker Compose",
+        "GitHub Actions",
+        "Multi-Stage Docker Build",
+        "Nginx"
+      ]
+    },
+    "security": {
+      "policy": {
+        "present": false,
+        "file": null
+      },
+      "automation": {
+        "dependabot": false,
+        "codeql": false,
+        "secret_scanning": false
+      },
+      "repository": {
+        "gitignore": true
+      },
+      "sensitive_files": {
+        "environment": [
+          {
+            "file": "cloned_repos\\next.js\\turbopack\\crates\\turbopack-tests\\tests\\snapshot\\env\\env\\input\\.env",
+            "filename": ".env",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\production\\standalone-mode\\required-server-files\\.env",
+            "filename": ".env",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\production\\standalone-mode\\required-server-files\\.env.local",
+            "filename": ".env.local",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": true
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\production\\standalone-mode\\required-server-files\\.env.production",
+            "filename": ".env.production",
+            "example": false,
+            "production": true,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\e2e\\env-config\\.env",
+            "filename": ".env",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\e2e\\env-config\\.env.development",
+            "filename": ".env.development",
+            "example": false,
+            "production": false,
+            "development": true,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\e2e\\env-config\\.env.local",
+            "filename": ".env.local",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": true
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\e2e\\env-config\\.env.production",
+            "filename": ".env.production",
+            "example": false,
+            "production": true,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\e2e\\env-config\\.env.test",
+            "filename": ".env.test",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": true,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\e2e\\app-dir\\app-static\\.env.development",
+            "filename": ".env.development",
+            "example": false,
+            "production": false,
+            "development": true,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\development\\app-dir\\typed-env\\.env",
+            "filename": ".env",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\development\\app-dir\\typed-env\\.env.development",
+            "filename": ".env.development",
+            "example": false,
+            "production": false,
+            "development": true,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\development\\app-dir\\typed-env\\.env.local",
+            "filename": ".env.local",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": true
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\development\\app-dir\\typed-env\\.env.production",
+            "filename": ".env.production",
+            "example": false,
+            "production": true,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\default-tw-empty\\js\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\default-tw-empty\\ts\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\default-tw\\js\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\default-tw\\ts\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\default-empty\\js\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\default-empty\\ts\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\default\\js\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\default\\ts\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\app-tw-empty\\js\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\app-tw-empty\\ts\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\app-tw\\js\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\app-tw\\ts\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\app-empty\\js\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\app-empty\\ts\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\app\\js\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\packages\\create-next-app\\templates\\app\\ts\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\api-routes-apollo-server-and-client-auth\\.env",
+            "filename": ".env",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\auth\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\cms-payload\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\cms-sitecore-xmcloud\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\convex\\.env",
+            "filename": ".env",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\inngest\\.env.development",
+            "filename": ".env.development",
+            "example": false,
+            "production": false,
+            "development": true,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\next-forms\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\with-docker-compose\\.env",
+            "filename": ".env",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\with-docker-multi-env\\.env",
+            "filename": ".env",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\with-meilisearch\\.env.development",
+            "filename": ".env.development",
+            "example": false,
+            "production": false,
+            "development": true,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\with-msw\\.env.development",
+            "filename": ".env.development",
+            "example": false,
+            "production": false,
+            "development": true,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\with-msw\\.env.production",
+            "filename": ".env.production",
+            "example": false,
+            "production": true,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\with-mysql\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\with-passport\\.env",
+            "filename": ".env",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\with-passport-and-next-connect\\.env",
+            "filename": ".env",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\with-realm-web\\.env",
+            "filename": ".env",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\with-redis\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\with-relay-modern\\.env",
+            "filename": ".env",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\with-sitemap\\.env",
+            "filename": ".env",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\with-supabase\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\with-turso\\.env.example",
+            "filename": ".env.example",
+            "example": true,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\with-zones\\home\\.env",
+            "filename": ".env",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          }
+        ],
+        "keys": [
+          {
+            "file": "cloned_repos\\next.js\\test\\e2e\\custom-server\\ssh\\ca-key.pem",
+            "filename": "ca-key.pem",
+            "extension": ".pem",
+            "encrypted": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\e2e\\custom-server\\ssh\\ca.pem",
+            "filename": "ca.pem",
+            "extension": ".pem",
+            "encrypted": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\e2e\\custom-server\\ssh\\localhost-key.pem",
+            "filename": "localhost-key.pem",
+            "extension": ".pem",
+            "encrypted": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\e2e\\custom-server\\ssh\\localhost.pem",
+            "filename": "localhost.pem",
+            "extension": ".pem",
+            "encrypted": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\e2e\\cli\\certificates\\localhost-key.pem",
+            "filename": "localhost-key.pem",
+            "extension": ".pem",
+            "encrypted": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\e2e\\cli\\certificates\\localhost.pem",
+            "filename": "localhost.pem",
+            "extension": ".pem",
+            "encrypted": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\e2e\\app-dir\\next-image\\certificates\\localhost-key.pem",
+            "filename": "localhost-key.pem",
+            "extension": ".pem",
+            "encrypted": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\e2e\\app-dir\\next-image\\certificates\\localhost.pem",
+            "filename": "localhost.pem",
+            "extension": ".pem",
+            "encrypted": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\development\\experimental-https-server\\certificates\\localhost-key.pem",
+            "filename": "localhost-key.pem",
+            "extension": ".pem",
+            "encrypted": false
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\development\\experimental-https-server\\certificates\\localhost.pem",
+            "filename": "localhost.pem",
+            "extension": ".pem",
+            "encrypted": false
+          }
+        ],
+        "certificates": [],
+        "credentials": [
+          {
+            "file": "cloned_repos\\next.js\\.npmrc",
+            "filename": ".npmrc",
+            "type": "NPM Registry Credentials"
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\production\\pnpm-support\\app-multi-page\\.npmrc",
+            "filename": ".npmrc",
+            "type": "NPM Registry Credentials"
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\production\\app-dir\\typescript-cli\\.npmrc",
+            "filename": ".npmrc",
+            "type": "NPM Registry Credentials"
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\e2e\\styled-jsx\\.npmrc",
+            "filename": ".npmrc",
+            "type": "NPM Registry Credentials"
+          },
+          {
+            "file": "cloned_repos\\next.js\\test\\e2e\\app-dir\\nx-handling\\.npmrc",
+            "filename": ".npmrc",
+            "type": "NPM Registry Credentials"
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\cms-payload\\.npmrc",
+            "filename": ".npmrc",
+            "type": "NPM Registry Credentials"
+          },
+          {
+            "file": "cloned_repos\\next.js\\examples\\with-react-intl\\.npmrc",
+            "filename": ".npmrc",
+            "type": "NPM Registry Credentials"
+          }
+        ],
+        "docker_secrets": [],
+        "kubernetes_secrets": []
+      },
+      "risk": {
+        "score": 2,
+        "level": "Medium",
+        "issues": [
+          "Private key files detected",
+          "Credential files detected"
+        ],
+        "summary": "Some security improvements are recommended."
+      }
+    },
+    "total_files": 30732,
+    "total_folders": 14703,
+    "analyzed_at": "2026-08-14T16:59:33.514704+00:00"
+  },
+  {
+    "id": "1ceb0409-24d5-4a16-9544-a061132d8fb7",
+    "repository": "ai-academic-coach",
+    "url": "https://github.com/bandarwarshivasai/ai-academic-coach",
+    "path": "cloned_repos\\ai-academic-coach",
+    "score": 23,
+    "grade": "F",
+    "languages": [
+      "JavaScript",
+      "TypeScript"
+    ],
+    "tech_stack": {
+      "languages": [
+        "JavaScript",
+        "TypeScript"
+      ],
+      "frontend": [
+        "Next.js",
+        "React"
+      ],
+      "backend": [],
+      "styling": [
+        "Tailwind CSS"
+      ],
+      "database": [
+        "MongoDB"
+      ],
+      "orm": [
+        "Mongoose"
+      ],
+      "package_manager": [
+        "npm"
+      ],
+      "build_tools": [],
+      "testing": [],
+      "state_management": [],
+      "authentication": [
+        "NextAuth"
+      ],
+      "cloud": [
+        "Cloudinary"
+      ],
+      "mobile": [],
+      "ai_ml": [
+        "Google Gemini"
+      ],
+      "analytics": [
+        "Recharts"
+      ],
+      "logging": [],
+      "api": [],
+      "devops": []
+    },
+    "security": {
+      "policy": {
+        "present": false,
+        "file": null
+      },
+      "automation": {
+        "dependabot": false,
+        "codeql": false,
+        "secret_scanning": false
+      },
+      "repository": {
+        "gitignore": true
+      },
+      "sensitive_files": {
+        "environment": [],
+        "keys": [],
+        "certificates": [],
+        "credentials": [],
+        "docker_secrets": [],
+        "kubernetes_secrets": []
+      },
+      "risk": {
+        "score": 0,
+        "level": "Low",
+        "issues": [],
+        "summary": "Repository follows basic security practices."
+      }
+    },
+    "total_files": 95,
+    "total_folders": 60,
+    "analyzed_at": "2026-08-14T12:38:13.698106+00:00"
+  }
+]

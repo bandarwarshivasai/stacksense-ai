@@ -5,6 +5,7 @@ from app.services.github_service import clone_repository
 from app.services.parser_service import scan_repository
 from app.services.techstack_service import detect_tech_stack
 from app.services.analysis_cache import save_analysis
+from app.services.dashboard_service import save_analysis_history
 
 router = APIRouter(
     prefix="/analyze",
@@ -27,6 +28,12 @@ def analyze_repository(request: RepositoryRequest):
         print("Saving cache with key:", repo["path"])
         
         save_analysis(repo["path"], detection)
+        save_analysis_history(
+        repo,
+        analysis,
+        detection,
+        request.repo_url
+    )
         
         
         

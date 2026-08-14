@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Plus, MessageSquare, GitBranch, ShieldCheck, Sparkles, Gauge, Search as SearchIcon,
   ArrowUpRight, FileText, Activity, Filter,
@@ -16,9 +16,11 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { StatCard, SectionCard, FadeIn, EmptyState, Panel } from "@/components/stacksense/ui-kit";
+import type { AnalyzedRepo } from "@/lib/analysis-data";
 import {
   analyzedRepos, qualityTrend, languageDistribution, technologyBreakdown, activityFeed,
 } from "@/lib/analysis-data";
+import { getDashboardData } from "@/api/repository";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [
@@ -47,16 +49,171 @@ function Dashboard() {
   const [query, setQuery] = useState("");
   const [risk, setRisk] = useState("all");
   const [sort, setSort] = useState("score");
+  const [dashboardData, setDashboardData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const repos = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return analyzedRepos
-      .filter((r) => (risk === "all" ? true : r.risk.toLowerCase() === risk))
-      .filter((r) => !q || r.path.toLowerCase().includes(q) || r.stack.join(" ").toLowerCase().includes(q))
-      .sort((a, b) =>
-        sort === "score" ? b.score - a.score : sort === "files" ? b.files - a.files : a.path.localeCompare(b.path),
-      );
-  }, [query, risk, sort]);
+  useEffect(() => {
+  async function loadDashboard() {
+    try {
+      setLoading(true);
+
+      const data = await getDashboardData();
+
+      setDashboardData(data);
+    } catch (err) {
+      console.error("Dashboard loading failed:", err);
+      setError("Failed to load dashboard data.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  loadDashboard();
+}, []);
+
+const repos = useMemo(() => {
+  const q = query.trim().toLowerCase();
+
+  type DashboardRepo = {
+    id: string;
+    owner: string;
+    name: string;
+    path: string;
+    folders: number;
+    summary: string;
+    architecture: string;
+    languages: string[];
+    score: number;
+    grade: AnalyzedRepo["grade"];
+    risk: AnalyzedRepo["risk"];
+    files: number;
+    stack: string[];
+    hasDocker: boolean;
+    hasCI: boolean;
+    analyzedAt: string;
+  };
+
+  const realRepos: DashboardRepo[] = (dashboardData?.analyses ?? []).map(
+    (a: any): DashboardRepo => ({
+      id: a.id ?? a.repository,
+      owner: "GitHub",
+      name: a.repository ?? "Unknown",
+      path: a.repository ?? "",
+      folders: Number(a.total_folders ?? 0),
+      summary: "Repository analyzed by StackSense AI.",
+      architecture:
+        a.tech_stack?.frontend?.join(", ") || "Repository",
+      languages: Array.isArray(a.tech_stack?.languages)
+        ? a.tech_stack.languages
+        : [],
+      score: Number(a.score ?? 0),
+      grade: a.grade ?? "C",
+      risk: a.security?.risk?.level ?? "Medium",
+      files: Number(a.total_files ?? 0),
+      stack: (
+        Object.values(a.tech_stack ?? {}).flat() as unknown[]
+      ).filter(
+        (value: unknown): value is string =>
+          typeof value === "string"
+      ),
+      hasDocker: (a.docker?.files?.length ?? 0) > 0,
+      hasCI: (a.cicd?.files?.length ?? 0) > 0,
+      analyzedAt: a.analyzed_at
+        ? new Date(a.analyzed_at).toLocaleDateString()
+        : "Recently",
+    })
+  );
+
+  return realRepos
+    .filter((r: DashboardRepo) =>
+      risk === "all"
+        ? true
+        : r.risk.toLowerCase() === risk
+    )
+    .filter(
+      (r: DashboardRepo) =>
+        !q ||
+        r.path.toLowerCase().includes(q) ||
+        r.stack.join(" ").toLowerCase().includes(q)
+    )
+    .sort(
+      (a: DashboardRepo, b: DashboardRepo) =>
+        sort === "score"
+          ? b.score - a.score
+          : sort === "files"
+            ? b.files - a.files
+            : a.path.localeCompare(b.path)
+    );
+}, [dashboardData, query, risk, sort]);
+const realLanguageDistribution = useMemo(() => {
+  const counts: Record<string, number> = {};
+
+  (dashboardData?.analyses ?? []).forEach((analysis: any) => {
+    const languages =
+      analysis.languages ?? analysis.tech_stack?.languages ?? [];
+
+    languages.forEach((language: string) => {
+      counts[language] = (counts[language] ?? 0) + 1;
+    });
+  });
+
+  const total = Object.values(counts).reduce(
+    (sum, count) => sum + count,
+    0
+  );
+
+  const colors = [
+    "#3B82F6",
+    "#22C55E",
+    "#F59E0B",
+    "#06B6D4",
+    "#8B5CF6",
+    "#EF4444",
+  ];
+
+  return Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, count], index) => ({
+      name,
+      value: total > 0 ? Math.round((count / total) * 100) : 0,
+      color: colors[index % colors.length],
+    }));
+}, [dashboardData]);
+const realTechnologyBreakdown = useMemo(() => {
+  const counts: Record<string, number> = {};
+
+  (dashboardData?.analyses ?? []).forEach((analysis: any) => {
+    const techStack = analysis.tech_stack ?? {};
+
+    Object.values(techStack).forEach((technologies) => {
+      if (!Array.isArray(technologies)) return;
+
+      technologies.forEach((technology) => {
+        if (typeof technology !== "string") return;
+
+        counts[technology] = (counts[technology] ?? 0) + 1;
+      });
+    });
+  });
+
+  return Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([name, count]) => ({
+      name,
+      count,
+    }));
+}, [dashboardData]);
+
+const realQualityTrend = useMemo(() => {
+  return (dashboardData?.analyses ?? []).map(
+    (analysis: any, index: number) => ({
+      month: analysis.repository ?? `Repository ${index + 1}`,
+      score: Number(analysis.score ?? 0),
+    })
+  );
+}, [dashboardData]);
 
   return (
     <AppShell>
@@ -83,21 +240,21 @@ function Dashboard() {
         </FadeIn>
 
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Repositories analyzed" value="12" hint="+3 this week" icon={GitBranch} delay={0} />
-          <StatCard label="AI queries" value="1,248" hint="+218 this week" icon={Sparkles} delay={0.05} />
-          <StatCard label="Average repo score" value="86" hint="+4 pts this month" icon={Gauge} delay={0.1} />
-          <StatCard label="Repositories secured" value="9" hint="0 secrets exposed" icon={ShieldCheck} delay={0.15} />
+          <StatCard label="Repositories analyzed" value={dashboardData?.analyses?.length ?? 0} hint="Total completed analyses" icon={GitBranch} delay={0} />
+          <StatCard label="Files analyzed" value={dashboardData?.analyses?.reduce((sum: number, a: any) => sum + (a.total_files ?? 0), 0).toLocaleString() ?? "0"} hint="Across analyzed repositories" icon={Sparkles} delay={0.05} />
+          <StatCard label="Average repo score" value={dashboardData?.analyses?.length ? Math.round(dashboardData.analyses.reduce((sum: number, a: any) => sum + (a.score ?? 0), 0) / dashboardData.analyses.length) : 0} hint="Across analyzed repositories" icon={Gauge} delay={0.1} />
+          <StatCard label="Repositories secured" value={dashboardData?.analyses?.filter((a: any) => a.security?.risk?.level?.toLowerCase() === "low").length ?? 0} hint="Low-risk repositories" icon={ShieldCheck} delay={0.15} />
         </div>
 
         <div className="grid gap-4 lg:grid-cols-3">
           <SectionCard
-            title="Repository quality trend"
+            title="Repository quality scores"
             description="Average AI quality score across analyzed repositories"
             className="lg:col-span-2"
           >
             <div className="h-64 w-full -ml-2">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={qualityTrend} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <AreaChart data={realQualityTrend} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                   <defs>
                     <linearGradient id="scoreFill" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="#3B82F6" stopOpacity={0.5} />
@@ -106,7 +263,7 @@ function Dashboard() {
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
                   <XAxis dataKey="month" stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis domain={[60, 100]} stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} width={32} />
+                  <YAxis domain={[0, 100]} stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} width={32} />
                   <Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} />
                   <Area type="monotone" dataKey="score" stroke="#3B82F6" strokeWidth={2} fill="url(#scoreFill)" />
                 </AreaChart>
@@ -118,15 +275,15 @@ function Dashboard() {
             <div className="h-44 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={languageDistribution} dataKey="value" innerRadius={44} outerRadius={70} paddingAngle={3} stroke="none">
-                    {languageDistribution.map((l) => <Cell key={l.name} fill={l.color} />)}
+                  <Pie data={realLanguageDistribution} dataKey="value" innerRadius={44} outerRadius={70} paddingAngle={3} stroke="none">
+                    {realLanguageDistribution.map((l) => <Cell key={l.name} fill={l.color} />)}
                   </Pie>
                   <Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
             <ul className="mt-4 space-y-2 text-sm">
-              {languageDistribution.map((l) => (
+              {realLanguageDistribution.map((l) => (
                 <li key={l.name} className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 min-w-0">
                     <span className="w-2 h-2 rounded-full shrink-0" style={{ background: l.color }} />
@@ -140,12 +297,12 @@ function Dashboard() {
         </div>
 
         <div className="grid gap-4 lg:grid-cols-3">
-          <SectionCard title="Technology breakdown" description="Most frequently detected technologies" className="lg:col-span-2">
+          <SectionCard title="Technology breakdown" description="Technologies across analyzed repositories" className="lg:col-span-2">
             <div className="h-56 w-full -ml-2">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={technologyBreakdown} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <BarChart data={realTechnologyBreakdown} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
-                  <XAxis dataKey="name" stroke="rgba(255,255,255,0.4)" fontSize={11} tickLine={false} axisLine={false} interval={0} angle={-15} textAnchor="end" height={46} />
+                  <XAxis dataKey="name" stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} interval={0} angle={-15} textAnchor="end" height={46} />
                   <YAxis stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} width={28} allowDecimals={false} />
                   <Tooltip cursor={{ fill: "var(--muted)", fillOpacity: 0.5 }} contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} />
                   <Bar dataKey="count" fill="#06B6D4" radius={[6, 6, 0, 0]} maxBarSize={44} />
@@ -159,7 +316,7 @@ function Dashboard() {
               <span className="absolute left-1 top-1 bottom-1 w-px bg-border" aria-hidden />
               {activityFeed.map((a) => (
                 <li key={a.id} className="relative">
-                  <span className="absolute -left-[17px] top-1.5 w-2 h-2 rounded-full bg-primary ring-4 ring-primary/10" aria-hidden />
+                  <span className="absolute -left-4.25 top-1.5 w-2 h-2 rounded-full bg-primary ring-4 ring-primary/10" aria-hidden />
                   <div className="text-sm font-medium">{a.title}</div>
                   <div className="text-xs text-muted-foreground">{a.detail}</div>
                   <div className="text-[11px] text-muted-foreground mt-0.5">{a.when}</div>
@@ -206,7 +363,7 @@ function Dashboard() {
                 />
               </div>
               <Select value={risk} onValueChange={setRisk}>
-                <SelectTrigger className="h-9 w-[130px]" aria-label="Filter by risk">
+                <SelectTrigger className="h-9 w-32.5" aria-label="Filter by risk">
                   <Filter className="w-3.5 h-3.5 mr-1" />
                   <SelectValue />
                 </SelectTrigger>
@@ -218,7 +375,7 @@ function Dashboard() {
                 </SelectContent>
               </Select>
               <Select value={sort} onValueChange={setSort}>
-                <SelectTrigger className="h-9 w-[130px]" aria-label="Sort analyses">
+                <SelectTrigger className="h-9 w-32.5" aria-label="Sort analyses">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
