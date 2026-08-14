@@ -50,6 +50,23 @@ const TABS = [
 
 function RepositoryPage() {
   const analysis = useRepositoryStore((state) => state.analysis);
+    if (!analysis) {
+    return (
+      <AppShell>
+        <div className="min-h-[60vh] flex flex-col items-center justify-center text-center">
+          <div className="w-12 h-12 rounded-full border-4 border-primary/20 border-t-primary animate-spin mb-5" />
+
+          <h1 className="text-xl font-semibold">
+            Loading repository analysis...
+          </h1>
+
+          <p className="text-sm text-muted-foreground mt-2 max-w-md">
+            StackSense AI is preparing the repository intelligence report.
+          </p>
+        </div>
+      </AppShell>
+    );
+  }
   const repository = analysis
       ? {
           ...repoDetail,
