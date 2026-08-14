@@ -44,6 +44,7 @@ function Analyze() {
   const [step, setStep] = useState(0);
   const navigate = useNavigate();
   const setAnalysis = useRepositoryStore((state) => state.setAnalysis);
+  const clearAnalysis = useRepositoryStore((state) => state.clearAnalysis);
 
   const isValid = GITHUB_URL_RE.test(url.trim());
   const showError = url.length > 0 && !isValid;
@@ -100,6 +101,8 @@ function Analyze() {
                   if (!isValid) return;
 
                   try {
+                    clearAnalysis();
+
                     setRunning(true);
                     setDone(false);
                     setStep(0);
