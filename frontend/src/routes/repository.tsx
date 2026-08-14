@@ -237,28 +237,69 @@ function Overview({
   repository: any;
   analysis: any;
 }) {
-  const languageBreakdown = Object.entries(
-    analysis.analysis.file_types as Record<string, number>
-  )
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 6)
-    .map(([name, value], index) => {
-      const colors = [
-        "#3b82f6",
-        "#10b981",
-        "#f59e0b",
-        "#ef4444",
-        "#8b5cf6",
-        "#06b6d4",
-      ];
+ const languageMap: Record<string, string> = {
+  ".js": "JavaScript",
+  ".jsx": "JavaScript",
+  ".mjs": "JavaScript",
+  ".cjs": "JavaScript",
 
-      return {
-        name,
-        value,
-        color: colors[index % colors.length],
-      };
-    });
+  ".ts": "TypeScript",
+  ".tsx": "TypeScript",
 
+  ".py": "Python",
+  ".java": "Java",
+  ".c": "C",
+  ".cpp": "C++",
+  ".cc": "C++",
+  ".h": "C",
+  ".hpp": "C++",
+
+  ".rs": "Rust",
+  ".go": "Go",
+  ".rb": "Ruby",
+  ".php": "PHP",
+  ".swift": "Swift",
+  ".kt": "Kotlin",
+  ".kts": "Kotlin",
+};
+
+const languageCounts: Record<string, number> = {};
+
+Object.entries(
+  analysis.analysis.file_types as Record<string, number>
+).forEach(([extension, count]) => {
+  const language = languageMap[extension.toLowerCase()];
+
+  if (!language) return;
+
+  languageCounts[language] = (languageCounts[language] || 0) + count;
+});
+
+const totalLanguageFiles = Object.values(languageCounts).reduce(
+  (sum, count) => sum + count,
+  0
+);
+
+const colors = [
+  "#3b82f6",
+  "#10b981",
+  "#f59e0b",
+  "#ef4444",
+  "#8b5cf6",
+  "#06b6d4",
+];
+const languageBreakdown = Object.entries(languageCounts)
+  .filter(([, count]) => count > 0)
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 6)
+  .map(([name, count], index) => ({
+    name,
+    value:
+      totalLanguageFiles > 0
+        ? Math.round((count / totalLanguageFiles) * 100)
+        : 0,
+    color: colors[index % colors.length],
+  }));
   return (
     <div className="space-y-4">
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
