@@ -56,12 +56,11 @@ def detect_dependencies(repo_path: str):
         dependencies = package.get("dependencies", {})
         dev_dependencies = package.get("dev_dependencies", {})
         peer_dependencies = package.get("peer_dependencies", {})
-        package_name = package.get("package_name", "")
+        package_name = package.get("package_name", "").lower()
         # ---------------------------------------
         # Detect from package name
         # ---------------------------------------
 
-        package_name = package.get("name", "").lower()
 
         for category, mappings in DEPENDENCY_MAPPINGS.items():
 

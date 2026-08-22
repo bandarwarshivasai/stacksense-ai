@@ -9,6 +9,7 @@ from app.api.routes.health import router as health_router
 from app.api.routes.analyze import router as analyze_router
 from app.api.routes.chat import router as chat_router
 from app.api.routes.dashboard import router as dashboard_router
+from app.api.routes.documentation import router as documentation_router
 
 app = FastAPI(
     title="StackSense AI API",
@@ -29,3 +30,4 @@ app.include_router(health_router)
 app.include_router(analyze_router)
 app.include_router(chat_router)
 app.include_router(dashboard_router)
+app.include_router(documentation_router)

@@ -16,9 +16,10 @@ import { getAnalysisById } from "@/api/repository";
 import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/repository")({
-  validateSearch: (search) => ({
-    repoId: typeof search.repoId === "string" ? search.repoId : undefined,
-  }),
+ validateSearch: (search) => ({
+  repoId: typeof search.repoId === "string" ? search.repoId : undefined,
+  tab: typeof search.tab === "string" ? search.tab : undefined,
+}),
   head: () => ({ meta: [
     { title: "vercel/next.js — Repository Intelligence | StackSense AI" },
     { name: "description", content: "AI analysis of vercel/next.js: quality score, architecture, tech stack, security posture, CI/CD, Docker and recommendations." },
@@ -54,23 +55,37 @@ const TABS = [
 ];
 
 function RepositoryPage() {
-  const { repoId } = Route.useSearch();
+  const { repoId, tab } = Route.useSearch();
 
   const storedAnalysis = useRepositoryStore((state) => state.analysis);
   const [selectedAnalysis, setSelectedAnalysis] = useState<any | null>(null);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!repoId) {
       setSelectedAnalysis(null);
+      setLoading(false);
       return;
     }
 
-    getAnalysisById(repoId).then(setSelectedAnalysis);
+    setLoading(true);
+
+    getAnalysisById(repoId)
+      .then((data) => {
+        setSelectedAnalysis(data);
+      })
+      .catch((error) => {
+        console.error("Failed to load repository analysis:", error);
+        setSelectedAnalysis(null);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, [repoId]);
 
   const analysis = selectedAnalysis ?? storedAnalysis;
 
-  if (!analysis) {
+  if (loading) {
     return (
       <AppShell>
         <div className="min-h-[60vh] flex flex-col items-center justify-center text-center">
@@ -81,7 +96,23 @@ function RepositoryPage() {
           </h1>
 
           <p className="text-sm text-muted-foreground mt-2 max-w-md">
-            StackSense AI is preparing the repository intelligence report.
+            StackSense AI is loading the repository intelligence report.
+          </p>
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (!analysis) {
+    return (
+      <AppShell>
+        <div className="min-h-[60vh] flex flex-col items-center justify-center text-center">
+          <h1 className="text-xl font-semibold">
+            No Repository Selected
+          </h1>
+
+          <p className="text-sm text-muted-foreground mt-2 max-w-md">
+            Please analyze a repository first or open a repository from the dashboard.
           </p>
         </div>
       </AppShell>
@@ -122,7 +153,10 @@ function RepositoryPage() {
         <Hero repository={repository} />
         <HeaderStats repository={repository} />
 
-        <Tabs defaultValue="overview" className="w-full min-w-0">
+        <Tabs
+            defaultValue={tab ?? "overview"}
+            className="w-full min-w-0"
+          >
           <div className="overflow-x-auto pb-1 -mx-1 px-1">
             <TabsList className="glass p-1 h-auto w-max gap-1">
               {TABS.map((t) => (
@@ -502,8 +536,9 @@ function Quality({ analysis }: { analysis: any }) {
         <Panel className="p-6 flex flex-col items-center justify-center text-center">
           <HealthGauge score={q.score} grade={q.grade} size={200} label="Quality score" />
           <p className="mt-4 text-sm text-muted-foreground max-w-xs">
-            Excellent overall quality — consistently structured, well tested and thoroughly documented.
-          </p>
+          Repository quality is based on documentation, architecture, testing,
+          DevOps, structure, licensing, and security analysis.
+        </p>
         </Panel>
         <SectionCard title="Quality breakdown" description="Weighted sub-scores" className="lg:col-span-2">
           <div className="space-y-5">

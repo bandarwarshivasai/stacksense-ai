@@ -2264,5 +2264,1639 @@
         "file": null
       }
     }
+  },
+  {
+    "id": "438759d3-54d0-4aca-82f4-b9db92a1e253",
+    "repository": "shiav-gfg",
+    "url": "https://github.com/bandarwarshivasai/shiav-gfg",
+    "path": "cloned_repos\\shiav-gfg",
+    "score": 25,
+    "grade": "F",
+    "languages": [
+      "JavaScript",
+      "TypeScript"
+    ],
+    "tech_stack": {
+      "languages": [
+        "JavaScript",
+        "TypeScript"
+      ],
+      "frontend": [
+        "React"
+      ],
+      "backend": [
+        "Express"
+      ],
+      "styling": [
+        "PostCSS",
+        "Tailwind CSS"
+      ],
+      "database": [],
+      "orm": [
+        "Drizzle ORM"
+      ],
+      "package_manager": [
+        "npm"
+      ],
+      "build_tools": [
+        "Vite",
+        "esbuild"
+      ],
+      "testing": [],
+      "state_management": [],
+      "authentication": [
+        "Passport.js"
+      ],
+      "cloud": [],
+      "mobile": [],
+      "ai_ml": [],
+      "analytics": [
+        "Recharts"
+      ],
+      "logging": [],
+      "api": [],
+      "devops": []
+    },
+    "security": {
+      "policy": {
+        "present": false,
+        "file": null
+      },
+      "automation": {
+        "dependabot": false,
+        "codeql": false,
+        "secret_scanning": false
+      },
+      "repository": {
+        "gitignore": true
+      },
+      "sensitive_files": {
+        "environment": [],
+        "keys": [],
+        "certificates": [],
+        "credentials": [],
+        "docker_secrets": [],
+        "kubernetes_secrets": []
+      },
+      "risk": {
+        "score": 0,
+        "level": "Low",
+        "issues": [],
+        "summary": "Repository follows basic security practices."
+      }
+    },
+    "total_files": 136,
+    "total_folders": 33,
+    "analyzed_at": "2026-08-15T08:02:39.779325+00:00",
+    "full_analysis": {
+      "repository": {
+        "repository": "shiav-gfg",
+        "path": "cloned_repos\\shiav-gfg",
+        "message": "Repository cloned successfully"
+      },
+      "analysis": {
+        "total_files": 136,
+        "total_folders": 33,
+        "file_types": {
+          ".json": 5,
+          ".md": 3,
+          ".ts": 11,
+          ".js": 1,
+          ".sample": 14,
+          ".idx": 1,
+          ".pack": 1,
+          ".rev": 1,
+          ".bin": 4,
+          ".png": 9,
+          ".jpeg": 4,
+          ".jpg": 1,
+          ".html": 1,
+          ".tsx": 65,
+          ".css": 1
+        }
+      },
+      "tech_stack": {
+        "languages": [
+          "JavaScript",
+          "TypeScript"
+        ],
+        "frontend": [
+          "React"
+        ],
+        "backend": [
+          "Express"
+        ],
+        "styling": [
+          "PostCSS",
+          "Tailwind CSS"
+        ],
+        "database": [],
+        "orm": [
+          "Drizzle ORM"
+        ],
+        "package_manager": [
+          "npm"
+        ],
+        "build_tools": [
+          "Vite",
+          "esbuild"
+        ],
+        "testing": [],
+        "state_management": [],
+        "authentication": [
+          "Passport.js"
+        ],
+        "cloud": [],
+        "mobile": [],
+        "ai_ml": [],
+        "analytics": [
+          "Recharts"
+        ],
+        "logging": [],
+        "api": [],
+        "devops": []
+      },
+      "architecture": [],
+      "repository_features": [
+        "Components",
+        "Example Projects",
+        "Library",
+        "Pages Directory",
+        "Public Assets",
+        "React Hooks",
+        "Shared Modules",
+        "Source Code"
+      ],
+      "folders": [
+        "components",
+        "examples",
+        "hooks",
+        "lib",
+        "pages",
+        "public",
+        "shared",
+        "src"
+      ],
+      "docker": {
+        "score": "<app.services.detectors.score_engine.TechnologyScore object at 0x000001D8ADD8F950>",
+        "files": [],
+        "contents": []
+      },
+      "cicd": {
+        "score": "<app.services.detectors.score_engine.TechnologyScore object at 0x000001D8ADDE55B0>",
+        "files": []
+      },
+      "security": {
+        "policy": {
+          "present": false,
+          "file": null
+        },
+        "automation": {
+          "dependabot": false,
+          "codeql": false,
+          "secret_scanning": false
+        },
+        "repository": {
+          "gitignore": true
+        },
+        "sensitive_files": {
+          "environment": [],
+          "keys": [],
+          "certificates": [],
+          "credentials": [],
+          "docker_secrets": [],
+          "kubernetes_secrets": []
+        },
+        "risk": {
+          "score": 0,
+          "level": "Low",
+          "issues": [],
+          "summary": "Repository follows basic security practices."
+        }
+      },
+      "quality": {
+        "overall_score": 25,
+        "grade": "F",
+        "breakdown": {
+          "Architecture": {
+            "score": 4,
+            "max_score": 20,
+            "reason": "0 architecture patterns and 8 repository features detected."
+          },
+          "Testing": {
+            "score": 0,
+            "max_score": 15,
+            "reason": "No testing framework detected."
+          },
+          "DevOps": {
+            "score": 0,
+            "max_score": 10,
+            "reason": "No DevOps tooling detected."
+          },
+          "Structure": {
+            "score": 8,
+            "max_score": 20,
+            "reason": "8 important folders detected."
+          },
+          "License": {
+            "score": 5,
+            "max_score": 5,
+            "reason": "MIT license detected."
+          },
+          "Security": {
+            "score": 8,
+            "max_score": 10,
+            "reason": "Missing SECURITY.md, .gitignore detected"
+          }
+        },
+        "strengths": [
+          "Good security practices detected.",
+          "MIT license detected.",
+          "README documentation detected."
+        ],
+        "improvements": [
+          "Add a documentation directory.",
+          "Add automated testing.",
+          "Consider adding Docker support.",
+          "Improve project folder organization.",
+          "Improve project modularity."
+        ]
+      },
+      "recommendations": [
+        {
+          "category": "DevOps",
+          "priority": "High",
+          "title": "Add Docker Support",
+          "description": "Create a Dockerfile and docker-compose.yml to simplify deployment and development."
+        },
+        {
+          "category": "DevOps",
+          "priority": "High",
+          "title": "Configure CI/CD",
+          "description": "Set up GitHub Actions or another CI/CD pipeline for automated testing and deployment."
+        },
+        {
+          "category": "Security",
+          "priority": "Medium",
+          "title": "Enable CodeQL",
+          "description": "Use GitHub CodeQL to automatically detect security vulnerabilities."
+        },
+        {
+          "category": "Security",
+          "priority": "Medium",
+          "title": "Enable Secret Scanning",
+          "description": "Protect the repository by enabling secret scanning."
+        },
+        {
+          "category": "Documentation",
+          "priority": "Low",
+          "title": "Add SECURITY.md",
+          "description": "Provide responsible disclosure guidelines for security researchers."
+        },
+        {
+          "category": "Testing",
+          "priority": "Medium",
+          "title": "Add Automated Testing",
+          "description": "Introduce unit and integration tests to improve software reliability."
+        },
+        {
+          "category": "Quality",
+          "priority": "Medium",
+          "title": "Improve Repository Quality",
+          "description": "Address missing best practices to increase the overall repository quality score."
+        }
+      ],
+      "ai_summary": {
+        "summary": "This repository is a React based frontend project. It is primarily built using JavaScript, TypeScript. The repository is well organized with features such as Components, Example Projects, Library, Pages Directory, Public Assets. It is released under the MIT license. Docker support is not configured. The overall repository quality is rated F (25/100)."
+      },
+      "license": {
+        "name": "MIT",
+        "source": "package.json",
+        "file": "cloned_repos\\shiav-gfg\\package.json"
+      }
+    }
+  },
+  {
+    "id": "1e209b2a-872d-47f5-ad47-1203ace82c1f",
+    "repository": "coach-prospect-insight",
+    "url": "https://github.com/bandarwarshivasai/coach-prospect-insight",
+    "path": "cloned_repos\\coach-prospect-insight",
+    "score": 48,
+    "grade": "F",
+    "languages": [
+      "JavaScript",
+      "Python",
+      "TypeScript"
+    ],
+    "tech_stack": {
+      "languages": [
+        "JavaScript",
+        "Python",
+        "TypeScript"
+      ],
+      "frontend": [
+        "React"
+      ],
+      "backend": [],
+      "styling": [
+        "PostCSS",
+        "Tailwind CSS"
+      ],
+      "database": [],
+      "orm": [],
+      "package_manager": [
+        "npm"
+      ],
+      "build_tools": [
+        "Vite"
+      ],
+      "testing": [
+        "Jest DOM",
+        "React Testing Library",
+        "Vitest"
+      ],
+      "state_management": [],
+      "authentication": [],
+      "cloud": [],
+      "mobile": [],
+      "ai_ml": [],
+      "analytics": [
+        "Recharts"
+      ],
+      "logging": [],
+      "api": [],
+      "devops": []
+    },
+    "security": {
+      "policy": {
+        "present": false,
+        "file": null
+      },
+      "automation": {
+        "dependabot": false,
+        "codeql": false,
+        "secret_scanning": false
+      },
+      "repository": {
+        "gitignore": true
+      },
+      "sensitive_files": {
+        "environment": [],
+        "keys": [
+          {
+            "file": "cloned_repos\\coach-prospect-insight\\backend\\venv\\Lib\\site-packages\\pip\\_vendor\\certifi\\cacert.pem",
+            "filename": "cacert.pem",
+            "extension": ".pem",
+            "encrypted": false
+          }
+        ],
+        "certificates": [],
+        "credentials": [],
+        "docker_secrets": [],
+        "kubernetes_secrets": []
+      },
+      "risk": {
+        "score": 1,
+        "level": "Low",
+        "issues": [
+          "Private key files detected"
+        ],
+        "summary": "Repository follows basic security practices."
+      }
+    },
+    "total_files": 1124,
+    "total_folders": 172,
+    "analyzed_at": "2026-08-15T18:29:10.294505+00:00",
+    "full_analysis": {
+      "repository": {
+        "repository": "coach-prospect-insight",
+        "path": "cloned_repos\\coach-prospect-insight",
+        "message": "Repository already exists"
+      },
+      "analysis": {
+        "total_files": 1124,
+        "total_folders": 172,
+        "file_types": {
+          ".lockb": 1,
+          ".json": 11,
+          ".js": 4,
+          ".html": 2,
+          ".md": 2,
+          ".ts": 13,
+          ".sample": 14,
+          ".idx": 1,
+          ".pack": 1,
+          ".rev": 1,
+          ".py": 464,
+          ".txt": 9,
+          ".csv": 1,
+          ".pkl": 8,
+          ".pyc": 461,
+          ".cfg": 2,
+          ".pem": 1,
+          ".exe": 19,
+          ".tmpl": 2,
+          ".xml": 1,
+          ".bat": 2,
+          ".ps1": 1,
+          ".svg": 3,
+          ".css": 4,
+          ".tsx": 70,
+          ".ico": 1,
+          ".jpg": 1
+        }
+      },
+      "tech_stack": {
+        "languages": [
+          "JavaScript",
+          "Python",
+          "TypeScript"
+        ],
+        "frontend": [
+          "React"
+        ],
+        "backend": [],
+        "styling": [
+          "PostCSS",
+          "Tailwind CSS"
+        ],
+        "database": [],
+        "orm": [],
+        "package_manager": [
+          "npm"
+        ],
+        "build_tools": [
+          "Vite"
+        ],
+        "testing": [
+          "Jest DOM",
+          "React Testing Library",
+          "Vitest"
+        ],
+        "state_management": [],
+        "authentication": [],
+        "cloud": [],
+        "mobile": [],
+        "ai_ml": [],
+        "analytics": [
+          "Recharts"
+        ],
+        "logging": [],
+        "api": [],
+        "devops": []
+      },
+      "architecture": [
+        "Component-Based Architecture"
+      ],
+      "repository_features": [
+        "Components",
+        "Layouts",
+        "Library",
+        "Pages Directory",
+        "Public Assets",
+        "React Context",
+        "React Hooks",
+        "Routing",
+        "Source Code",
+        "Static Assets",
+        "Testing",
+        "Utility Functions"
+      ],
+      "folders": [
+        "assets",
+        "components",
+        "context",
+        "hooks",
+        "layouts",
+        "lib",
+        "pages",
+        "public",
+        "routes",
+        "src",
+        "tests",
+        "utils"
+      ],
+      "docker": {
+        "score": "<app.services.detectors.score_engine.TechnologyScore object at 0x000001641578F820>",
+        "files": [],
+        "contents": []
+      },
+      "cicd": {
+        "score": "<app.services.detectors.score_engine.TechnologyScore object at 0x00000164157E0CB0>",
+        "files": []
+      },
+      "security": {
+        "policy": {
+          "present": false,
+          "file": null
+        },
+        "automation": {
+          "dependabot": false,
+          "codeql": false,
+          "secret_scanning": false
+        },
+        "repository": {
+          "gitignore": true
+        },
+        "sensitive_files": {
+          "environment": [],
+          "keys": [
+            {
+              "file": "cloned_repos\\coach-prospect-insight\\backend\\venv\\Lib\\site-packages\\pip\\_vendor\\certifi\\cacert.pem",
+              "filename": "cacert.pem",
+              "extension": ".pem",
+              "encrypted": false
+            }
+          ],
+          "certificates": [],
+          "credentials": [],
+          "docker_secrets": [],
+          "kubernetes_secrets": []
+        },
+        "risk": {
+          "score": 1,
+          "level": "Low",
+          "issues": [
+            "Private key files detected"
+          ],
+          "summary": "Repository follows basic security practices."
+        }
+      },
+      "quality": {
+        "overall_score": 48,
+        "grade": "F",
+        "breakdown": {
+          "Documentation": {
+            "score": 5,
+            "max_score": 20,
+            "reason": "Documentation score: 5/20"
+          },
+          "Architecture": {
+            "score": 11,
+            "max_score": 20,
+            "reason": "1 architecture patterns and 12 repository features detected."
+          },
+          "Testing": {
+            "score": 15,
+            "max_score": 15,
+            "reason": "Jest DOM, React Testing Library, Vitest"
+          },
+          "DevOps": {
+            "score": 0,
+            "max_score": 10,
+            "reason": "No DevOps tooling detected."
+          },
+          "Structure": {
+            "score": 12,
+            "max_score": 20,
+            "reason": "12 important folders detected."
+          },
+          "License": {
+            "score": 0,
+            "max_score": 5,
+            "reason": "No recognized license detected."
+          },
+          "Security": {
+            "score": 5,
+            "max_score": 10,
+            "reason": "Missing SECURITY.md, .gitignore detected, Private key files detected"
+          }
+        },
+        "strengths": [
+          "Comprehensive testing framework detected.",
+          "README documentation detected."
+        ],
+        "improvements": [
+          "Add a documentation directory.",
+          "Add an open-source license.",
+          "Consider adding Docker support.",
+          "Improve project folder organization.",
+          "Improve project modularity.",
+          "Improve repository security practices."
+        ]
+      },
+      "recommendations": [
+        {
+          "category": "DevOps",
+          "priority": "High",
+          "title": "Add Docker Support",
+          "description": "Create a Dockerfile and docker-compose.yml to simplify deployment and development."
+        },
+        {
+          "category": "DevOps",
+          "priority": "High",
+          "title": "Configure CI/CD",
+          "description": "Set up GitHub Actions or another CI/CD pipeline for automated testing and deployment."
+        },
+        {
+          "category": "Security",
+          "priority": "Medium",
+          "title": "Enable CodeQL",
+          "description": "Use GitHub CodeQL to automatically detect security vulnerabilities."
+        },
+        {
+          "category": "Security",
+          "priority": "Medium",
+          "title": "Enable Secret Scanning",
+          "description": "Protect the repository by enabling secret scanning."
+        },
+        {
+          "category": "Documentation",
+          "priority": "Low",
+          "title": "Add SECURITY.md",
+          "description": "Provide responsible disclosure guidelines for security researchers."
+        },
+        {
+          "category": "Quality",
+          "priority": "Medium",
+          "title": "Improve Repository Quality",
+          "description": "Address missing best practices to increase the overall repository quality score."
+        }
+      ],
+      "ai_summary": {
+        "summary": "This repository is a React-based frontend project. It is primarily built using JavaScript, Python, TypeScript. It follows a Component-Based Architecture. The repository is well organized with features such as Components, Layouts, Library, Pages Directory, Public Assets. Testing is implemented using Jest DOM, React Testing Library, Vitest. No recognized open-source license was detected. Docker support is not configured. The overall repository quality is rated F (48/100)."
+      },
+      "license": {
+        "name": "Unknown",
+        "source": null,
+        "file": null
+      }
+    }
+  },
+  {
+    "id": "1065f58f-794c-4baf-b3df-e4b24dbb302c",
+    "repository": "express",
+    "url": "https://github.com/expressjs/express",
+    "path": "cloned_repos\\express",
+    "score": 72,
+    "grade": "B",
+    "languages": [
+      "JavaScript"
+    ],
+    "tech_stack": {
+      "languages": [
+        "JavaScript"
+      ],
+      "frontend": [],
+      "backend": [
+        "Express"
+      ],
+      "styling": [],
+      "database": [],
+      "orm": [],
+      "package_manager": [],
+      "build_tools": [],
+      "testing": [
+        "Mocha"
+      ],
+      "state_management": [],
+      "authentication": [],
+      "cloud": [],
+      "mobile": [],
+      "ai_ml": [],
+      "analytics": [],
+      "logging": [],
+      "api": [],
+      "devops": [
+        "GitHub Actions"
+      ]
+    },
+    "security": {
+      "policy": {
+        "present": false,
+        "file": null
+      },
+      "automation": {
+        "dependabot": true,
+        "codeql": true,
+        "secret_scanning": true
+      },
+      "repository": {
+        "gitignore": true
+      },
+      "sensitive_files": {
+        "environment": [],
+        "keys": [],
+        "certificates": [],
+        "credentials": [],
+        "docker_secrets": [],
+        "kubernetes_secrets": []
+      },
+      "risk": {
+        "score": 0,
+        "level": "Low",
+        "issues": [],
+        "summary": "Repository follows basic security practices."
+      }
+    },
+    "total_files": 241,
+    "total_folders": 84,
+    "analyzed_at": "2026-08-22T14:18:15.401041+00:00",
+    "full_analysis": {
+      "repository": {
+        "repository": "express",
+        "path": "cloned_repos\\express",
+        "message": "Repository already exists"
+      },
+      "analysis": {
+        "total_files": 241,
+        "total_folders": 84,
+        "file_types": {
+          ".yml": 6,
+          ".md": 4,
+          ".js": 141,
+          ".json": 1,
+          ".sample": 14,
+          ".idx": 1,
+          ".pack": 1,
+          ".rev": 1,
+          ".ejs": 20,
+          ".txt": 11,
+          ".css": 4,
+          ".html": 8,
+          ".hbs": 3,
+          ".send": 1,
+          ".tmpl": 7
+        }
+      },
+      "tech_stack": {
+        "languages": [
+          "JavaScript"
+        ],
+        "frontend": [],
+        "backend": [
+          "Express"
+        ],
+        "styling": [],
+        "database": [],
+        "orm": [],
+        "package_manager": [],
+        "build_tools": [],
+        "testing": [
+          "Mocha"
+        ],
+        "state_management": [],
+        "authentication": [],
+        "cloud": [],
+        "mobile": [],
+        "ai_ml": [],
+        "analytics": [],
+        "logging": [],
+        "api": [],
+        "devops": [
+          "GitHub Actions"
+        ]
+      },
+      "architecture": [
+        "Library Source Layout"
+      ],
+      "repository_features": [
+        "Controllers",
+        "Example Projects",
+        "GitHub Actions",
+        "Library",
+        "Public Assets",
+        "Testing",
+        "Testing Fixtures"
+      ],
+      "folders": [
+        ".github",
+        "controllers",
+        "examples",
+        "fixtures",
+        "lib",
+        "public",
+        "test"
+      ],
+      "docker": {
+        "score": "<app.services.detectors.score_engine.TechnologyScore object at 0x0000021FE30275F0>",
+        "files": [],
+        "contents": []
+      },
+      "cicd": {
+        "score": "<app.services.detectors.score_engine.TechnologyScore object at 0x0000021FE303A850>",
+        "files": [
+          "cloned_repos\\express\\.github/workflows"
+        ]
+      },
+      "security": {
+        "policy": {
+          "present": false,
+          "file": null
+        },
+        "automation": {
+          "dependabot": true,
+          "codeql": true,
+          "secret_scanning": true
+        },
+        "repository": {
+          "gitignore": true
+        },
+        "sensitive_files": {
+          "environment": [],
+          "keys": [],
+          "certificates": [],
+          "credentials": [],
+          "docker_secrets": [],
+          "kubernetes_secrets": []
+        },
+        "risk": {
+          "score": 0,
+          "level": "Low",
+          "issues": [],
+          "summary": "Repository follows basic security practices."
+        }
+      },
+      "quality": {
+        "overall_score": 72,
+        "grade": "B",
+        "breakdown": {
+          "Documentation": {
+            "score": 8,
+            "max_score": 15,
+            "reason": "Documentation score: 8/15. README detected, 4 README sections detected, Examples separated, Changelog/release documentation detected"
+          },
+          "Architecture": {
+            "score": 11,
+            "max_score": 15,
+            "reason": "1 architecture patterns detected. Recognized patterns: Library Source Layout Library source layout detected Verified modular source package detected Package/project metadata detected"
+          },
+          "Testing": {
+            "score": 16,
+            "max_score": 20,
+            "reason": "Testing framework: Mocha, Dedicated test directory, Coverage tooling detected, Large test suite detected, Additional testing tools detected"
+          },
+          "DevOps": {
+            "score": 10,
+            "max_score": 15,
+            "reason": "CI/CD workflows detected (4), Automated tests run in CI., Multi-environment CI matrix configured., Automated build/artifact pipeline configured., Release/deployment automation detected."
+          },
+          "Structure": {
+            "score": 8,
+            "max_score": 15,
+            "reason": "Dedicated test directory, CI/CD configuration, Static/public asset separation, Example projects separated, Modular/package organization"
+          },
+          "License": {
+            "score": 5,
+            "max_score": 5,
+            "reason": "MIT license detected., Project/package metadata detected, Project governance/release documentation detected"
+          },
+          "Security": {
+            "score": 14,
+            "max_score": 15,
+            "reason": ".gitignore detected, Dependabot enabled, CodeQL enabled, Secret scanning enabled, No production/local environment files detected, No credential/key/secret files detected"
+          }
+        },
+        "strengths": [
+          "Automated testing integrated into CI.",
+          "CI/CD pipeline configured.",
+          "CodeQL security scanning enabled.",
+          "Defined project architecture detected.",
+          "Dependabot configured.",
+          "Good repository organization.",
+          "MIT license detected.",
+          "README covers multiple useful documentation areas.",
+          "Secret scanning enabled.",
+          "Strong automated testing infrastructure detected.",
+          "Strong security practices detected."
+        ],
+        "improvements": [
+          "Consider a dedicated documentation directory."
+        ]
+      },
+      "recommendations": [
+        {
+          "category": "DevOps",
+          "priority": "Low",
+          "title": "Consider Docker Support",
+          "description": "Add containerization when consistent deployment environments would benefit the project."
+        },
+        {
+          "category": "Security",
+          "priority": "Low",
+          "title": "Add SECURITY.md",
+          "description": "Provide security reporting and responsible disclosure guidelines for the repository."
+        },
+        {
+          "category": "Quality",
+          "priority": "Medium",
+          "title": "Improve Overall Repository Quality",
+          "description": "Consider a dedicated documentation directory."
+        }
+      ],
+      "ai_summary": {
+        "summary": "This repository is a Express backend project. It is primarily built using JavaScript. It follows a Library Source Layout architecture. The repository contains Controllers, Example Projects, GitHub Actions, Library, Public Assets. Testing is implemented using Mocha. The repository has strong automated testing infrastructure. A CI/CD pipeline is configured. Security automation includes Dependabot, CodeQL, secret scanning. The detected security risk level is Low. It is released under the MIT license. The overall repository quality is rated B (72/100). Key strengths include Automated testing integrated into CI.; CI/CD pipeline configured.; CodeQL security scanning enabled. Main improvement areas include Consider a dedicated documentation directory."
+      },
+      "license": {
+        "name": "MIT",
+        "source": "package.json",
+        "file": "cloned_repos\\express\\package.json"
+      }
+    }
+  },
+  {
+    "id": "81082eb7-62ae-4138-9271-0fe1529d5d1a",
+    "repository": "flask",
+    "url": "https://github.com/pallets/flask",
+    "path": "cloned_repos\\flask",
+    "score": 60,
+    "grade": "C",
+    "languages": [
+      "Python"
+    ],
+    "tech_stack": {
+      "languages": [
+        "Python"
+      ],
+      "frontend": [],
+      "backend": [],
+      "styling": [],
+      "database": [],
+      "orm": [],
+      "package_manager": [],
+      "build_tools": [],
+      "testing": [
+        "PyTest"
+      ],
+      "state_management": [],
+      "authentication": [],
+      "cloud": [],
+      "mobile": [],
+      "ai_ml": [],
+      "analytics": [],
+      "logging": [],
+      "api": [],
+      "devops": [
+        "GitHub Actions"
+      ]
+    },
+    "security": {
+      "policy": {
+        "present": false,
+        "file": null
+      },
+      "automation": {
+        "dependabot": false,
+        "codeql": false,
+        "secret_scanning": false
+      },
+      "repository": {
+        "gitignore": true
+      },
+      "sensitive_files": {
+        "environment": [
+          {
+            "file": "cloned_repos\\flask\\tests\\test_apps\\.env",
+            "filename": ".env",
+            "example": false,
+            "production": false,
+            "development": false,
+            "test": false,
+            "local": false
+          }
+        ],
+        "keys": [],
+        "certificates": [],
+        "credentials": [],
+        "docker_secrets": [],
+        "kubernetes_secrets": []
+      },
+      "risk": {
+        "score": 0,
+        "level": "Low",
+        "issues": [],
+        "summary": "Repository follows basic security practices."
+      }
+    },
+    "total_files": 264,
+    "total_folders": 67,
+    "analyzed_at": "2026-08-15T19:14:10.722528+00:00",
+    "full_analysis": {
+      "repository": {
+        "repository": "flask",
+        "path": "cloned_repos\\flask",
+        "message": "Repository already exists"
+      },
+      "analysis": {
+        "total_files": 264,
+        "total_folders": 67,
+        "file_types": {
+          ".yaml": 7,
+          ".rst": 79,
+          ".txt": 10,
+          ".toml": 5,
+          ".md": 6,
+          ".lock": 1,
+          ".json": 2,
+          ".sh": 1,
+          ".sample": 14,
+          ".idx": 1,
+          ".pack": 1,
+          ".rev": 1,
+          ".yml": 1,
+          ".py": 83,
+          ".bat": 1,
+          ".png": 5,
+          ".svg": 3,
+          ".html": 20,
+          ".sql": 2,
+          ".css": 2,
+          ".typed": 1
+        }
+      },
+      "tech_stack": {
+        "languages": [
+          "Python"
+        ],
+        "frontend": [],
+        "backend": [],
+        "styling": [],
+        "database": [],
+        "orm": [],
+        "package_manager": [],
+        "build_tools": [],
+        "testing": [
+          "PyTest"
+        ],
+        "state_management": [],
+        "authentication": [],
+        "cloud": [],
+        "mobile": [],
+        "ai_ml": [],
+        "analytics": [],
+        "logging": [],
+        "api": [],
+        "devops": [
+          "GitHub Actions"
+        ]
+      },
+      "architecture": [],
+      "repository_features": [
+        "Documentation",
+        "Example Projects",
+        "GitHub Actions",
+        "Source Code",
+        "Testing"
+      ],
+      "folders": [
+        ".github",
+        "docs",
+        "examples",
+        "src",
+        "tests"
+      ],
+      "docker": {
+        "score": "<app.services.detectors.score_engine.TechnologyScore object at 0x000002066E857A80>",
+        "files": [],
+        "contents": []
+      },
+      "cicd": {
+        "score": "<app.services.detectors.score_engine.TechnologyScore object at 0x000002066E8BD370>",
+        "files": [
+          "cloned_repos\\flask\\.github/workflows"
+        ]
+      },
+      "security": {
+        "policy": {
+          "present": false,
+          "file": null
+        },
+        "automation": {
+          "dependabot": false,
+          "codeql": false,
+          "secret_scanning": false
+        },
+        "repository": {
+          "gitignore": true
+        },
+        "sensitive_files": {
+          "environment": [
+            {
+              "file": "cloned_repos\\flask\\tests\\test_apps\\.env",
+              "filename": ".env",
+              "example": false,
+              "production": false,
+              "development": false,
+              "test": false,
+              "local": false
+            }
+          ],
+          "keys": [],
+          "certificates": [],
+          "credentials": [],
+          "docker_secrets": [],
+          "kubernetes_secrets": []
+        },
+        "risk": {
+          "score": 0,
+          "level": "Low",
+          "issues": [],
+          "summary": "Repository follows basic security practices."
+        }
+      },
+      "quality": {
+        "overall_score": 60,
+        "grade": "C",
+        "breakdown": {
+          "Documentation": {
+            "score": 20,
+            "max_score": 20,
+            "reason": "Documentation score: 20/20"
+          },
+          "Architecture": {
+            "score": 2,
+            "max_score": 20,
+            "reason": "0 architecture patterns and 5 repository features detected."
+          },
+          "Testing": {
+            "score": 15,
+            "max_score": 15,
+            "reason": "PyTest"
+          },
+          "DevOps": {
+            "score": 5,
+            "max_score": 10,
+            "reason": "GitHub Actions"
+          },
+          "Structure": {
+            "score": 5,
+            "max_score": 20,
+            "reason": "5 important folders detected."
+          },
+          "License": {
+            "score": 5,
+            "max_score": 5,
+            "reason": "BSD-3-Clause license detected."
+          },
+          "Security": {
+            "score": 8,
+            "max_score": 10,
+            "reason": "Missing SECURITY.md, .gitignore detected"
+          }
+        },
+        "strengths": [
+          "BSD-3-Clause license detected.",
+          "CI/CD pipeline configured.",
+          "Comprehensive testing framework detected.",
+          "Documentation directory detected.",
+          "Good security practices detected.",
+          "README documentation detected."
+        ],
+        "improvements": [
+          "Consider adding Docker support.",
+          "Improve project folder organization.",
+          "Improve project modularity."
+        ]
+      },
+      "recommendations": [
+        {
+          "category": "DevOps",
+          "priority": "High",
+          "title": "Add Docker Support",
+          "description": "Create a Dockerfile and docker-compose.yml to simplify deployment and development."
+        },
+        {
+          "category": "Security",
+          "priority": "Medium",
+          "title": "Enable CodeQL",
+          "description": "Use GitHub CodeQL to automatically detect security vulnerabilities."
+        },
+        {
+          "category": "Security",
+          "priority": "Medium",
+          "title": "Enable Secret Scanning",
+          "description": "Protect the repository by enabling secret scanning."
+        },
+        {
+          "category": "Documentation",
+          "priority": "Low",
+          "title": "Add SECURITY.md",
+          "description": "Provide responsible disclosure guidelines for security researchers."
+        },
+        {
+          "category": "Quality",
+          "priority": "Medium",
+          "title": "Improve Repository Quality",
+          "description": "Address missing best practices to increase the overall repository quality score."
+        }
+      ],
+      "ai_summary": {
+        "summary": "This repository contains a software project. It is primarily built using Python. The repository is well organized with features such as Documentation, Example Projects, GitHub Actions, Source Code, Testing. Testing is implemented using PyTest. A CI/CD pipeline is configured. It is released under the BSD-3-Clause license. Docker support is not configured. The overall repository quality is rated C (60/100)."
+      },
+      "license": {
+        "name": "BSD-3-Clause",
+        "source": "pyproject.toml",
+        "file": "cloned_repos\\flask\\pyproject.toml"
+      }
+    }
+  },
+  {
+    "id": "c292d3ac-bc41-4663-a2d8-d3b3a8329373",
+    "repository": "requests",
+    "url": "https://github.com/psf/requests",
+    "path": "cloned_repos\\requests",
+    "score": 41,
+    "grade": "F",
+    "languages": [
+      "Python"
+    ],
+    "tech_stack": {
+      "languages": [
+        "Python"
+      ],
+      "frontend": [],
+      "backend": [],
+      "styling": [],
+      "database": [],
+      "orm": [],
+      "package_manager": [],
+      "build_tools": [],
+      "testing": [],
+      "state_management": [],
+      "authentication": [],
+      "cloud": [],
+      "mobile": [],
+      "ai_ml": [],
+      "analytics": [],
+      "logging": [],
+      "api": [],
+      "devops": [
+        "GitHub Actions"
+      ]
+    },
+    "security": {
+      "policy": {
+        "present": false,
+        "file": null
+      },
+      "automation": {
+        "dependabot": true,
+        "codeql": true,
+        "secret_scanning": false
+      },
+      "repository": {
+        "gitignore": true
+      },
+      "sensitive_files": {
+        "environment": [],
+        "keys": [
+          {
+            "file": "cloned_repos\\requests\\tests\\certs\\valid\\server\\server.key",
+            "filename": "server.key",
+            "extension": ".key",
+            "encrypted": false
+          },
+          {
+            "file": "cloned_repos\\requests\\tests\\certs\\valid\\server\\server.pem",
+            "filename": "server.pem",
+            "extension": ".pem",
+            "encrypted": false
+          },
+          {
+            "file": "cloned_repos\\requests\\tests\\certs\\mtls\\client\\client.key",
+            "filename": "client.key",
+            "extension": ".key",
+            "encrypted": false
+          },
+          {
+            "file": "cloned_repos\\requests\\tests\\certs\\mtls\\client\\client.pem",
+            "filename": "client.pem",
+            "extension": ".pem",
+            "encrypted": false
+          },
+          {
+            "file": "cloned_repos\\requests\\tests\\certs\\expired\\ca\\ca-private.key",
+            "filename": "ca-private.key",
+            "extension": ".key",
+            "encrypted": false
+          },
+          {
+            "file": "cloned_repos\\requests\\tests\\certs\\expired\\server\\server.key",
+            "filename": "server.key",
+            "extension": ".key",
+            "encrypted": false
+          },
+          {
+            "file": "cloned_repos\\requests\\tests\\certs\\expired\\server\\server.pem",
+            "filename": "server.pem",
+            "extension": ".pem",
+            "encrypted": false
+          }
+        ],
+        "certificates": [
+          {
+            "file": "cloned_repos\\requests\\tests\\certs\\valid\\server\\server.csr",
+            "filename": "server.csr",
+            "extension": ".csr"
+          },
+          {
+            "file": "cloned_repos\\requests\\tests\\certs\\mtls\\client\\client.csr",
+            "filename": "client.csr",
+            "extension": ".csr"
+          },
+          {
+            "file": "cloned_repos\\requests\\tests\\certs\\expired\\ca\\ca.crt",
+            "filename": "ca.crt",
+            "extension": ".crt"
+          },
+          {
+            "file": "cloned_repos\\requests\\tests\\certs\\expired\\server\\server.csr",
+            "filename": "server.csr",
+            "extension": ".csr"
+          }
+        ],
+        "credentials": [],
+        "docker_secrets": [],
+        "kubernetes_secrets": []
+      },
+      "risk": {
+        "score": 1,
+        "level": "Low",
+        "issues": [
+          "Private key files detected"
+        ],
+        "summary": "Repository follows basic security practices."
+      }
+    },
+    "total_files": 158,
+    "total_folders": 39,
+    "analyzed_at": "2026-08-15T19:22:34.313994+00:00",
+    "full_analysis": {
+      "repository": {
+        "repository": "requests",
+        "path": "cloned_repos\\requests",
+        "message": "Repository cloned successfully"
+      },
+      "analysis": {
+        "total_files": 158,
+        "total_folders": 39,
+        "file_types": {
+          ".yaml": 2,
+          ".rst": 16,
+          ".md": 13,
+          ".in": 1,
+          ".toml": 1,
+          ".txt": 2,
+          ".py": 37,
+          ".ini": 1,
+          ".sample": 14,
+          ".idx": 1,
+          ".pack": 1,
+          ".rev": 1,
+          ".yml": 10,
+          ".bat": 1,
+          ".css": 1,
+          ".png": 5,
+          ".html": 1,
+          ".ai": 1,
+          ".svg": 1,
+          ".typed": 1,
+          ".key": 4,
+          ".cnf": 4,
+          ".crt": 1,
+          ".srl": 1,
+          ".csr": 3,
+          ".pem": 3
+        }
+      },
+      "tech_stack": {
+        "languages": [
+          "Python"
+        ],
+        "frontend": [],
+        "backend": [],
+        "styling": [],
+        "database": [],
+        "orm": [],
+        "package_manager": [],
+        "build_tools": [],
+        "testing": [],
+        "state_management": [],
+        "authentication": [],
+        "cloud": [],
+        "mobile": [],
+        "ai_ml": [],
+        "analytics": [],
+        "logging": [],
+        "api": [],
+        "devops": [
+          "GitHub Actions"
+        ]
+      },
+      "architecture": [],
+      "repository_features": [
+        "Documentation",
+        "GitHub Actions",
+        "Source Code",
+        "Testing"
+      ],
+      "folders": [
+        ".github",
+        "docs",
+        "src",
+        "tests"
+      ],
+      "docker": {
+        "score": "<app.services.detectors.score_engine.TechnologyScore object at 0x000002066524FA80>",
+        "files": [],
+        "contents": []
+      },
+      "cicd": {
+        "score": "<app.services.detectors.score_engine.TechnologyScore object at 0x00000206652A9370>",
+        "files": [
+          "cloned_repos\\requests\\.github/workflows"
+        ]
+      },
+      "security": {
+        "policy": {
+          "present": false,
+          "file": null
+        },
+        "automation": {
+          "dependabot": true,
+          "codeql": true,
+          "secret_scanning": false
+        },
+        "repository": {
+          "gitignore": true
+        },
+        "sensitive_files": {
+          "environment": [],
+          "keys": [
+            {
+              "file": "cloned_repos\\requests\\tests\\certs\\valid\\server\\server.key",
+              "filename": "server.key",
+              "extension": ".key",
+              "encrypted": false
+            },
+            {
+              "file": "cloned_repos\\requests\\tests\\certs\\valid\\server\\server.pem",
+              "filename": "server.pem",
+              "extension": ".pem",
+              "encrypted": false
+            },
+            {
+              "file": "cloned_repos\\requests\\tests\\certs\\mtls\\client\\client.key",
+              "filename": "client.key",
+              "extension": ".key",
+              "encrypted": false
+            },
+            {
+              "file": "cloned_repos\\requests\\tests\\certs\\mtls\\client\\client.pem",
+              "filename": "client.pem",
+              "extension": ".pem",
+              "encrypted": false
+            },
+            {
+              "file": "cloned_repos\\requests\\tests\\certs\\expired\\ca\\ca-private.key",
+              "filename": "ca-private.key",
+              "extension": ".key",
+              "encrypted": false
+            },
+            {
+              "file": "cloned_repos\\requests\\tests\\certs\\expired\\server\\server.key",
+              "filename": "server.key",
+              "extension": ".key",
+              "encrypted": false
+            },
+            {
+              "file": "cloned_repos\\requests\\tests\\certs\\expired\\server\\server.pem",
+              "filename": "server.pem",
+              "extension": ".pem",
+              "encrypted": false
+            }
+          ],
+          "certificates": [
+            {
+              "file": "cloned_repos\\requests\\tests\\certs\\valid\\server\\server.csr",
+              "filename": "server.csr",
+              "extension": ".csr"
+            },
+            {
+              "file": "cloned_repos\\requests\\tests\\certs\\mtls\\client\\client.csr",
+              "filename": "client.csr",
+              "extension": ".csr"
+            },
+            {
+              "file": "cloned_repos\\requests\\tests\\certs\\expired\\ca\\ca.crt",
+              "filename": "ca.crt",
+              "extension": ".crt"
+            },
+            {
+              "file": "cloned_repos\\requests\\tests\\certs\\expired\\server\\server.csr",
+              "filename": "server.csr",
+              "extension": ".csr"
+            }
+          ],
+          "credentials": [],
+          "docker_secrets": [],
+          "kubernetes_secrets": []
+        },
+        "risk": {
+          "score": 1,
+          "level": "Low",
+          "issues": [
+            "Private key files detected"
+          ],
+          "summary": "Repository follows basic security practices."
+        }
+      },
+      "quality": {
+        "overall_score": 41,
+        "grade": "F",
+        "breakdown": {
+          "Documentation": {
+            "score": 20,
+            "max_score": 20,
+            "reason": "Documentation score: 20/20"
+          },
+          "Architecture": {
+            "score": 2,
+            "max_score": 20,
+            "reason": "0 architecture patterns and 4 repository features detected."
+          },
+          "Testing": {
+            "score": 0,
+            "max_score": 15,
+            "reason": "No testing framework detected."
+          },
+          "DevOps": {
+            "score": 5,
+            "max_score": 10,
+            "reason": "GitHub Actions"
+          },
+          "Structure": {
+            "score": 4,
+            "max_score": 20,
+            "reason": "4 important folders detected."
+          },
+          "License": {
+            "score": 5,
+            "max_score": 5,
+            "reason": "Apache-2.0 license detected."
+          },
+          "Security": {
+            "score": 5,
+            "max_score": 10,
+            "reason": "Missing SECURITY.md, .gitignore detected, Dependabot enabled, CodeQL enabled, Private key files detected"
+          }
+        },
+        "strengths": [
+          "Apache-2.0 license detected.",
+          "CI/CD pipeline configured.",
+          "CodeQL security scanning enabled.",
+          "Dependabot configured.",
+          "Documentation directory detected.",
+          "README documentation detected."
+        ],
+        "improvements": [
+          "Add automated testing.",
+          "Consider adding Docker support.",
+          "Improve project folder organization.",
+          "Improve project modularity.",
+          "Improve repository security practices."
+        ]
+      },
+      "recommendations": [
+        {
+          "category": "DevOps",
+          "priority": "High",
+          "title": "Add Docker Support",
+          "description": "Create a Dockerfile and docker-compose.yml to simplify deployment and development."
+        },
+        {
+          "category": "Security",
+          "priority": "Medium",
+          "title": "Enable Secret Scanning",
+          "description": "Protect the repository by enabling secret scanning."
+        },
+        {
+          "category": "Documentation",
+          "priority": "Low",
+          "title": "Add SECURITY.md",
+          "description": "Provide responsible disclosure guidelines for security researchers."
+        },
+        {
+          "category": "Testing",
+          "priority": "Medium",
+          "title": "Add Automated Testing",
+          "description": "Introduce unit and integration tests to improve software reliability."
+        },
+        {
+          "category": "Quality",
+          "priority": "Medium",
+          "title": "Improve Repository Quality",
+          "description": "Address missing best practices to increase the overall repository quality score."
+        }
+      ],
+      "ai_summary": {
+        "summary": "This repository contains a software project. It is primarily built using Python. The repository is well organized with features such as Documentation, GitHub Actions, Source Code, Testing. A CI/CD pipeline is configured. It is released under the Apache-2.0 license. Docker support is not configured. The overall repository quality is rated F (41/100)."
+      },
+      "license": {
+        "name": "Apache-2.0",
+        "source": "LICENSE",
+        "file": "cloned_repos\\requests\\LICENSE"
+      }
+    }
   }
 ]

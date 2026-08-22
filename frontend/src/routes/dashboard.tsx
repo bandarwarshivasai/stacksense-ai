@@ -17,7 +17,9 @@ import {
 } from "@/components/ui/select";
 import { StatCard, SectionCard, FadeIn, EmptyState, Panel } from "@/components/stacksense/ui-kit";
 import type { AnalyzedRepo } from "@/lib/analysis-data";
-import { getDashboardData } from "@/api/repository";
+import { getDashboardData, generateDocumentation } from "@/api/repository";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [
@@ -47,6 +49,7 @@ function Dashboard() {
   const [risk, setRisk] = useState("all");
   const [sort, setSort] = useState("score");
   const [dashboardData, setDashboardData] = useState<any>(null);
+  const [generatingDocs, setGeneratingDocs] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -89,6 +92,7 @@ const repos = useMemo(() => {
     hasDocker: boolean;
     hasCI: boolean;
     analyzedAt: string;
+    analyzedAtTimestamp: number;
   };
 
   const realRepos: DashboardRepo[] = (dashboardData?.analyses ?? []).map(
@@ -114,11 +118,14 @@ const repos = useMemo(() => {
         (value: unknown): value is string =>
           typeof value === "string"
       ),
-      hasDocker: (a.docker?.files?.length ?? 0) > 0,
-      hasCI: (a.cicd?.files?.length ?? 0) > 0,
+      hasDocker: (a.full_analysis?.docker?.files?.length ?? 0) > 0,
+      hasCI: (a.full_analysis?.cicd?.files?.length ?? 0) > 0,
       analyzedAt: a.analyzed_at
         ? new Date(a.analyzed_at).toLocaleDateString()
         : "Recently",
+      analyzedAtTimestamp: a.analyzed_at
+        ? new Date(a.analyzed_at).getTime()
+        : 0,
     })
   );
 
@@ -134,14 +141,36 @@ const repos = useMemo(() => {
         r.path.toLowerCase().includes(q) ||
         r.stack.join(" ").toLowerCase().includes(q)
     )
-    .sort(
-      (a: DashboardRepo, b: DashboardRepo) =>
-        sort === "score"
-          ? b.score - a.score
-          : sort === "files"
-            ? b.files - a.files
-            : a.path.localeCompare(b.path)
-    );
+    .sort((a: DashboardRepo, b: DashboardRepo) => {
+      switch (sort) {
+        case "score":
+          return b.score - a.score;
+
+        case "lowest-score":
+          return a.score - b.score;
+
+        case "files":
+          return b.files - a.files;
+
+        case "smallest":
+          return a.files - b.files;
+
+        case "newest":
+          return b.analyzedAtTimestamp - a.analyzedAtTimestamp;
+
+        case "oldest":
+          return a.analyzedAtTimestamp - b.analyzedAtTimestamp;
+
+        case "name":
+          return a.path.localeCompare(b.path);
+
+        case "name-desc":
+          return b.path.localeCompare(a.path);
+
+        default:
+          return b.score - a.score;
+      }
+    });
 }, [dashboardData, query, risk, sort]);
 const realLanguageDistribution = useMemo(() => {
   const counts: Record<string, number> = {};
@@ -223,6 +252,7 @@ const realActivityFeed = useMemo(() => {
     .slice(0, 5)
     .map((analysis: any) => ({
       id: analysis.id ?? analysis.repository,
+      repositoryId: analysis.id,
       title: "Analysis completed",
       detail: `${analysis.repository} scored ${analysis.score ?? 0} (${analysis.grade ?? "Unknown"})`,
       when: analysis.analyzed_at
@@ -230,6 +260,750 @@ const realActivityFeed = useMemo(() => {
         : "Recently",
     }));
 }, [dashboardData]);
+const latestAnalysisId = useMemo(() => {
+  return (dashboardData?.analyses ?? [])
+    .slice()
+    .sort(
+      (a: any, b: any) =>
+        new Date(b.analyzed_at ?? 0).getTime() -
+        new Date(a.analyzed_at ?? 0).getTime()
+    )[0]?.id;
+}, [dashboardData]);
+
+const handleGenerateDocs = async () => {
+  if (!latestAnalysisId) {
+    setError("No analyzed repository available.");
+    return;
+  }
+
+  try {
+    setGeneratingDocs(true);
+    setError("");
+
+    const result = await generateDocumentation(latestAnalysisId);
+    console.log("Generated documentation:", result);
+
+    const documentation = result.documentation ?? {};
+    const analysis = documentation.analysis ?? {};
+
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+
+    const margin = 18;
+    const contentWidth = pageWidth - margin * 2;
+    let y = 22;
+
+    const repositoryName =
+      documentation.title ||
+      documentation.repository ||
+      analysis.repository?.name ||
+      analysis.repository ||
+      "Repository";
+
+    const repositoryUrl =
+  documentation.url ||
+  analysis.url ||
+  analysis.repository?.url ||
+  "Not available";
+
+    const totalFiles =
+      documentation.total_files ??
+      analysis.total_files ??
+      "Not available";
+
+    const totalFolders =
+      documentation.total_folders ??
+      analysis.total_folders ??
+      "Not available";
+
+    const addPageIfNeeded = (height = 10) => {
+      if (y + height > pageHeight - 20) {
+        doc.addPage();
+        y = 22;
+      }
+    };
+
+    const sectionTitle = (title: string) => {
+      addPageIfNeeded(18);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.text(title, margin, y);
+
+      y += 9;
+
+      doc.setDrawColor(40, 120, 200);
+      doc.setLineWidth(0.6);
+      doc.line(margin, y, pageWidth - margin, y);
+
+      y += 8;
+    };
+
+    const paragraph = (value: any) => {
+      if (
+        value === undefined ||
+        value === null ||
+        value === "" ||
+        value === "Not available"
+      ) {
+        return;
+      }
+
+      const text = String(value);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+
+      const lines = doc.splitTextToSize(text, contentWidth);
+
+      lines.forEach((line: string) => {
+        addPageIfNeeded(6);
+        doc.text(line, margin, y);
+        y += 5;
+      });
+
+      y += 4;
+    };
+
+    const bulletList = (items: any[]) => {
+      if (!Array.isArray(items) || items.length === 0) {
+        paragraph("None detected.");
+        return;
+      }
+
+      items.forEach((item) => {
+        let text = "";
+
+        if (typeof item === "string") {
+          text = item;
+        } else if (item?.title) {
+          text = item.title;
+        } else if (item?.name) {
+          text = item.name;
+        } else if (item?.description) {
+          text = item.description;
+        } else {
+          text = String(item);
+        }
+
+        const lines = doc.splitTextToSize(
+          `• ${text}`,
+          contentWidth - 6
+        );
+
+        lines.forEach((line: string) => {
+          addPageIfNeeded(6);
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(10);
+          doc.text(line, margin + 3, y);
+          y += 5;
+        });
+      });
+
+      y += 4;
+    };
+
+    const table = (
+      headers: string[],
+      rows: string[][]
+    ) => {
+      if (!rows.length) {
+        paragraph("No information available.");
+        return;
+      }
+
+      autoTable(doc, {
+        startY: y,
+        head: [headers],
+        body: rows,
+        margin: {
+          left: margin,
+          right: margin,
+        },
+        theme: "grid",
+        styles: {
+          font: "helvetica",
+          fontSize: 9,
+          cellPadding: 4,
+          overflow: "linebreak",
+          valign: "top",
+        },
+        headStyles: {
+          fontStyle: "bold",
+          textColor: 255,
+          fillColor: [35, 120, 185],
+        },
+        alternateRowStyles: {
+          fillColor: [245, 247, 250],
+        },
+        columnStyles: {
+          0: {
+            cellWidth: contentWidth * 0.32,
+          },
+          1: {
+            cellWidth: contentWidth * 0.68,
+          },
+        },
+      });
+
+      y = ((doc as any).lastAutoTable?.finalY ?? y) + 10;
+    };
+
+    const formatArray = (value: any) => {
+      if (Array.isArray(value)) {
+        return value.length ? value.join(", ") : "None detected";
+      }
+
+      if (
+        value === undefined ||
+        value === null ||
+        value === ""
+      ) {
+        return "Not available";
+      }
+
+      return String(value);
+    };
+
+    const cleanObjectValue = (value: any): string => {
+      if (
+        value === undefined ||
+        value === null ||
+        value === ""
+      ) {
+        return "Not available";
+      }
+
+      if (Array.isArray(value)) {
+        return value.length
+          ? value.map((item) => cleanObjectValue(item)).join(", ")
+          : "None detected";
+      }
+
+      if (typeof value === "object") {
+        return Object.entries(value)
+          .map(([key, val]) => `${key}: ${cleanObjectValue(val)}`)
+          .join("\n");
+      }
+
+      const text = String(value);
+
+      if (
+        text.includes("<app.services.") ||
+        text.includes("object at 0x")
+      ) {
+        return "Not available";
+      }
+
+      return text;
+    };
+
+    // ============================================================
+    // COVER
+    // ============================================================
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(26);
+    doc.text("StackSense AI", margin, y);
+
+    y += 14;
+
+    doc.setFontSize(19);
+    doc.text(
+      `${repositoryName} Intelligence Report`,
+      margin,
+      y
+    );
+
+    y += 12;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+
+    doc.text(
+      `Generated: ${new Date().toLocaleString()}`,
+      margin,
+      y
+    );
+
+    y += 7;
+
+    doc.text(
+      `Analysis ID: ${latestAnalysisId}`,
+      margin,
+      y
+    );
+
+    y += 16;
+
+    doc.setDrawColor(40, 120, 200);
+    doc.setLineWidth(1);
+    doc.line(
+      margin,
+      y,
+      pageWidth - margin,
+      y
+    );
+
+    y += 14;
+
+    // ============================================================
+    // REPOSITORY INFORMATION
+    // ============================================================
+
+    sectionTitle("Repository Information");
+
+    table(
+      ["Property", "Value"],
+      [
+        ["Repository", repositoryName],
+        ["GitHub URL", repositoryUrl],
+        ["Files Analyzed", String(totalFiles)],
+        ["Folders Analyzed", String(totalFolders)],
+        [
+          "Analysis Date",
+          new Date().toLocaleDateString(),
+        ],
+      ]
+    );
+
+    // ============================================================
+    // EXECUTIVE SUMMARY
+    // ============================================================
+
+    sectionTitle("Executive Summary");
+
+    let overview =
+      documentation.overview ||
+      documentation.summary ||
+      documentation.ai_summary?.summary ||
+      "No executive summary available.";
+
+    overview = String(overview)
+      .replace(
+        /follows Component-Based Architecture architecture/gi,
+        "follows a Component-Based Architecture"
+      )
+      .replace(
+        /follows ([A-Za-z -]+) architecture architecture/gi,
+        "follows a $1 architecture"
+      )
+      .replace(
+        /released under the Unknown license/gi,
+        "has no recognized open-source license detected"
+      )
+      .replace(
+        /released under an Unknown license/gi,
+        "has no recognized open-source license detected"
+      );
+
+    paragraph(overview);
+
+    // ============================================================
+    // TECHNOLOGY STACK
+    // ============================================================
+
+    sectionTitle("Technology Stack");
+
+    const techStack = documentation.technology_stack ?? {};
+
+    const techRows = Object.entries(techStack)
+      .filter(([, value]) => {
+        return Array.isArray(value)
+          ? value.length > 0
+          : value !== undefined &&
+              value !== null &&
+              value !== "";
+      })
+      .map(([key, value]) => [
+        key
+          .replace(/_/g, " ")
+          .replace(/\b\w/g, (char) => char.toUpperCase()),
+        formatArray(value),
+      ]);
+
+    table(
+      ["Category", "Technologies"],
+      techRows
+    );
+
+    // ============================================================
+    // ARCHITECTURE
+    // ============================================================
+
+    sectionTitle("Architecture");
+
+    bulletList(
+      Array.isArray(documentation.architecture)
+        ? documentation.architecture
+        : documentation.architecture
+          ? [documentation.architecture]
+          : []
+    );
+
+    // ============================================================
+    // REPOSITORY FEATURES
+    // ============================================================
+
+    sectionTitle("Repository Features");
+
+    bulletList(
+      Array.isArray(documentation.features)
+        ? documentation.features
+        : []
+    );
+
+    // ============================================================
+    // FOLDER STRUCTURE
+    // ============================================================
+
+    sectionTitle("Folder Structure");
+
+    bulletList(
+      Array.isArray(documentation.folders)
+        ? documentation.folders
+        : []
+    );
+
+    // ============================================================
+    // CODE QUALITY
+    // ============================================================
+
+    sectionTitle("Code Quality");
+
+    const quality = documentation.quality ?? {};
+
+    const qualityRows: string[][] = [];
+
+    if (quality.overall_score !== undefined) {
+      qualityRows.push([
+        "Overall Score",
+        `${quality.overall_score}/100`,
+      ]);
+    }
+
+    if (quality.grade) {
+      qualityRows.push([
+        "Grade",
+        String(quality.grade),
+      ]);
+    }
+
+    if (quality.breakdown) {
+      Object.entries(quality.breakdown).forEach(
+        ([category, value]: [string, any]) => {
+          qualityRows.push([
+            category,
+            `${value?.score ?? "N/A"}/${value?.max_score ?? "N/A"}${
+              value?.reason
+                ? ` — ${value.reason}`
+                : ""
+            }`,
+          ]);
+        }
+      );
+    }
+
+    table(
+      ["Quality Metric", "Result"],
+      qualityRows
+    );
+
+    if (quality.strengths?.length) {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.text("Strengths", margin, y);
+      y += 7;
+
+      bulletList(quality.strengths);
+    }
+
+    if (quality.improvements?.length) {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.text("Areas for Improvement", margin, y);
+      y += 7;
+
+      bulletList(quality.improvements);
+    }
+
+    // ============================================================
+    // SECURITY
+    // ============================================================
+
+    // Keep the complete security assessment together.
+    addPageIfNeeded(125);
+    if (y > 30) {
+      doc.addPage();
+      y = 22;
+    }
+
+    sectionTitle("Security Assessment");
+
+    const security = documentation.security ?? {};
+    const securityRows: string[][] = [];
+
+    const risk = security.risk ?? {};
+
+    if (risk.level) {
+      securityRows.push([
+        "Risk Level",
+        String(risk.level),
+      ]);
+    }
+
+    if (risk.score !== undefined) {
+      securityRows.push([
+        "Risk Score",
+        String(risk.score),
+      ]);
+    }
+
+    if (security.policy) {
+      securityRows.push([
+        "Security Policy",
+        security.policy.present
+          ? "Present"
+          : "Not configured",
+      ]);
+    }
+
+    if (security.repository) {
+      securityRows.push([
+        "Gitignore",
+        security.repository.gitignore
+          ? "Present"
+          : "Missing",
+      ]);
+    }
+
+    if (security.automation) {
+      securityRows.push([
+        "Dependabot",
+        security.automation.dependabot
+          ? "Enabled"
+          : "Not enabled",
+      ]);
+
+      securityRows.push([
+        "CodeQL",
+        security.automation.codeql
+          ? "Enabled"
+          : "Not enabled",
+      ]);
+
+      securityRows.push([
+        "Secret Scanning",
+        security.automation.secret_scanning
+          ? "Enabled"
+          : "Not enabled",
+      ]);
+    }
+
+    table(
+      ["Security Check", "Status"],
+      securityRows
+    );
+
+    if (risk.summary) {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.text("Security Summary", margin, y);
+      y += 7;
+
+      paragraph(risk.summary);
+    }
+
+    if (Array.isArray(risk.issues) && risk.issues.length) {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.text("Detected Issues", margin, y);
+      y += 7;
+
+      bulletList(risk.issues);
+    }
+
+    // ============================================================
+    // DOCKER
+    // ============================================================
+
+    sectionTitle("Docker");
+
+    const docker = documentation.docker ?? {};
+    const dockerFiles = Array.isArray(docker.files)
+      ? docker.files
+      : [];
+
+    table(
+      ["Docker Check", "Result"],
+      [
+        [
+          "Docker Support",
+          dockerFiles.length
+            ? "Configured"
+            : "Not configured",
+        ],
+        [
+          "Docker Files",
+          dockerFiles.length
+            ? dockerFiles.join(", ")
+            : "None detected",
+        ],
+      ]
+    );
+
+    // ============================================================
+    // CI/CD
+    // ============================================================
+
+    sectionTitle("CI/CD");
+
+    const cicd = documentation.cicd ?? {};
+    const cicdFiles = Array.isArray(cicd.files)
+      ? cicd.files
+      : [];
+
+    table(
+      ["CI/CD Check", "Result"],
+      [
+        [
+          "CI/CD Pipeline",
+          cicdFiles.length
+            ? "Configured"
+            : "Not configured",
+        ],
+        [
+          "Workflow Files",
+          cicdFiles.length
+            ? cicdFiles.join(", ")
+            : "None detected",
+        ],
+      ]
+    );
+
+    // ============================================================
+    // RECOMMENDATIONS
+    // ============================================================
+
+    sectionTitle("Recommendations");
+
+    bulletList(
+      Array.isArray(documentation.recommendations)
+        ? documentation.recommendations
+        : []
+    );
+
+    // ============================================================
+    // LICENSE
+    // ============================================================
+
+    sectionTitle("License");
+
+    const license = documentation.license ?? {};
+
+   table(
+      ["Property", "Value"],
+      [
+        ["License", license.name || "Unknown"],
+        ["Source", license.source || "Not available"],
+        ["File", license.file || "Not available"],
+      ]
+    );
+
+    // ============================================================
+    // FOOTER
+    // ============================================================
+
+    const totalPages = doc.getNumberOfPages();
+
+    for (let page = 1; page <= totalPages; page++) {
+      doc.setPage(page);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+
+      doc.setTextColor(100, 100, 100);
+
+      doc.text(
+        `StackSense AI • Repository Intelligence Report • Page ${page} of ${totalPages}`,
+        margin,
+        pageHeight - 8
+      );
+
+      doc.setTextColor(0, 0, 0);
+    }
+
+    // ============================================================
+    // DOWNLOAD
+    // ============================================================
+
+    const safeTitle = String(repositoryName)
+      .replace(/[^a-z0-9-_]/gi, "_")
+      .replace(/_+/g, "_");
+
+    doc.save(
+      `${safeTitle}-StackSense-AI-Report.pdf`
+    );
+
+  } catch (err) {
+    console.error(
+      "Documentation generation failed:",
+      err
+    );
+
+    setError(
+      "Failed to generate documentation."
+    );
+  } finally {
+    setGeneratingDocs(false);
+  }
+};
+if (loading) {
+  return (
+    <AppShell>
+      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center">
+        <div className="w-12 h-12 rounded-full border-4 border-primary/20 border-t-primary animate-spin mb-5" />
+
+        <h1 className="text-xl font-semibold">
+          Loading dashboard...
+        </h1>
+
+        <p className="text-sm text-muted-foreground mt-2 max-w-md">
+          StackSense AI is loading your repository intelligence.
+        </p>
+      </div>
+    </AppShell>
+  );
+}
+
+if (error) {
+  return (
+    <AppShell>
+      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center">
+        <div className="w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center mb-5">
+          <Activity className="w-5 h-5 text-destructive" />
+        </div>
+
+        <h1 className="text-xl font-semibold">
+          Unable to load dashboard
+        </h1>
+
+        <p className="text-sm text-muted-foreground mt-2 max-w-md">
+          {error}
+        </p>
+
+        <Button
+          variant="outline"
+          className="mt-5"
+          onClick={() => window.location.reload()}
+        >
+          Try again
+        </Button>
+      </div>
+    </AppShell>
+  );
+}
 
   return (
     <AppShell>
@@ -265,7 +1039,7 @@ const realActivityFeed = useMemo(() => {
         <div className="grid gap-4 lg:grid-cols-3">
           <SectionCard
             title="Repository quality scores"
-            description="Average AI quality score across analyzed repositories"
+            description="AI quality scores across analyzed repositories"
             className="lg:col-span-2"
           >
             <div className="h-64 w-full -ml-2">
@@ -287,7 +1061,10 @@ const realActivityFeed = useMemo(() => {
             </div>
           </SectionCard>
 
-          <SectionCard title="Languages detected" description="Weighted across all analyses">
+          <SectionCard
+              title="Languages detected"
+              description="Languages detected across analyzed repositories"
+            >
             <div className="h-44 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -331,13 +1108,21 @@ const realActivityFeed = useMemo(() => {
             <ol className="relative space-y-5 pl-5">
               <span className="absolute left-1 top-1 bottom-1 w-px bg-border" aria-hidden />
               {realActivityFeed.map((a: any) => (
-                <li key={a.id} className="relative">
-                  <span className="absolute -left-4.25 top-1.5 w-2 h-2 rounded-full bg-primary ring-4 ring-primary/10" aria-hidden />
-                  <div className="text-sm font-medium">{a.title}</div>
-                  <div className="text-xs text-muted-foreground">{a.detail}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">{a.when}</div>
-                </li>
-              ))}
+            <li key={a.id} className="relative">
+              <span
+                className="absolute -left-4.25 top-1.5 w-2 h-2 rounded-full bg-primary ring-4 ring-primary/10"
+                aria-hidden
+              />
+
+              <Link to="/repository" search={{ repoId: String(a.repositoryId), tab: "overview" }} className="block rounded-lg -ml-2 pl-2 py-1 hover:bg-muted/40 transition-colors">
+                <div className="text-sm font-medium">{a.title}</div>
+                <div className="text-xs text-muted-foreground">{a.detail}</div>
+                <div className="text-[11px] text-muted-foreground mt-0.5">
+                  {a.when}
+                </div>
+              </Link>
+            </li>
+          ))}
             </ol>
           </SectionCard>
         </div>
@@ -346,10 +1131,10 @@ const realActivityFeed = useMemo(() => {
           {[
             { title: "Analyze a repository", desc: "Paste any GitHub URL to begin.", to: "/analyze" as const, icon: SearchIcon },
             { title: "Ask the AI", desc: "Chat with an analyzed codebase.", to: "/chat" as const, icon: MessageSquare },
-            { title: "Review security", desc: "Risk level, policies & secrets.", to: "/repository" as const, icon: ShieldCheck },
-            { title: "Generate docs", desc: "AI README & API reference.", to: "/repository" as const, icon: FileText },
+            { title: "Review security", desc: "Risk level, policies & secrets.", to: "/repository" as const, search: { repoId: latestAnalysisId, tab: "security" }, icon: ShieldCheck },
+            { title: "Generate docs", desc: "AI README & API reference.", to: "/repository" as const, icon: FileText, action: handleGenerateDocs },
           ].map((a) => (
-            <Link key={a.title} to={a.to} className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+            <Link key={a.title} to={a.to} search={"search" in a ? a.search : undefined} onClick={(e) => { if ("action" in a && a.action) { e.preventDefault(); void a.action(); } }} className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
               <Panel hover className="p-5 h-full">
                 <div className="flex items-center justify-between mb-3">
                   <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -391,15 +1176,21 @@ const realActivityFeed = useMemo(() => {
                 </SelectContent>
               </Select>
               <Select value={sort} onValueChange={setSort}>
-                <SelectTrigger className="h-9 w-32.5" aria-label="Sort analyses">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="score">Top score</SelectItem>
-                  <SelectItem value="files">Largest</SelectItem>
-                  <SelectItem value="name">Name</SelectItem>
-                </SelectContent>
-              </Select>
+              <SelectTrigger className="h-9 w-32.5" aria-label="Sort analyses">
+                <SelectValue />
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectItem value="score">Top score</SelectItem>
+                <SelectItem value="lowest-score">Lowest score</SelectItem>
+                <SelectItem value="files">Largest</SelectItem>
+                <SelectItem value="smallest">Smallest</SelectItem>
+                <SelectItem value="newest">Newest</SelectItem>
+                <SelectItem value="oldest">Oldest</SelectItem>
+                <SelectItem value="name">Name A–Z</SelectItem>
+                <SelectItem value="name-desc">Name Z–A</SelectItem>
+              </SelectContent>
+            </Select>
             </div>
           </div>
 

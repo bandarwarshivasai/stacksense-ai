@@ -43,6 +43,7 @@ FOLDER_MAPPINGS = {
 
     # Testing
     "tests": "Testing",
+    "test": "Testing",
     "__tests__": "Testing",
 
     # DevOps

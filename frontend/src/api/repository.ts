@@ -47,3 +47,14 @@ export async function getAnalysisById(repoId: string) {
 
   return fullAnalysis ?? null;
 }
+export async function generateDocumentation(analysisId: string) {
+  const response = await fetch(
+    `http://127.0.0.1:8000/documentation/${analysisId}`
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to generate documentation");
+  }
+
+  return response.json();
+}
