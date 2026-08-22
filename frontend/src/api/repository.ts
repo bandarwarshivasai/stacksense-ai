@@ -58,3 +58,27 @@ export async function generateDocumentation(analysisId: string) {
 
   return response.json();
 }
+export async function askRepositoryAI(
+  repoPath: string,
+  question: string
+) {
+  const response = await fetch(`${API_BASE}/chat/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      repo_path: repoPath,
+      question,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(
+      errorText || "Failed to get AI response"
+    );
+  }
+
+  return await response.json();
+}

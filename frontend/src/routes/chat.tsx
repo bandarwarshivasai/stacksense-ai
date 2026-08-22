@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Panel, Chip, EmptyState } from "@/components/stacksense/ui-kit";
 import { conversations, suggestedQuestions, analyzedRepos } from "@/lib/analysis-data";
+import { askRepositoryAI, getDashboardData } from "@/api/repository";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/chat")({
@@ -48,19 +49,45 @@ Follow \`resolveRoute\` upward to see how middleware composes around it, then re
 
 function Chat() {
   const [activeId, setActiveId] = useState(conversations[0].id);
-  const [repo, setRepo] = useState(analyzedRepos[0].path);
+  const [repo, setRepo] = useState("");
+  const [realRepos, setRealRepos] = useState<any[]>([]);
   const [query, setQuery] = useState("");
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [messages, setMessages] = useState<Msg[]>([
-    {
-      id: "m0",
-      role: "assistant",
-      content: `I've indexed **${analyzedRepos[0].path}** — 12,483 files across 847 folders.\n\nAsk me about the architecture, security posture, testing strategy or where a specific behaviour is implemented.`,
-    },
-  ]);
+  const [messages, setMessages] = useState<Msg[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    async function loadRepositories() {
+      try {
+        const data = await getDashboardData();
+        const repositories = Array.isArray(data?.analyses)
+          ? data.analyses
+          : [];
+
+        setRealRepos(repositories);
+
+        if (repositories.length > 0) {
+          const firstRepo = repositories[0];
+
+          setRepo(firstRepo.path);
+
+          setMessages([
+            {
+              id: crypto.randomUUID(),
+              role: "assistant",
+              content: `I've indexed **${firstRepo.repository}** — ${firstRepo.total_files ?? 0} files across ${firstRepo.total_folders ?? 0} folders.\n\nAsk me about the architecture, security posture, testing strategy or repository quality.`,
+            },
+          ]);
+        }
+      } catch (error) {
+        console.error("Failed to load repositories:", error);
+        toast.error("Failed to load analyzed repositories");
+      }
+    }
+
+    loadRepositories();
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -71,17 +98,54 @@ function Chat() {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, sending]);
 
-  const send = (text: string) => {
-    const value = text.trim();
-    if (!value || sending) return;
-    setMessages((m) => [...m, { id: crypto.randomUUID(), role: "user", content: value }]);
-    setInput("");
-    setSending(true);
-    setTimeout(() => {
-      setMessages((m) => [...m, { id: crypto.randomUUID(), role: "assistant", content: seedAnswer(value) }]);
-      setSending(false);
-    }, 1100);
-  };
+  const send = async (text: string) => {
+      const value = text.trim();
+
+      if (!value || sending) return;
+
+      setMessages((m) => [
+        ...m,
+        {
+          id: crypto.randomUUID(),
+          role: "user",
+          content: value,
+        },
+      ]);
+
+      setInput("");
+      setSending(true);
+
+      try {
+        const result = await askRepositoryAI(repo, value);
+
+        setMessages((m) => [
+          ...m,
+          {
+            id: crypto.randomUUID(),
+            role: "assistant",
+            content:
+              result?.answer ||
+              "I couldn't generate an answer for this question.",
+          },
+        ]);
+      } catch (error) {
+        console.error("AI chat error:", error);
+
+        setMessages((m) => [
+          ...m,
+          {
+            id: crypto.randomUUID(),
+            role: "assistant",
+            content:
+              "Sorry, I couldn't connect to the repository AI service. Please make sure the backend is running and try again.",
+          },
+        ]);
+
+        toast.error("Failed to get AI response");
+      } finally {
+        setSending(false);
+      }
+    };
 
   return (
     <AppShell>
@@ -96,7 +160,7 @@ function Chat() {
               transition={{ duration: 0.25 }}
               className="hidden xl:flex shrink-0 overflow-hidden"
             >
-              <Panel className="w-[280px] p-3 flex flex-col h-full">
+              <Panel className="w-70 p-3 flex flex-col h-full">
                 <Button
                   className="w-full gradient-primary text-primary-foreground border-0 mb-3"
                   onClick={() => {
@@ -158,14 +222,39 @@ function Chat() {
               <div className="text-sm font-medium truncate">{repo}</div>
             </div>
             <div className="ml-auto flex items-center gap-2">
-              <Select value={repo} onValueChange={setRepo}>
-                <SelectTrigger className="h-9 w-[170px] sm:w-[210px]" aria-label="Select repository">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {analyzedRepos.map((r) => <SelectItem key={r.id} value={r.path}>{r.path}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <Select
+                  value={repo}
+                  onValueChange={(value) => {
+                    setRepo(value);
+
+                    const selected = realRepos.find((r) => r.path === value);
+
+                    if (selected) {
+                      setMessages([
+                        {
+                          id: crypto.randomUUID(),
+                          role: "assistant",
+                          content: `I've indexed **${selected.repository}** — ${selected.total_files ?? 0} files across ${selected.total_folders ?? 0} folders.\n\nAsk me about the architecture, security posture, testing strategy or repository quality.`,
+                        },
+                      ]);
+                    }
+                  }}
+                >
+                  <SelectTrigger
+                    className="h-9 w-42.5 sm:w-52.5"
+                    aria-label="Select repository"
+                  >
+                    <SelectValue placeholder="Select repository" />
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    {realRepos.map((r) => (
+                      <SelectItem key={r.id} value={r.path}>
+                        {r.repository}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
             </div>
           </header>
 
@@ -304,7 +393,7 @@ function Bubble({ msg }: { msg: Msg }) {
   if (msg.role === "user") {
     return (
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3 justify-end">
-        <div className="max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-tr-sm bg-primary text-primary-foreground px-4 py-2.5 text-sm break-words">
+        <div className="max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-tr-sm bg-primary text-primary-foreground px-4 py-2.5 text-sm wrap-break-word">
           {msg.content}
         </div>
         <Avatar role="user" />
@@ -340,7 +429,7 @@ function MessageBody({ text }: { text: string }) {
         i % 2 === 1 ? <CodeBlock key={i} raw={block} /> : (
           <div key={i} className="space-y-3">
             {block.split("\n\n").filter(Boolean).map((para, j) => (
-              <p key={j} className="text-muted-foreground break-words">
+              <p key={j} className="text-muted-foreground wrap-break-word">
                 {para.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, k) => {
                   if (part.startsWith("**") && part.endsWith("**"))
                     return <strong key={k} className="text-foreground font-semibold">{part.slice(2, -2)}</strong>;
