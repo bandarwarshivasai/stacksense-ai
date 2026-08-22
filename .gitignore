@@ -38,3 +38,5 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+# Runtime analysis history
+backend/data/analysis_history.json
