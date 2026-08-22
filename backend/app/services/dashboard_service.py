@@ -66,6 +66,7 @@ def save_analysis_history(repo, analysis, detection, repo_url):
             "recommendations": detection.get("recommendations", []),
             "ai_summary": detection.get("ai_summary", {}),
             "license": detection.get("license", {}),
+            "evidence": detection.get("evidence", {}),
         },
     }
 

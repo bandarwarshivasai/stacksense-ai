@@ -51,6 +51,7 @@ const TABS = [
   { value: "features", label: "Features" },
   { value: "cicd", label: "CI/CD" },
   { value: "recommendations", label: "Recommendations" },
+  { value: "evidence", label: "Evidence" },
   { value: "summary", label: "AI Summary" },
 ];
 
@@ -194,6 +195,9 @@ function RepositoryPage() {
           </TabsContent>
           <TabsContent value="recommendations" className="mt-6">
               <Recommendations analysis={analysis} />
+          </TabsContent>
+          <TabsContent value="evidence" className="mt-6">
+            <Evidence analysis={analysis} />
           </TabsContent>
          <TabsContent value="summary" className="mt-6">
           <AISummary repository={repository} />
@@ -826,6 +830,55 @@ function Recommendations({ analysis }: { analysis: any }) {
           <p className="text-sm text-muted-foreground mt-2">
             {r.description}
           </p>
+        </Panel>
+      ))}
+    </div>
+  );
+}
+
+function Evidence({ analysis }: { analysis: any }) {
+  const evidence = analysis?.evidence ?? {};
+
+  const entries = Object.entries(evidence);
+
+  if (entries.length === 0) {
+    return (
+      <SectionCard
+        title="Evidence"
+        description="Dependency evidence supporting detected technologies"
+      >
+        <p className="text-sm text-muted-foreground">
+          No dependency evidence was detected for this repository.
+        </p>
+      </SectionCard>
+    );
+  }
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {entries.map(([technology, item]: [string, any]) => (
+        <Panel key={technology} hover className="p-5">
+          <div className="flex items-center gap-2 mb-4">
+            <FileCode className="w-5 h-5 text-primary" />
+            <h3 className="font-semibold">{technology}</h3>
+          </div>
+
+          <div className="space-y-2 text-sm">
+            <div>
+              <span className="text-muted-foreground">Found in: </span>
+              <span className="font-medium">{item.found_in}</span>
+            </div>
+
+            <div>
+              <span className="text-muted-foreground">Matched: </span>
+              <span className="font-medium">{item.matched}</span>
+            </div>
+
+            <div>
+              <span className="text-muted-foreground">Version: </span>
+              <span className="font-medium">{item.version}</span>
+            </div>
+          </div>
         </Panel>
       ))}
     </div>
