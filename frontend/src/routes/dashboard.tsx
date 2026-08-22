@@ -104,7 +104,9 @@ const repos = useMemo(() => {
       folders: Number(a.total_folders ?? 0),
       summary: "Repository analyzed by StackSense AI.",
       architecture:
-        a.tech_stack?.frontend?.join(", ") || "Repository",
+        Array.isArray(a.full_analysis?.architecture)
+          ? a.full_analysis.architecture.join(", ")
+          : "Repository",
       languages: Array.isArray(a.tech_stack?.languages)
         ? a.tech_stack.languages
         : [],
