@@ -885,6 +885,65 @@ const handleGenerateDocs = async () => {
     );
 
     // ============================================================
+    // EVIDENCE
+    // ============================================================
+
+    sectionTitle("Evidence");
+
+    const evidence = documentation.evidence ?? {};
+
+    const evidenceRows: string[][] = Object.entries(evidence).map(
+      ([technology, value]: [string, any]) => [
+        technology,
+        value?.found_in || "Not available",
+        value?.matched || "Not available",
+        value?.version || "Not available",
+      ]
+    );
+
+    autoTable(doc, {
+      startY: y,
+      head: [["Technology", "Found In", "Matched", "Version"]],
+      body: evidenceRows,
+      margin: {
+        left: margin,
+        right: margin,
+      },
+      theme: "grid",
+      styles: {
+        font: "helvetica",
+        fontSize: 9,
+        cellPadding: 4,
+        overflow: "linebreak",
+        valign: "top",
+      },
+      headStyles: {
+        fontStyle: "bold",
+        textColor: 255,
+        fillColor: [35, 120, 185],
+      },
+      alternateRowStyles: {
+        fillColor: [245, 247, 250],
+      },
+      columnStyles: {
+        0: {
+          cellWidth: contentWidth * 0.25,
+        },
+        1: {
+          cellWidth: contentWidth * 0.25,
+        },
+        2: {
+          cellWidth: contentWidth * 0.25,
+        },
+        3: {
+          cellWidth: contentWidth * 0.25,
+        },
+      },
+    });
+
+    y = ((doc as any).lastAutoTable?.finalY ?? y) + 10;
+
+    // ============================================================
     // RECOMMENDATIONS
     // ============================================================
 

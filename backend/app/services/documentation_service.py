@@ -35,6 +35,7 @@ def generate_documentation(record: dict) -> dict:
     "quality": quality,
     "recommendations": recommendations,
     "license": license_info,
+    "evidence": full_analysis.get("evidence", {}),
     "analysis": analysis,
     "total_files": record.get("total_files") or analysis.get("total_files"),
     "total_folders": record.get("total_folders") or analysis.get("total_folders"),
