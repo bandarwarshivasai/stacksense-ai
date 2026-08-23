@@ -40,3 +40,6 @@ Thumbs.db
 .idea/
 # Runtime analysis history
 backend/data/analysis_history.json
+
+# RAG vector database
+backend/data/vector_store/
