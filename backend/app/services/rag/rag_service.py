@@ -4,6 +4,9 @@ from app.services.rag.answer_generator import (
 from app.services.rag.context_builder import (
     RAGContextBuilder,
 )
+from app.services.rag.embedding_service import (
+    EmbeddingService,
+)
 from app.services.rag.ingestion_service import (
     RAGIngestionService,
 )
@@ -37,10 +40,26 @@ class RAGService:
     DEFAULT_CANDIDATE_K = 15
 
     def __init__(self):
-        self.ingestion_service = RAGIngestionService()
-        self.retrieval_service = RetrievalService()
+        # Load the embedding model only once.
+        embedding_service = EmbeddingService()
+
+        self.ingestion_service = (
+            RAGIngestionService(
+                embedding_service=embedding_service
+            )
+        )
+
+        self.retrieval_service = (
+            RetrievalService(
+                embedding_service=embedding_service
+            )
+        )
+
         self.context_builder = RAGContextBuilder()
-        self.answer_generator = GroundedAnswerGenerator()
+
+        self.answer_generator = (
+            GroundedAnswerGenerator()
+        )
 
     def ensure_repository_indexed(
         self,

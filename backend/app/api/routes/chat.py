@@ -1,27 +1,50 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from app.services.chat_service import ask_repository
+from app.services.rag.rag_service import RAGService
+
 
 router = APIRouter(
     prefix="/chat",
-    tags=["AI Chat"]
+    tags=["AI Chat"],
 )
 
 
 class ChatRequest(BaseModel):
     repo_path: str
+    repository_key: str
     question: str
+
+
+rag_service = RAGService()
 
 
 @router.post("/")
 def chat(request: ChatRequest):
+    try:
+        result = rag_service.ask(
+            repo_path=request.repo_path,
+            repository_key=request.repository_key,
+            question=request.question,
+        )
 
-    answer = ask_repository(
-        request.repo_path,
-        request.question
-    )
+        return {
+            "success": True,
+            **result,
+        }
 
-    return {
-        "answer": answer
-    }
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=str(e),
+        )
+
+    except Exception as e:
+        import traceback
+
+        traceback.print_exc()
+
+        raise HTTPException(
+            status_code=500,
+            detail="RAG chat failed.",
+        )

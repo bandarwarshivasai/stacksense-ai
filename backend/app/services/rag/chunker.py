@@ -132,12 +132,20 @@ def classify_chunk(file_path: Path) -> str:
     return "text"
 
 
-def _is_excluded(relative_path: Path, size: int) -> bool:
+def _is_excluded(
+    relative_path: Path,
+    size: int,
+) -> bool:
     if size > MAX_FILE_SIZE_BYTES:
         return True
 
+    excluded_directories = {
+        name.lower()
+        for name in EXCLUDED_DIRECTORIES
+    }
+
     if any(
-        part.lower() in {name.lower() for name in EXCLUDED_DIRECTORIES}
+        part.lower() in excluded_directories
         for part in relative_path.parts
     ):
         return True
@@ -148,7 +156,9 @@ def _is_excluded(relative_path: Path, size: int) -> bool:
     return False
 
 
-def _read_text(file_path: Path) -> str | None:
+def _read_text(
+    file_path: Path,
+) -> str | None:
     try:
         return file_path.read_text(
             encoding="utf-8",
@@ -170,9 +180,14 @@ def _chunk_lines(
     total = len(lines)
 
     while start < total:
-        end = min(start + chunk_size, total)
+        end = min(
+            start + chunk_size,
+            total,
+        )
 
-        content = "".join(lines[start:end])
+        content = "".join(
+            lines[start:end]
+        )
 
         if content.strip():
             yield (
@@ -192,45 +207,104 @@ def _chunk_lines(
         start = next_start
 
 
-def chunk_repository(repo_path: str) -> list[RepositoryChunk]:
-    repository_root = Path(repo_path).resolve()
-    repository_name = repository_root.name
+def chunk_repository(
+    repo_path: str,
+) -> list[RepositoryChunk]:
+
+    repository_root = Path(
+        repo_path
+    ).resolve()
+
+    repository_name = (
+        repository_root.name
+    )
 
     chunks: list[RepositoryChunk] = []
 
-    for root, dirs, files in os.walk(repository_root):
-        # Prevent os.walk from descending into excluded directories.
+    excluded_directories = {
+        item.lower()
+        for item in EXCLUDED_DIRECTORIES
+    }
+
+    for root, dirs, files in os.walk(
+        repository_root
+    ):
+        # Prevent os.walk from descending
+        # into excluded directories.
         dirs[:] = [
             directory
             for directory in dirs
-            if directory.lower() not in {
-                item.lower()
-                for item in EXCLUDED_DIRECTORIES
-            }
+            if directory.lower()
+            not in excluded_directories
         ]
 
         root_path = Path(root)
 
         for filename in files:
-            file_path = root_path / filename
+            file_path = (
+                root_path / filename
+            )
 
             try:
-                relative_path = file_path.relative_to(repository_root)
+                relative_path = (
+                    file_path.relative_to(
+                        repository_root
+                    )
+                )
+
                 size = file_path.stat().st_size
+
             except OSError:
                 continue
 
-            if _is_excluded(relative_path, size):
+            # Skip excluded files/directories
+            # and files exceeding the size limit.
+            if _is_excluded(
+                relative_path,
+                size,
+            ):
                 continue
 
-            content = _read_text(file_path)
+            # Skip individual test/spec files.
+            #
+            # This handles test files that are not
+            # located inside test/ or tests/ directories.
+            filename_lower = filename.lower()
 
-            if not content or not content.strip():
+            if (
+                ".test." in filename_lower
+                or ".spec." in filename_lower
+                or filename_lower.endswith(
+                    "_test.py"
+                )
+                or filename_lower.endswith(
+                    "_test.go"
+                )
+                or filename_lower.endswith(
+                    "_test.rs"
+                )
+            ):
                 continue
 
-            lines = content.splitlines(keepends=True)
+            content = _read_text(
+                file_path
+            )
 
-            for start_line, end_line, chunk_content in _chunk_lines(
+            if (
+                not content
+                or not content.strip()
+            ):
+                continue
+
+            lines = content.splitlines(
+                keepends=True
+            )
+
+            for (
+                start_line,
+                end_line,
+                chunk_content,
+            ) in _chunk_lines(
                 lines,
                 CHUNK_LINES,
                 CHUNK_OVERLAP_LINES,
@@ -238,13 +312,21 @@ def chunk_repository(repo_path: str) -> list[RepositoryChunk]:
                 chunks.append(
                     RepositoryChunk(
                         repository=repository_name,
-                        file_path=str(file_path),
-                        relative_path=relative_path.as_posix(),
+                        file_path=str(
+                            file_path
+                        ),
+                        relative_path=(
+                            relative_path.as_posix()
+                        ),
                         content=chunk_content,
                         start_line=start_line,
                         end_line=end_line,
-                        language=detect_language(file_path),
-                        chunk_type=classify_chunk(relative_path),
+                        language=detect_language(
+                            file_path
+                        ),
+                        chunk_type=classify_chunk(
+                            relative_path
+                        ),
                     )
                 )
 

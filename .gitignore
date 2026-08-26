@@ -1,45 +1,71 @@
+# ================================
 # Python
+# ================================
 __pycache__/
 *.py[cod]
 *.pyo
 
+# ================================
 # Python virtual environments
+# ================================
 .venv/
 venv/
 env/
 
+# ================================
 # Secrets
+# ================================
 .env
 .env.*
 !.env.example
 
+# ================================
 # Generated repository data
+# ================================
 backend/cloned_repos/
 
+# ================================
+# Runtime application data
+# ================================
+backend/data/analysis_history.json
+backend/data/chat_history.db
+
+# ================================
+# RAG vector database
+# ================================
+backend/data/vector_store/
+
+# ================================
 # Node dependencies
+# ================================
 node_modules/
 frontend/node_modules/
 
+# ================================
 # Build output
+# ================================
 dist/
 build/
 .next/
 
+# ================================
 # TanStack generated files
+# ================================
 frontend/.tanstack/
 
+# ================================
 # Logs
+# ================================
 *.log
 
+# ================================
 # OS files
+# ================================
 .DS_Store
 Thumbs.db
 
+# ================================
 # IDE
+# ================================
 .vscode/
 .idea/
-# Runtime analysis history
-backend/data/analysis_history.json
-
-# RAG vector database
-backend/data/vector_store/

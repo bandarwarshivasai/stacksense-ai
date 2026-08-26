@@ -2,8 +2,22 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Send, Sparkles, Copy, RefreshCw, Plus, Search, Pin, MessageSquare, User as UserIcon,
-  Check, PanelLeftClose, PanelLeftOpen,
+  Send,
+  Sparkles,
+  Copy,
+  RefreshCw,
+  Plus,
+  Search,
+  Pin,
+  MessageSquare,
+  User as UserIcon,
+  Check,
+  PanelLeftClose,
+  PanelLeftOpen,
+  FileCode2,
+  FileText,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/stacksense/AppShell";
@@ -14,8 +28,18 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Panel, Chip, EmptyState } from "@/components/stacksense/ui-kit";
-import { conversations, suggestedQuestions, analyzedRepos } from "@/lib/analysis-data";
-import { askRepositoryAI, getDashboardData } from "@/api/repository";
+import { suggestedQuestions } from "@/lib/analysis-data";
+import {
+  askRepositoryAI,
+  getDashboardData,
+  getConversations,
+  getConversation,
+  addConversationMessage,
+  createConversation,
+  updateConversationTitle,
+  pinConversation,
+  deleteConversation,
+} from "@/api/repository";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/chat")({
@@ -30,27 +54,39 @@ export const Route = createFileRoute("/chat")({
   component: Chat,
 });
 
-type Msg = { id: string; role: "user" | "assistant"; content: string };
+type Msg = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  evidence?: {
+    relative_path: string;
+    start_line: number;
+    end_line: number;
+    language: string;
+    chunk_type: string;
+    final_score: number;
+    semantic_similarity: number;
+    keyword_score: number;
+    type_score: number;
+    intent_score: number;
+  }[];
+};
+type Conversation = {
+  id: string;
+  repository_key: string;
+  repo_path: string;
+  title: string;
+  pinned: boolean;
+  created_at: string;
+  updated_at: string;
+};
 
-const seedAnswer = (q: string) => `Here's what I found in the repository for **${q.toLowerCase().replace(/\?$/, "")}**.
-
-The relevant logic lives in \`packages/next/src/server/\`, which is wired up during the request lifecycle. Composition follows the framework's layered structure, so the entry point delegates to a resolver before hitting the runtime.
-
-\`\`\`ts
-// packages/next/src/server/resolve-route.ts
-export async function resolveRoute(req: Request) {
-  const match = router.match(new URL(req.url).pathname)
-  if (!match) return notFound()
-  return match.handler(req)
-}
-\`\`\`
-
-Follow \`resolveRoute\` upward to see how middleware composes around it, then read the runtime adapter for the deployment target you care about.`;
 
 function Chat() {
-  const [activeId, setActiveId] = useState(conversations[0].id);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [repo, setRepo] = useState("");
   const [realRepos, setRealRepos] = useState<any[]>([]);
+  const [realConversations, setRealConversations] = useState<Conversation[]>([]);
   const [query, setQuery] = useState("");
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -89,10 +125,74 @@ function Chat() {
     loadRepositories();
   }, []);
 
+  useEffect(() => {
+    async function loadConversations() {
+      try {
+        const data = await getConversations();
+
+        const items = Array.isArray(data?.conversations)
+          ? data.conversations
+          : [];
+
+        setRealConversations(items);
+
+        
+      } catch (error) {
+        console.error("Failed to load conversations:", error);
+        toast.error("Failed to load conversations");
+      }
+    }
+
+    loadConversations();
+  }, []);
+
+  useEffect(() => {
+    if (!activeId) return;
+
+    const conversationId = activeId;
+
+    async function loadConversation() {
+      try {
+        const data = await getConversation(conversationId);
+
+        const conversation = data?.conversation;
+
+        if (!conversation) return;
+
+        const loadedMessages: Msg[] = (conversation.messages ?? [])
+          .filter(
+            (message: any) =>
+              message.role === "user" ||
+              message.role === "assistant"
+          )
+          .map((message: any) => ({
+            id: message.id,
+            role: message.role,
+            content: message.content,
+          }));
+
+        setMessages(loadedMessages);
+
+        setRepo(conversation.repo_path);
+      } catch (error) {
+        console.error("Failed to load conversation:", error);
+        toast.error("Failed to load conversation");
+      }
+    }
+
+    loadConversation();
+  }, [activeId]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return conversations.filter((c) => !q || c.title.toLowerCase().includes(q) || c.repo.toLowerCase().includes(q));
-  }, [query]);
+
+    return realConversations.filter(
+      (c) =>
+        !q ||
+        c.title.toLowerCase().includes(q) ||
+        c.repository_key.toLowerCase().includes(q)
+    );
+  }, [realConversations, query]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -112,11 +212,61 @@ function Chat() {
         },
       ]);
 
+      if (activeId) {
+        await addConversationMessage(
+          activeId,
+          "user",
+          value
+        );
+      }
+
+      if (activeId) {
+        const currentConversation = realConversations.find(
+          (conversation) => conversation.id === activeId
+        );
+
+        if (
+          currentConversation &&
+          currentConversation.title === "New chat"
+        ) {
+          const newTitle = value.slice(0, 60);
+
+          await updateConversationTitle(
+            activeId,
+            newTitle
+          );
+
+          setRealConversations((conversations) =>
+            conversations.map((conversation) =>
+              conversation.id === activeId
+                ? {
+                    ...conversation,
+                    title: newTitle,
+                  }
+                : conversation
+            )
+          );
+        }
+      }
+
       setInput("");
       setSending(true);
 
       try {
-        const result = await askRepositoryAI(repo, value);
+        const selectedRepo = realRepos.find(
+            (r) => r.path === repo
+          );
+
+          if (!selectedRepo) {
+            throw new Error(
+              "Selected repository could not be found."
+            );
+          }
+
+          const result = await askRepositoryAI(
+            repo,
+            value
+          );
 
         setMessages((m) => [
           ...m,
@@ -126,8 +276,18 @@ function Chat() {
             content:
               result?.answer ||
               "I couldn't generate an answer for this question.",
+            evidence: result?.evidence ?? [],
           },
         ]);
+
+        if (activeId) {
+        await addConversationMessage(
+          activeId,
+          "assistant",
+          result?.answer ||
+            "I couldn't generate an answer for this question."
+        );
+      }
       } catch (error) {
         console.error("AI chat error:", error);
 
@@ -146,6 +306,75 @@ function Chat() {
         setSending(false);
       }
     };
+      const regenerate = async (
+    messageId: string,
+    question: string,
+  ) => {
+    if (sending) return;
+
+    const value = question.trim();
+
+    if (!value) {
+      toast.error("Cannot regenerate without a question.");
+      return;
+    }
+
+    setSending(true);
+
+    try {
+      const selectedRepo = realRepos.find(
+        (r) => r.path === repo,
+      );
+
+      if (!selectedRepo) {
+        throw new Error(
+          "Selected repository could not be found.",
+        );
+      }
+
+      const result = await askRepositoryAI(
+        repo,
+        value,
+      );
+
+      setMessages((messages) =>
+        messages.map((message) =>
+          message.id === messageId
+            ? {
+                ...message,
+                content:
+                  result?.answer ||
+                  "I couldn't generate an answer for this question.",
+                evidence:
+                  result?.evidence ?? [],
+              }
+            : message,
+        ),
+      );
+
+      if (activeId) {
+        await addConversationMessage(
+          activeId,
+          "assistant",
+          result?.answer ||
+            "I couldn't generate an answer for this question.",
+        );
+      }
+
+      toast.success("Answer regenerated");
+    } catch (error) {
+      console.error(
+        "Regenerate error:",
+        error,
+      );
+
+      toast.error(
+        "Failed to regenerate answer",
+      );
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <AppShell>
@@ -163,9 +392,40 @@ function Chat() {
               <Panel className="w-70 p-3 flex flex-col h-full">
                 <Button
                   className="w-full gradient-primary text-primary-foreground border-0 mb-3"
-                  onClick={() => {
-                    setMessages([{ id: crypto.randomUUID(), role: "assistant", content: `New session on **${repo}**. What would you like to know?` }]);
-                    toast.success("Started a new conversation");
+                  onClick={async () => {
+                    try {
+                      const repositoryKey =
+                        repo.split(/[\\/]/).filter(Boolean).pop() || "repository";
+
+                      const result = await createConversation(
+                        repo,
+                        repositoryKey,
+                        "New chat"
+                      );
+
+                      const conversation = result.conversation;
+
+                      setActiveId(conversation.id);
+
+                      setMessages([
+                        {
+                          id: crypto.randomUUID(),
+                          role: "assistant",
+                          content: `New session on **${repo}**. What would you like to know?`,
+                        },
+                      ]);
+
+                      const conversationsResult = await getConversations();
+
+                      setRealConversations(
+                        conversationsResult.conversations ?? []
+                      );
+
+                      toast.success("Started a new conversation");
+                    } catch (error) {
+                      console.error("Failed to create conversation:", error);
+                      toast.error("Failed to start a new conversation");
+                    }
                   }}
                 >
                   <Plus className="w-4 h-4 mr-1.5" /> New chat
@@ -187,7 +447,45 @@ function Chat() {
                       label="Pinned"
                       items={filtered.filter((c) => c.pinned)}
                       activeId={activeId}
-                      onSelect={setActiveId}
+                      onSelect={(id) => {
+                      console.log("Selected conversation:", id);
+                      setActiveId(id);
+                    }}
+                    onPin={async (id, pinned) => {
+                    try {
+                      await pinConversation(id, pinned);
+
+                      const data = await getConversations();
+
+                      setRealConversations(
+                        data.conversations ?? []
+                      );
+                    } catch (error) {
+                      console.error("Failed to update pin:", error);
+                      toast.error("Failed to update pin");
+                    }
+                  }}
+                  onDelete={async (id) => {
+                      try {
+                        await deleteConversation(id);
+
+                        if (activeId === id) {
+                          setActiveId(null);
+                          setMessages([]);
+                        }
+
+                        const data = await getConversations();
+
+                        setRealConversations(
+                          data.conversations ?? []
+                        );
+
+                        toast.success("Conversation deleted");
+                      } catch (error) {
+                        console.error("Failed to delete conversation:", error);
+                        toast.error("Failed to delete conversation");
+                      }
+                    }}
                     />
                   )}
                   {filtered.some((c) => !c.pinned) && (
@@ -195,8 +493,46 @@ function Chat() {
                       label="Recent"
                       items={filtered.filter((c) => !c.pinned)}
                       activeId={activeId}
-                      onSelect={setActiveId}
-                    />
+                      onSelect={(id) => {
+                      console.log("Selected conversation:", id);
+                      setActiveId(id);
+                    }}
+                    onPin={async (id, pinned) => {
+                    try {
+                      await pinConversation(id, pinned);
+
+                      const data = await getConversations();
+
+                      setRealConversations(
+                        data.conversations ?? []
+                      );
+                    } catch (error) {
+                      console.error("Failed to update pin:", error);
+                      toast.error("Failed to update pin");
+                    }
+                  }}
+                  onDelete={async (id) => {
+                    try {
+                      await deleteConversation(id);
+
+                      if (activeId === id) {
+                        setActiveId(null);
+                        setMessages([]);
+                      }
+
+                      const data = await getConversations();
+
+                      setRealConversations(
+                        data.conversations ?? []
+                      );
+
+                      toast.success("Conversation deleted");
+                    } catch (error) {
+                      console.error("Failed to delete conversation:", error);
+                      toast.error("Failed to delete conversation");
+                    }
+                  }}
+                  />
                   )}
                   {filtered.length === 0 && (
                     <EmptyState icon={MessageSquare} title="No conversations" description="Nothing matches that search yet." />
@@ -259,8 +595,23 @@ function Chat() {
           </header>
 
           <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-6">
-            {messages.map((m) => <Bubble key={m.id} msg={m} />)}
+            {messages.map((m, index) => (
+              <Bubble
+                key={m.id}
+                msg={m}
+                onRegenerate={regenerate}
+                previousUserMessage={
+                  messages
+                    .slice(0, index)
+                    .reverse()
+                    .find((message) => message.role === "user")
+                    ?.content
+                }
+              />
+            ))}
+
             {sending && <Typing />}
+
             <div ref={endRef} />
           </div>
 
@@ -314,40 +665,113 @@ function Chat() {
   );
 }
 
+function formatConversationDate(date: string) {
+  return new Date(date).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
+}
+
 function ConversationGroup({
-  label, items, activeId, onSelect,
+  label,
+  items,
+  activeId,
+  onSelect,
+  onPin,
+  onDelete,
 }: {
   label: string;
-  items: typeof conversations;
-  activeId: string;
+  items: Conversation[];
+  activeId: string | null;
   onSelect: (id: string) => void;
+  onPin: (id: string, pinned: boolean) => void;
+  onDelete: (id: string) => void;
 }) {
   return (
     <div>
-      <div className="text-[11px] uppercase tracking-wide text-muted-foreground px-2 mb-2">{label}</div>
+      <div className="text-[11px] uppercase tracking-wide text-muted-foreground px-2 mb-2">
+        {label}
+      </div>
+
       <ul className="space-y-1">
         {items.map((c) => (
           <li key={c.id}>
-            <button
-              onClick={() => onSelect(c.id)}
+            <div
               className={cn(
-                "w-full text-left rounded-xl px-3 py-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
-                activeId === c.id ? "bg-primary/10 border border-primary/30" : "hover:bg-white/5 border border-transparent",
+                "w-full rounded-xl px-3 py-2 transition flex items-center gap-2",
+                activeId === c.id
+                  ? "bg-primary/10 border border-primary/30"
+                  : "hover:bg-white/10 border border-transparent",
               )}
             >
-              <div className="flex items-center gap-2">
-                {c.pinned && <Pin className="w-3 h-3 text-accent shrink-0" />}
-                <span className="text-sm truncate">{c.title}</span>
-              </div>
-              <div className="text-[11px] text-muted-foreground truncate mt-0.5">{c.repo} · {c.when}</div>
-            </button>
+              {/* Conversation */}
+              <button
+                type="button"
+                onClick={() => onSelect(c.id)}
+                className="min-w-0 flex-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded-lg"
+              >
+                <div className="flex items-center gap-2">
+                  {c.pinned && (
+                    <Pin className="w-3 h-3 text-accent shrink-0" />
+                  )}
+
+                  <span className="text-sm truncate">
+                    {c.title}
+                  </span>
+                </div>
+
+                <div className="text-[11px] text-muted-foreground truncate mt-0.5">
+                  {c.repository_key} · {formatConversationDate(c.updated_at)}
+                </div>
+              </button>
+
+              {/* Pin / Unpin */}
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onPin(c.id, !c.pinned);
+                }}
+                className="shrink-0 p-1.5 rounded-md text-muted-foreground hover:text-accent hover:bg-white/10 transition"
+                aria-label={
+                  c.pinned
+                    ? "Unpin conversation"
+                    : "Pin conversation"
+                }
+                title={
+                  c.pinned
+                    ? "Unpin conversation"
+                    : "Pin conversation"
+                }
+              >
+                <Pin
+                  className={cn(
+                    "w-3.5 h-3.5",
+                    c.pinned && "fill-current text-accent",
+                  )}
+                />
+              </button>
+
+              {/* Delete */}
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onDelete(c.id);
+                }}
+                className="shrink-0 p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-white/10 transition"
+                aria-label="Delete conversation"
+                title="Delete conversation"
+              >
+                ×
+              </button>
+            </div>
           </li>
         ))}
       </ul>
     </div>
   );
 }
-
 function Typing() {
   return (
     <div className="flex gap-3">
@@ -381,7 +805,114 @@ function Avatar({ role }: { role: "user" | "assistant" }) {
   );
 }
 
-function Bubble({ msg }: { msg: Msg }) {
+function EvidenceList({
+  evidence,
+}: {
+  evidence: {
+    relative_path: string;
+    start_line: number;
+    end_line: number;
+    language: string;
+    chunk_type: string;
+    final_score: number;
+    semantic_similarity: number;
+    keyword_score: number;
+    type_score: number;
+    intent_score: number;
+  }[];
+}) {
+  const [expanded, setExpanded] = useState(false);
+
+  const visibleEvidence = expanded
+    ? evidence
+    : evidence.slice(0, 3);
+
+  return (
+    <div className="mt-4 rounded-xl border border-border/60 bg-muted/20 p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <div>
+          <div className="text-sm font-semibold text-foreground">
+            Repository Evidence
+          </div>
+
+          <div className="text-xs text-muted-foreground">
+            {evidence.length} evidence chunks retrieved
+          </div>
+        </div>
+
+        {evidence.length > 3 && (
+          <button
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
+            className="flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          >
+            {expanded ? "Show less" : "Show all"}
+
+            {expanded ? (
+              <ChevronUp className="w-3.5 h-3.5" />
+            ) : (
+              <ChevronDown className="w-3.5 h-3.5" />
+            )}
+          </button>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        {visibleEvidence.map((item, index) => {
+          const score = Math.round(item.final_score * 100);
+
+          return (
+            <div
+              key={`${item.relative_path}-${item.start_line}-${index}`}
+              className="rounded-lg border border-border/60 bg-background/60 p-3"
+            >
+              <div className="flex items-start gap-3">
+                <div className="mt-0.5 rounded-md bg-primary/10 p-2">
+                  {item.chunk_type === "documentation" ? (
+                    <FileText className="w-4 h-4 text-primary" />
+                  ) : (
+                    <FileCode2 className="w-4 h-4 text-primary" />
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="break-all text-sm font-medium text-foreground">
+                    {item.relative_path}
+                  </div>
+
+                  <div className="mt-1 text-xs text-muted-foreground">
+                    Lines {item.start_line}–{item.end_line}
+                    {" · "}
+                    {item.language}
+                    {" · "}
+                    {item.chunk_type}
+                  </div>
+                </div>
+
+                <div className="shrink-0 rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
+                  {score}%
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Bubble({
+    msg,
+    onRegenerate,
+    previousUserMessage,
+  }: {
+    msg: Msg;
+    onRegenerate: (
+      messageId: string,
+      question: string,
+    ) => void;
+    previousUserMessage?: string;
+  }) {
   const [copied, setCopied] = useState(false);
   const copy = () => {
     navigator.clipboard.writeText(msg.content);
@@ -400,79 +931,324 @@ function Bubble({ msg }: { msg: Msg }) {
       </motion.div>
     );
   }
-
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3 group min-w-0">
-      <Avatar role="assistant" />
-      <div className="min-w-0 flex-1">
-        <MessageBody text={msg.content} />
-        <div className="flex items-center gap-2 mt-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-          <button onClick={copy} className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1" aria-label="Copy answer">
-            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />} Copy
-          </button>
-          <button onClick={() => toast("Regenerating answer…")} className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1" aria-label="Regenerate answer">
-            <RefreshCw className="w-3.5 h-3.5" /> Regenerate
-          </button>
-          <Chip className="ml-auto hidden sm:inline-flex">grounded answer</Chip>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
+  <motion.div
+    initial={{ opacity: 0, y: 8 }}
+    animate={{ opacity: 1, y: 0 }}
+    className="flex gap-3 group min-w-0"
+  >
+    <Avatar role="assistant" />
 
-/** Lightweight markdown: paragraphs, **bold**, `inline code` and fenced code blocks. */
+    <div className="min-w-0 flex-1">
+      <MessageBody text={msg.content} />
+
+      {msg.evidence && msg.evidence.length > 0 && (
+        <EvidenceList evidence={msg.evidence} />
+      )}
+
+      <div className="flex items-center gap-2 mt-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+        <button
+          onClick={copy}
+          className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
+          aria-label="Copy answer"
+        >
+          {copied ? (
+            <Check className="w-3.5 h-3.5" />
+          ) : (
+            <Copy className="w-3.5 h-3.5" />
+          )}
+          Copy
+        </button>
+
+        <button
+          onClick={() => {
+            if (previousUserMessage) {
+              onRegenerate(
+                msg.id,
+                previousUserMessage,
+              );
+            } else {
+              toast.error(
+                "Could not find the original question.",
+              );
+            }
+          }}
+          disabled={!previousUserMessage}
+          className="text-xs text-muted-foreground hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+          aria-label="Regenerate answer"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          Regenerate
+        </button>
+
+        <Chip className="ml-auto hidden sm:inline-flex">
+          grounded answer
+        </Chip>
+      </div>
+    </div>
+  </motion.div>
+);
+}
+/** Lightweight Markdown renderer for grounded repository answers. */
 function MessageBody({ text }: { text: string }) {
   const blocks = text.split(/```/);
+
   return (
-    <div className="space-y-3 text-sm leading-relaxed min-w-0">
-      {blocks.map((block, i) =>
-        i % 2 === 1 ? <CodeBlock key={i} raw={block} /> : (
-          <div key={i} className="space-y-3">
-            {block.split("\n\n").filter(Boolean).map((para, j) => (
-              <p key={j} className="text-muted-foreground wrap-break-word">
-                {para.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, k) => {
-                  if (part.startsWith("**") && part.endsWith("**"))
-                    return <strong key={k} className="text-foreground font-semibold">{part.slice(2, -2)}</strong>;
-                  if (part.startsWith("`") && part.endsWith("`"))
-                    return <code key={k} className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-accent">{part.slice(1, -1)}</code>;
-                  return part;
-                })}
-              </p>
-            ))}
-          </div>
-        ),
-      )}
+    <div className="space-y-4 text-sm leading-relaxed min-w-0">
+      {blocks.map((block, i) => {
+        if (i % 2 === 1) {
+          return <CodeBlock key={i} raw={block} />;
+        }
+
+        return (
+          <MarkdownText key={i} text={block} />
+        );
+      })}
     </div>
   );
 }
 
-const KEYWORDS = /\b(export|async|function|const|let|return|if|new|await|import|from)\b/g;
+function MarkdownText({ text }: { text: string }) {
+  const lines = text.split("\n");
+  const elements: React.ReactNode[] = [];
+
+  let listItems: string[] = [];
+  let orderedItems: string[] = [];
+
+  const flushLists = () => {
+    if (listItems.length > 0) {
+      elements.push(
+        <ul
+          key={`ul-${elements.length}`}
+          className="list-disc pl-5 space-y-1.5 text-muted-foreground"
+        >
+          {listItems.map((item, index) => (
+            <li key={index}>
+              <InlineMarkdown text={item} />
+            </li>
+          ))}
+        </ul>
+      );
+
+      listItems = [];
+    }
+
+    if (orderedItems.length > 0) {
+      elements.push(
+        <ol
+          key={`ol-${elements.length}`}
+          className="list-decimal pl-5 space-y-2 text-muted-foreground"
+        >
+          {orderedItems.map((item, index) => (
+            <li key={index}>
+              <InlineMarkdown text={item} />
+            </li>
+          ))}
+        </ol>
+      );
+
+      orderedItems = [];
+    }
+  };
+
+  lines.forEach((line, index) => {
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      flushLists();
+      return;
+    }
+
+    // Markdown heading: ## Heading
+    const headingMatch = trimmed.match(/^#{1,6}\s+(.+)$/);
+
+    if (headingMatch) {
+      flushLists();
+
+      elements.push(
+        <h3
+          key={`heading-${index}`}
+          className="text-base font-semibold text-foreground mt-2"
+        >
+          <InlineMarkdown text={headingMatch[1]} />
+        </h3>
+      );
+
+      return;
+    }
+
+    // Numbered list: 1. item
+    const orderedMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+
+    if (orderedMatch) {
+      listItems = [];
+      orderedItems.push(orderedMatch[1]);
+      return;
+    }
+
+    // Bullet list: * item / - item
+    const bulletMatch = trimmed.match(/^[-*]\s+(.+)$/);
+
+    if (bulletMatch) {
+      orderedItems = [];
+      listItems.push(bulletMatch[1]);
+      return;
+    }
+
+    flushLists();
+
+    elements.push(
+      <p
+        key={`paragraph-${index}`}
+        className="text-muted-foreground wrap-break-word"
+      >
+        <InlineMarkdown text={trimmed} />
+      </p>
+    );
+  });
+
+  flushLists();
+
+  return <div className="space-y-3">{elements}</div>;
+}
+
+function InlineMarkdown({ text }: { text: string }) {
+  const parts = text.split(
+    /(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g
+  );
+
+  return (
+    <>
+      {parts.map((part, index) => {
+        // Bold
+        if (
+          part.startsWith("**") &&
+          part.endsWith("**")
+        ) {
+          return (
+            <strong
+              key={index}
+              className="text-foreground font-semibold"
+            >
+              {part.slice(2, -2)}
+            </strong>
+          );
+        }
+
+        // Inline code
+        if (
+          part.startsWith("`") &&
+          part.endsWith("`")
+        ) {
+          return (
+            <code
+              key={index}
+              className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-accent"
+            >
+              {part.slice(1, -1)}
+            </code>
+          );
+        }
+
+        // Italic
+        if (
+          part.startsWith("*") &&
+          part.endsWith("*")
+        ) {
+          return (
+            <em key={index}>
+              {part.slice(1, -1)}
+            </em>
+          );
+        }
+
+        return <span key={index}>{part}</span>;
+      })}
+    </>
+  );
+}
+
+const KEYWORD_PATTERN =
+  /\b(export|async|function|const|let|return|if|new|await|import|from)\b/g;
 
 function CodeBlock({ raw }: { raw: string }) {
-  const [lang, ...rest] = raw.replace(/^\n/, "").split("\n");
-  const code = rest.join("\n").replace(/\n$/, "");
-  const copy = () => { navigator.clipboard.writeText(code); toast.success("Code copied"); };
+  const lines = raw.replace(/^\n/, "").split("\n");
+
+  const language =
+    lines[0]?.trim() || "code";
+
+  const codeLines = lines
+    .slice(1)
+    .join("\n")
+    .replace(/\n$/, "");
+
+  const copy = () => {
+    navigator.clipboard.writeText(codeLines);
+    toast.success("Code copied");
+  };
+
+  const highlightLine = (line: string) => {
+    const parts = line.split(KEYWORD_PATTERN);
+
+    return parts.map((part, index) => {
+      if (
+        KEYWORD_PATTERN.test(part)
+      ) {
+        KEYWORD_PATTERN.lastIndex = 0;
+
+        return (
+          <span
+            key={index}
+            className="text-primary"
+          >
+            {part}
+          </span>
+        );
+      }
+
+      KEYWORD_PATTERN.lastIndex = 0;
+
+      if (part.trim().startsWith("//")) {
+        return (
+          <span
+            key={index}
+            className="text-muted-foreground"
+          >
+            {part}
+          </span>
+        );
+      }
+
+      return (
+        <span key={index}>
+          {part}
+        </span>
+      );
+    });
+  };
+
   return (
     <div className="rounded-xl border border-border bg-background/60 overflow-hidden">
       <div className="flex items-center justify-between px-3 py-1.5 border-b border-border/60">
-        <span className="text-[11px] font-mono text-muted-foreground">{lang || "code"}</span>
-        <button onClick={copy} className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1" aria-label="Copy code">
-          <Copy className="w-3 h-3" /> Copy
+        <span className="text-[11px] font-mono text-muted-foreground">
+          {language}
+        </span>
+
+        <button
+          onClick={copy}
+          className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1"
+          aria-label="Copy code"
+        >
+          <Copy className="w-3 h-3" />
+          Copy
         </button>
       </div>
+
       <pre className="p-3 overflow-x-auto text-xs font-mono leading-relaxed">
         <code>
-          {code.split("\n").map((line, i) => (
-            <div key={i}>
-              {line.split(KEYWORDS).map((part, j) =>
-                KEYWORDS.test(part) ? (
-                  <span key={j} className="text-primary">{part}</span>
-                ) : part.trim().startsWith("//") ? (
-                  <span key={j} className="text-muted-foreground">{part}</span>
-                ) : (
-                  <span key={j}>{part}</span>
-                ),
-              )}
+          {codeLines.split("\n").map((line, index) => (
+            <div key={index}>
+              {highlightLine(line)}
             </div>
           ))}
         </code>

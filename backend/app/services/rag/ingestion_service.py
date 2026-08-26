@@ -28,9 +28,14 @@ class RAGIngestionService:
     ChromaDB
     """
 
-    def __init__(self):
+    def __init__(
+        self,
+        embedding_service: EmbeddingService | None = None,
+    ):
         self.embedding_service = (
-            EmbeddingService()
+            embedding_service
+            if embedding_service is not None
+            else EmbeddingService()
         )
 
         self.vector_store = (

@@ -11,11 +11,11 @@ load_dotenv()
 
 class GroundedAnswerGenerator:
     """
-    Generates repository answers using only the evidence
-    retrieved by the StackSense RAG pipeline.
+    Generates repository answers using retrieved repository
+    evidence from the StackSense AI RAG pipeline.
 
-    RAG retrieval and LLM generation are intentionally
-    separated.
+    The generator is intentionally restricted from presenting
+    unsupported repository-specific information as fact.
     """
 
     MODEL_NAME = "gemini-2.5-flash"
@@ -36,6 +36,7 @@ class GroundedAnswerGenerator:
         self,
         context: RAGContext,
     ) -> str:
+
         evidence_context = context.to_prompt()
 
         return f"""
@@ -46,64 +47,150 @@ You are answering a question about the repository:
 
 {context.repository}
 
-IMPORTANT GROUNDING RULES:
+============================================================
+STRICT EVIDENCE-GROUNDING RULES
+============================================================
 
-1. Use the repository evidence provided below as the
-   authoritative source for repository-specific facts.
+1. The retrieved repository evidence is the ONLY authoritative
+   source for repository-specific facts.
 
-2. Do not invent files, functions, classes, technologies,
-   implementations, line numbers, or architecture details.
+2. Do NOT invent or assume:
+   - files
+   - functions
+   - classes
+   - modules
+   - APIs
+   - implementations
+   - architecture
+   - dependencies
+   - technologies
+   - line numbers
+   - configuration
+   - behavior
 
-3. If the retrieved evidence does not contain enough
-   information to answer the question, explicitly say that
-   the available repository evidence is insufficient.
+3. Every repository-specific claim must be supported by one
+   or more retrieved evidence chunks.
 
-4. You may use your general software engineering knowledge
-   to explain concepts, but clearly distinguish general
-   explanation from facts directly observed in the repository.
+4. When stating a repository-specific fact, mention the
+   relevant file path and line range whenever available.
 
-5. When referring to repository code, mention the relevant
-   file path and line range whenever possible.
+5. Do NOT use general software engineering knowledge to
+   replace missing repository evidence.
 
-6. Never claim that code exists in a file unless the retrieved
-   evidence supports that claim.
+6. General technical knowledge may ONLY be used to explain
+   something that is already demonstrated by the retrieved
+   evidence.
 
-7. Prefer precise technical answers over generic explanations.
+7. If you provide general technical context, clearly identify
+   it as general explanation and do not present it as something
+   directly observed in this repository.
 
-USER QUESTION:
+8. If the evidence is insufficient, say so explicitly.
+
+9. Never claim that a file contains a function, class,
+   implementation, or configuration unless that information
+   appears in the retrieved evidence.
+
+10. Do not fabricate evidence numbers, file paths, or line
+    ranges.
+
+11. Prefer the strongest and most directly relevant evidence.
+    Do not give unnecessary information from weak or unrelated
+    evidence.
+
+12. If multiple pieces of evidence disagree, report the
+    uncertainty instead of choosing one without support.
+
+13. Do not mention external websites, documentation, or
+    sources unless they appear inside the retrieved evidence.
+
+============================================================
+USER QUESTION
+============================================================
+
 {context.question}
 
-RETRIEVED REPOSITORY EVIDENCE:
+============================================================
+RETRIEVED REPOSITORY EVIDENCE
 ============================================================
 
 {evidence_context}
 
 ============================================================
+ANSWER REQUIREMENTS
+============================================================
 
-ANSWER FORMAT:
+Answer the user's question using the retrieved evidence.
+
+Use this exact structure:
 
 1. Direct Answer
-Give the answer to the user's question first.
+
+Give the shortest accurate answer first.
+
+If the evidence identifies a specific file, function, class,
+or configuration, name it here with its line range.
 
 2. Repository Evidence
-Explain which retrieved files and line ranges support
-the answer.
+
+List the most relevant evidence.
+
+For each important claim, provide:
+
+- File path
+- Line range
+- What that evidence demonstrates
+
+Do not include unrelated evidence simply because it was
+retrieved.
 
 3. Technical Explanation
-Explain how the implementation works. General software
-engineering knowledge may be used here, but do not present
-general knowledge as repository-specific evidence.
+
+Explain the implementation or behavior demonstrated by the
+evidence.
+
+Only explain details that are supported by the evidence.
+
+General software engineering explanation is allowed only when
+it helps explain evidence that is already present.
 
 4. Improvement Suggestions
-Only provide suggestions when they are relevant to the
-question. Clearly label them as recommendations rather
-than existing repository behavior.
+
+Only include this section when an improvement is actually
+relevant to the question.
+
+Do not invent problems in the repository.
+
+If there is no evidence-based improvement to suggest, write:
+
+"No repository-specific improvement is evident from the
+retrieved evidence."
 
 5. Confidence
-Briefly state whether the answer is:
+
+Choose exactly one:
+
 - Strongly supported by repository evidence
 - Partially supported by repository evidence
 - Not sufficiently supported by repository evidence
+
+Briefly explain why.
+
+============================================================
+FINAL RULE
+============================================================
+
+Accuracy is more important than completeness.
+
+If the retrieved evidence cannot answer the question,
+DO NOT guess.
+
+Instead say:
+
+"The available repository evidence is insufficient to answer
+this question reliably."
+
+============================================================
 """.strip()
 
     def generate(
