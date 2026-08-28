@@ -202,3 +202,41 @@ export const authApi = {
     clearStoredSession();
   },
 };
+export type ProfileData = {
+  statistics: {
+    repositories_analyzed: number;
+    ai_queries: number;
+    average_score: number;
+  };
+  analyzed_repositories: Array<{
+    id: string;
+    repository: string;
+    url: string;
+    path: string;
+    score: number;
+    grade: string;
+    languages: string[];
+    tech_stack: Record<string, unknown>;
+    security: Record<string, unknown>;
+    total_files: number;
+    total_folders: number;
+    analyzed_at: string;
+  }>;
+  languages: Record<string, number>;
+};
+
+export async function getProfile(): Promise<ProfileData> {
+  const response = await fetch("http://127.0.0.1:8000/profile/");
+
+  if (!response.ok) {
+    throw new Error("Failed to load profile");
+  }
+
+  const data = await response.json();
+
+  if (!data.success) {
+    throw new Error("Failed to load profile");
+  }
+
+  return data;
+}
