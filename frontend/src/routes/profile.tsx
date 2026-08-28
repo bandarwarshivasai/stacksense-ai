@@ -36,13 +36,11 @@ import {
   ScoreBadge,
 } from "@/components/stacksense/ui-kit";
 
-import { achievements, activityFeed } from "@/lib/analysis-data";
 import { useAuth } from "@/lib/auth";
 import {
   getProfile,
   type ProfileData,
 } from "@/lib/auth-api";
-
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -78,6 +76,91 @@ export const Route = createFileRoute("/profile")({
   component: Profile,
 });
 
+/* ============================================================
+   TYPES
+============================================================ */
+
+type Achievement = {
+  id: string;
+  title: string;
+  desc: string;
+  earned: boolean;
+};
+
+type Activity = {
+  id: string;
+  title: string;
+  detail: string;
+  when: string;
+};
+
+type ProfilePreferences = {
+  title: string;
+  location: string;
+  website: string;
+  githubUsername: string;
+};
+
+/* ============================================================
+   STORAGE
+============================================================ */
+
+const PROFILE_PREFERENCES_KEY = "stacksense.profile.preferences";
+
+const DEFAULT_PROFILE_PREFERENCES: ProfilePreferences = {
+  title: "Senior Frontend Engineer",
+  location: "Kompally",
+  website: "shiva.dev",
+  githubUsername: "janedoe",
+};
+
+function readProfilePreferences(
+  userId?: string
+): ProfilePreferences {
+  try {
+    const key = userId
+      ? `${PROFILE_PREFERENCES_KEY}.${userId}`
+      : PROFILE_PREFERENCES_KEY;
+
+    const raw = localStorage.getItem(key);
+
+    if (!raw) {
+      return DEFAULT_PROFILE_PREFERENCES;
+    }
+
+    const parsed =
+      JSON.parse(raw) as Partial<ProfilePreferences>;
+
+    return {
+      ...DEFAULT_PROFILE_PREFERENCES,
+      ...parsed,
+    };
+  } catch {
+    return DEFAULT_PROFILE_PREFERENCES;
+  }
+}
+
+function saveProfilePreferences(
+  preferences: ProfilePreferences,
+  userId?: string
+) {
+  try {
+    const key = userId
+      ? `${PROFILE_PREFERENCES_KEY}.${userId}`
+      : PROFILE_PREFERENCES_KEY;
+
+    localStorage.setItem(
+      key,
+      JSON.stringify(preferences)
+    );
+  } catch {
+    /* localStorage unavailable */
+  }
+}
+
+/* ============================================================
+   PROFILE
+============================================================ */
 
 function Profile() {
   const {
@@ -85,10 +168,9 @@ function Profile() {
     updateProfile,
   } = useAuth();
 
-
-  // --------------------------------------------------
-  // REAL PROFILE DATA
-  // --------------------------------------------------
+  /* ==========================================================
+     REAL PROFILE DATA
+  ========================================================== */
 
   const [
     profileData,
@@ -105,10 +187,9 @@ function Profile() {
     setProfileError,
   ] = useState<string | null>(null);
 
-
-  // --------------------------------------------------
-  // USER PROFILE UI STATE
-  // --------------------------------------------------
+  /* ==========================================================
+     USER PROFILE UI STATE
+  ========================================================== */
 
   const [
     name,
@@ -121,21 +202,28 @@ function Profile() {
     title,
     setTitle,
   ] = useState(
-    "Senior Frontend Engineer"
+    DEFAULT_PROFILE_PREFERENCES.title
   );
 
   const [
     location,
     setLocation,
   ] = useState(
-    "San Francisco, CA"
+    DEFAULT_PROFILE_PREFERENCES.location
   );
 
   const [
     website,
     setWebsite,
   ] = useState(
-    "janedoe.dev"
+    DEFAULT_PROFILE_PREFERENCES.website
+  );
+
+  const [
+    githubUsername,
+    setGithubUsername,
+  ] = useState(
+    DEFAULT_PROFILE_PREFERENCES.githubUsername
   );
 
   const [
@@ -155,57 +243,121 @@ function Profile() {
     setSaving,
   ] = useState(false);
 
-
   const [
     draft,
     setDraft,
   ] = useState({
-    name,
-    title,
-    location,
-    website,
+    name:
+      user?.name ?? "Jane Doe",
+    title:
+      DEFAULT_PROFILE_PREFERENCES.title,
+    location:
+      DEFAULT_PROFILE_PREFERENCES.location,
+    website:
+      DEFAULT_PROFILE_PREFERENCES.website,
+    githubUsername:
+      DEFAULT_PROFILE_PREFERENCES.githubUsername,
   });
-
 
   const fileRef =
     useRef<HTMLInputElement>(null);
 
-
-  // --------------------------------------------------
-  // LOAD REAL PROFILE DATA
-  // --------------------------------------------------
+  /* ==========================================================
+     LOAD PROFILE PREFERENCES
+  ========================================================== */
 
   useEffect(() => {
-    const loadProfile = async () => {
-      try {
-        setProfileLoading(true);
-        setProfileError(null);
+    const preferences =
+      readProfilePreferences(
+        user?.id
+      );
 
-        const data =
-          await getProfile();
+    setTitle(
+      preferences.title
+    );
 
-        setProfileData(data);
-      } catch (error) {
-        console.error(
-          "Failed to load profile:",
-          error
-        );
+    setLocation(
+      preferences.location
+    );
 
-        setProfileError(
-          "Could not load profile statistics."
-        );
-      } finally {
-        setProfileLoading(false);
-      }
-    };
+    setWebsite(
+      preferences.website
+    );
 
+    setGithubUsername(
+      preferences.githubUsername
+    );
+
+    setDraft({
+      name:
+        user?.name ?? "Jane Doe",
+      title:
+        preferences.title,
+      location:
+        preferences.location,
+      website:
+        preferences.website,
+      githubUsername:
+        preferences.githubUsername,
+    });
+  }, [user?.id]);
+
+  /* ==========================================================
+     LOAD REAL PROFILE DATA
+  ========================================================== */
+
+  const loadProfile = async () => {
+    try {
+      setProfileLoading(true);
+      setProfileError(null);
+
+      const data =
+        await getProfile();
+
+      setProfileData(data);
+    } catch (error) {
+      console.error(
+        "Failed to load profile:",
+        error
+      );
+
+      setProfileError(
+        "Could not load profile statistics."
+      );
+    } finally {
+      setProfileLoading(false);
+    }
+  };
+
+  useEffect(() => {
     loadProfile();
   }, []);
 
+  /* ==========================================================
+     REFRESH PROFILE WHEN WINDOW BECOMES ACTIVE
+  ========================================================== */
 
-  // --------------------------------------------------
-  // SYNC AUTH USER
-  // --------------------------------------------------
+  useEffect(() => {
+    const handleFocus = () => {
+      loadProfile();
+    };
+
+    window.addEventListener(
+      "focus",
+      handleFocus
+    );
+
+    return () => {
+      window.removeEventListener(
+        "focus",
+        handleFocus
+      );
+    };
+  }, []);
+
+  /* ==========================================================
+     SYNC AUTH USER
+  ========================================================== */
 
   useEffect(() => {
     if (user?.name) {
@@ -220,10 +372,9 @@ function Profile() {
     user?.avatarUrl,
   ]);
 
-
-  // --------------------------------------------------
-  // EDIT PROFILE
-  // --------------------------------------------------
+  /* ==========================================================
+     EDIT PROFILE
+  ========================================================== */
 
   const openEdit = () => {
     setDraft({
@@ -231,11 +382,11 @@ function Profile() {
       title,
       location,
       website,
+      githubUsername,
     });
 
     setOpen(true);
   };
-
 
   const save = async () => {
     if (!draft.name.trim()) {
@@ -253,20 +404,42 @@ function Profile() {
         name: draft.name.trim(),
       });
 
+      const updatedPreferences: ProfilePreferences = {
+        title:
+          draft.title.trim(),
+        location:
+          draft.location.trim(),
+        website:
+          draft.website.trim(),
+        githubUsername:
+          draft.githubUsername
+            .trim()
+            .replace(/^@/, ""),
+      };
+
+      saveProfilePreferences(
+        updatedPreferences,
+        user?.id
+      );
+
       setName(
         draft.name.trim()
       );
 
       setTitle(
-        draft.title
+        updatedPreferences.title
       );
 
       setLocation(
-        draft.location
+        updatedPreferences.location
       );
 
       setWebsite(
-        draft.website
+        updatedPreferences.website
+      );
+
+      setGithubUsername(
+        updatedPreferences.githubUsername
       );
 
       setOpen(false);
@@ -283,10 +456,9 @@ function Profile() {
     }
   };
 
-
-  // --------------------------------------------------
-  // AVATAR
-  // --------------------------------------------------
+  /* ==========================================================
+     AVATAR
+  ========================================================== */
 
   const onAvatar = async (
     e: React.ChangeEvent<HTMLInputElement>
@@ -326,10 +498,9 @@ function Profile() {
     }
   };
 
-
-  // --------------------------------------------------
-  // DERIVED DATA
-  // --------------------------------------------------
+  /* ==========================================================
+     DERIVED DATA
+  ========================================================== */
 
   const initials = name
     .split(" ")
@@ -337,18 +508,162 @@ function Profile() {
       (part: string) =>
         part[0]
     )
+    .filter(Boolean)
     .slice(0, 2)
     .join("")
     .toUpperCase();
 
-
   const realRepos =
     profileData?.analyzed_repositories ?? [];
-
 
   const statistics =
     profileData?.statistics;
 
+  /* ==========================================================
+     REAL ACHIEVEMENTS
+  ========================================================== */
+
+  const repositoryCount =
+    statistics?.repositories_analyzed ?? 0;
+
+  const aiQueryCount =
+    statistics?.ai_queries ?? 0;
+
+  const perfectScoreCount =
+    realRepos.filter(
+      (repo) =>
+        repo.score >= 90
+    ).length;
+
+  const securityFindingCount =
+    realRepos.reduce(
+      (
+        total,
+        repo
+      ) => {
+        const security =
+          repo.security ?? {};
+
+        const possibleCounts = [
+          security["total"],
+          security["total_findings"],
+          security["findings_count"],
+          security["issues"],
+          security["vulnerabilities"],
+        ];
+
+        const found =
+          possibleCounts.find(
+            (value) =>
+              typeof value === "number"
+          );
+
+        return (
+          total +
+          (typeof found === "number"
+            ? found
+            : 0)
+        );
+      },
+      0
+    );
+
+  /*
+   * These achievements are based on actual repository
+   * analysis data instead of hardcoded 4/6 values.
+   *
+   * Architecture/documentation currently use the number
+   * of analyzed repositories because the profile endpoint
+   * does not yet expose separate architecture/documentation
+   * counters.
+   */
+  const architectureCount =
+    realRepos.length;
+
+  const documentationCount =
+    realRepos.length;
+
+  const realAchievements: Achievement[] = [
+    {
+      id: "first-analysis",
+      title: "First Analysis",
+      desc: "Analyzed your first repository",
+      earned:
+        repositoryCount >= 1,
+    },
+    {
+      id: "security-sentinel",
+      title: "Security Sentinel",
+      desc: "Resolved 25 security findings",
+      earned:
+        securityFindingCount >= 25,
+    },
+    {
+      id: "conversationalist",
+      title: "Conversationalist",
+      desc: "1,000 AI queries sent",
+      earned:
+        aiQueryCount >= 1000,
+    },
+    {
+      id: "architect",
+      title: "Architect",
+      desc: "Mapped 10 architectures",
+      earned:
+        architectureCount >= 10,
+    },
+    {
+      id: "documentarian",
+      title: "Documentarian",
+      desc: "Generated 50 documents",
+      earned:
+        documentationCount >= 50,
+    },
+    {
+      id: "perfect-score",
+      title: "Perfect Score",
+      desc: "Reach an A+ on 5 repositories",
+      earned:
+        perfectScoreCount >= 5,
+    },
+  ];
+
+  const earnedAchievements =
+    realAchievements.filter(
+      (achievement) =>
+        achievement.earned
+    );
+
+  /* ==========================================================
+     REAL RECENT ACTIVITY
+  ========================================================== */
+
+  const realActivity: Activity[] =
+    [...realRepos]
+      .sort(
+        (a, b) =>
+          new Date(
+            b.analyzed_at
+          ).getTime() -
+          new Date(
+            a.analyzed_at
+          ).getTime()
+      )
+      .slice(0, 5)
+      .map(
+        (repo) => ({
+          id:
+            `analysis-${repo.id}`,
+          title:
+            "Analysis completed",
+          detail:
+            `${repo.repository} scored ${repo.score} (${repo.grade})`,
+          when:
+            formatRelativeTime(
+              repo.analyzed_at
+            ),
+        })
+      );
 
   return (
     <AppShell>
@@ -365,11 +680,10 @@ function Profile() {
           >
             <div className="flex flex-col sm:flex-row sm:items-center gap-6">
 
-              {/* Avatar */}
-
               <div className="relative shrink-0">
 
                 <button
+                  type="button"
                   onClick={() =>
                     fileRef.current?.click()
                   }
@@ -401,9 +715,6 @@ function Profile() {
 
               </div>
 
-
-              {/* Profile information */}
-
               <div className="flex-1 min-w-0">
 
                 <h1 className="text-2xl font-bold truncate">
@@ -418,7 +729,7 @@ function Profile() {
 
                   <span className="flex items-center gap-1">
                     <Github className="w-4 h-4" />
-                    @janedoe
+                    @{githubUsername}
                   </span>
 
                   <span className="flex items-center gap-1">
@@ -434,9 +745,6 @@ function Profile() {
                 </div>
 
               </div>
-
-
-              {/* Edit profile */}
 
               <Dialog
                 open={open}
@@ -455,7 +763,6 @@ function Profile() {
 
                 </DialogTrigger>
 
-
                 <DialogContent className="glass-strong">
 
                   <DialogHeader>
@@ -463,7 +770,6 @@ function Profile() {
                       Edit profile
                     </DialogTitle>
                   </DialogHeader>
-
 
                   <div className="space-y-3">
 
@@ -473,6 +779,10 @@ function Profile() {
                         ["Title", "title"],
                         ["Location", "location"],
                         ["Website", "website"],
+                        [
+                          "GitHub username",
+                          "githubUsername",
+                        ],
                       ] as const
                     ).map(
                       ([label, key]) => (
@@ -488,7 +798,9 @@ function Profile() {
 
                           <Input
                             id={`field-${key}`}
-                            value={draft[key]}
+                            value={
+                              draft[key]
+                            }
                             onChange={(e) =>
                               setDraft(
                                 (current) => ({
@@ -504,7 +816,6 @@ function Profile() {
                     )}
 
                   </div>
-
 
                   <DialogFooter>
 
@@ -537,7 +848,6 @@ function Profile() {
           </Panel>
         </FadeIn>
 
-
         {/* ==================================================
             PROFILE STATISTICS
         ================================================== */}
@@ -558,7 +868,6 @@ function Profile() {
             hint="Total repositories"
           />
 
-
           <StatCard
             label="AI queries"
             value={
@@ -574,7 +883,6 @@ function Profile() {
             delay={0.05}
           />
 
-
           <StatCard
             label="Average score"
             value={
@@ -586,27 +894,22 @@ function Profile() {
                   )
             }
             icon={Gauge}
-            hint={
-              statistics?.average_score !== undefined
-                ? "Overall repository average"
-                : "No data"
-            }
+            hint="Overall repository average"
             delay={0.1}
           />
 
-
           <StatCard
             label="Achievements"
-            value={`${achievements.filter(
-              (achievement) =>
-                achievement.earned
-            ).length}/${achievements.length}`}
+            value={
+              profileLoading
+                ? "..."
+                : `${earnedAchievements.length}/${realAchievements.length}`
+            }
             icon={Trophy}
             delay={0.15}
           />
 
         </div>
-
 
         {/* ==================================================
             PROFILE ERROR
@@ -617,7 +920,6 @@ function Profile() {
             {profileError}
           </div>
         )}
-
 
         {/* ==================================================
             ACHIEVEMENTS
@@ -630,57 +932,65 @@ function Profile() {
 
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
 
-            {achievements.map(
-              (achievement) => (
+            {profileLoading ? (
 
-                <div
-                  key={achievement.id}
-                  className={`flex items-start gap-3 rounded-xl border p-4 ${
-                    achievement.earned
-                      ? "border-primary/30 bg-primary/5"
-                      : "border-border bg-white/5 opacity-70"
-                  }`}
-                >
+              <div className="col-span-full text-sm text-muted-foreground">
+                Loading achievements...
+              </div>
 
-                  <span
-                    className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center ${
+            ) : (
+
+              realAchievements.map(
+                (achievement) => (
+
+                  <div
+                    key={achievement.id}
+                    className={`flex items-start gap-3 rounded-xl border p-4 ${
                       achievement.earned
-                        ? "gradient-primary text-primary-foreground"
-                        : "bg-white/5 text-muted-foreground"
+                        ? "border-primary/30 bg-primary/5"
+                        : "border-border bg-white/5 opacity-70"
                     }`}
                   >
-                    {achievement.earned ? (
-                      <Trophy className="w-4 h-4" />
-                    ) : (
-                      <Lock className="w-4 h-4" />
-                    )}
-                  </span>
 
+                    <span
+                      className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center ${
+                        achievement.earned
+                          ? "gradient-primary text-primary-foreground"
+                          : "bg-white/5 text-muted-foreground"
+                      }`}
+                    >
+                      {achievement.earned ? (
+                        <Trophy className="w-4 h-4" />
+                      ) : (
+                        <Lock className="w-4 h-4" />
+                      )}
+                    </span>
 
-                  <div className="min-w-0">
+                    <div className="min-w-0">
 
-                    <div className="text-sm font-medium truncate">
-                      {achievement.title}
-                    </div>
+                      <div className="text-sm font-medium truncate">
+                        {achievement.title}
+                      </div>
 
-                    <div className="text-xs text-muted-foreground">
-                      {achievement.desc}
+                      <div className="text-xs text-muted-foreground">
+                        {achievement.desc}
+                      </div>
+
                     </div>
 
                   </div>
 
-                </div>
-
+                )
               )
+
             )}
 
           </div>
 
         </SectionCard>
 
-
         {/* ==================================================
-            REAL ANALYZED REPOSITORIES
+            ANALYZED REPOSITORIES
         ================================================== */}
 
         <div>
@@ -688,7 +998,6 @@ function Profile() {
           <h2 className="text-lg sm:text-xl font-semibold mb-4">
             Your analyzed repositories
           </h2>
-
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
 
@@ -728,14 +1037,12 @@ function Profile() {
 
                       </div>
 
-
                       <ScoreBadge
                         score={repo.score}
                         grade={repo.grade}
                       />
 
                     </div>
-
 
                     <div className="mt-4 text-sm text-muted-foreground">
 
@@ -746,18 +1053,15 @@ function Profile() {
                           : "Not detected"}
                       </div>
 
-
                       <div className="mt-1">
                         Files:{" "}
                         {repo.total_files.toLocaleString()}
                       </div>
 
-
                       <div className="mt-1">
                         Folders:{" "}
                         {repo.total_folders.toLocaleString()}
                       </div>
-
 
                       <div className="mt-1">
                         Analyzed:{" "}
@@ -779,7 +1083,6 @@ function Profile() {
 
         </div>
 
-
         {/* ==================================================
             ANALYSIS HISTORY + RECENT ACTIVITY
         ================================================== */}
@@ -787,7 +1090,7 @@ function Profile() {
         <div className="grid gap-4 lg:grid-cols-2">
 
           {/* ==================================================
-              REAL ANALYSIS HISTORY
+              ANALYSIS HISTORY
           ================================================== */}
 
           <SectionCard
@@ -797,7 +1100,7 @@ function Profile() {
 
             <div className="overflow-x-auto">
 
-              <table className="w-full text-sm min-w-[420px]">
+              <table className="w-full text-sm min-w-105">
 
                 <thead>
 
@@ -822,7 +1125,6 @@ function Profile() {
                   </tr>
 
                 </thead>
-
 
                 <tbody className="divide-y divide-border/60">
 
@@ -855,17 +1157,15 @@ function Profile() {
 
                         <tr key={repo.id}>
 
-                          <td className="py-3 font-mono text-xs truncate max-w-[160px]">
+                          <td className="py-3 font-mono text-xs truncate max-w-40">
                             {repo.repository}
                           </td>
-
 
                           <td className="py-3 text-muted-foreground">
                             {repo.languages.length
                               ? repo.languages.join(", ")
                               : "Not detected"}
                           </td>
-
 
                           <td className="py-3">
 
@@ -876,7 +1176,6 @@ function Profile() {
 
                           </td>
 
-
                           <td className="py-3 text-right text-xs text-muted-foreground whitespace-nowrap">
 
                             {new Date(
@@ -886,7 +1185,6 @@ function Profile() {
                           </td>
 
                         </tr>
-
                       )
                     )
 
@@ -900,9 +1198,8 @@ function Profile() {
 
           </SectionCard>
 
-
           {/* ==================================================
-              CURRENT ACTIVITY
+              RECENT ACTIVITY
           ================================================== */}
 
           <SectionCard
@@ -912,43 +1209,57 @@ function Profile() {
 
             <ol className="relative space-y-5 pl-5">
 
-              <span
-                className="absolute left-1 top-1 bottom-1 w-px bg-border"
-                aria-hidden
-              />
+              {realActivity.length > 0 && (
+                <span
+                  className="absolute left-1 top-1 bottom-1 w-px bg-border"
+                  aria-hidden
+                />
+              )}
 
+              {profileLoading ? (
 
-              {activityFeed.map(
-                (activity) => (
+                <li className="text-sm text-muted-foreground">
+                  Loading activity...
+                </li>
 
-                  <li
-                    key={activity.id}
-                    className="relative"
-                  >
+              ) : realActivity.length === 0 ? (
 
-                    <span
-                      className="absolute -left-[17px] top-1.5 w-2 h-2 rounded-full bg-primary ring-4 ring-primary/10"
-                      aria-hidden
-                    />
+                <li className="text-sm text-muted-foreground">
+                  No recent activity.
+                </li>
 
+              ) : (
 
-                    <div className="text-sm font-medium">
-                      {activity.title}
-                    </div>
+                realActivity.map(
+                  (activity) => (
 
+                    <li
+                      key={activity.id}
+                      className="relative"
+                    >
 
-                    <div className="text-xs text-muted-foreground">
-                      {activity.detail}
-                    </div>
+                      <span
+                        className="absolute -left-4 top-1.5 w-2 h-2 rounded-full bg-primary ring-4 ring-primary/10"
+                        aria-hidden
+                      />
 
+                      <div className="text-sm font-medium">
+                        {activity.title}
+                      </div>
 
-                    <div className="text-[11px] text-muted-foreground mt-0.5">
-                      {activity.when}
-                    </div>
+                      <div className="text-xs text-muted-foreground">
+                        {activity.detail}
+                      </div>
 
-                  </li>
+                      <div className="text-xs text-muted-foreground mt-0.5">
+                        {activity.when}
+                      </div>
 
+                    </li>
+
+                  )
                 )
+
               )}
 
             </ol>
@@ -960,4 +1271,57 @@ function Profile() {
       </div>
     </AppShell>
   );
+}
+
+/* ============================================================
+   RELATIVE TIME HELPER
+============================================================ */
+
+function formatRelativeTime(
+  dateString: string
+): string {
+  const timestamp =
+    new Date(dateString).getTime();
+
+  if (Number.isNaN(timestamp)) {
+    return "Recently";
+  }
+
+  const diff =
+    Date.now() - timestamp;
+
+  const seconds =
+    Math.max(
+      0,
+      Math.floor(diff / 1000)
+    );
+
+  const minutes =
+    Math.floor(seconds / 60);
+
+  const hours =
+    Math.floor(minutes / 60);
+
+  const days =
+    Math.floor(hours / 24);
+
+  if (seconds < 60) {
+    return "Just now";
+  }
+
+  if (minutes < 60) {
+    return `${minutes}m ago`;
+  }
+
+  if (hours < 24) {
+    return `${hours}h ago`;
+  }
+
+  if (days < 7) {
+    return `${days}d ago`;
+  }
+
+  return new Date(
+    dateString
+  ).toLocaleDateString();
 }
