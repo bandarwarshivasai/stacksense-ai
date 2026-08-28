@@ -822,6 +822,9 @@ function AppShellLayout({
     query,
     setQuery,
   ] = useState("");
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchLoading, setSearchLoading] = useState(false);
 
   const navigate =
     useNavigate();
@@ -857,30 +860,61 @@ function AppShellLayout({
         return next;
       });
 
-  const onSearch = (
-    e: React.FormEvent
-  ) => {
-    e.preventDefault();
+  const onSearch = async (
+  e: React.FormEvent
+) => {
+  e.preventDefault();
 
-    const q = query.trim();
+  const q = query.trim().toLowerCase();
 
-    if (!q) {
-      toast(
-        "Type a repository name or URL to analyze"
-      );
-      return;
-    }
+  if (!q) {
+    setSearchOpen(false);
+    return;
+  }
 
-    setQuery("");
+  try {
+    setSearchLoading(true);
+    setSearchOpen(true);
 
-    navigate({
-      to: "/analyze",
-      search: {
-        repo: q,
-      },
-    });
-  };
+    const data = await getDashboardData();
 
+    const analyses = Array.isArray(data)
+      ? data
+      : data?.analyses ?? [];
+
+    const matches = analyses
+      .filter((analysis: any) => {
+        const repository = String(
+          analysis.repository ?? ""
+        ).toLowerCase();
+
+        const url = String(
+          analysis.url ?? ""
+        ).toLowerCase();
+
+        return (
+          repository.includes(q) ||
+          url.includes(q)
+        );
+      })
+      .slice(0, 8);
+
+    setSearchResults(matches);
+  } catch (error) {
+    console.error(
+      "Repository search failed:",
+      error
+    );
+
+    toast.error(
+      "Failed to search repositories"
+    );
+
+    setSearchResults([]);
+  } finally {
+    setSearchLoading(false);
+  }
+};
   return (
     <div className="min-h-screen flex w-full overflow-x-hidden">
       <aside
@@ -998,27 +1032,106 @@ function AppShellLayout({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <form
-              className="hidden md:block relative"
-              onSubmit={
-                onSearch
-              }
-            >
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <div className="hidden md:block relative">
+  <form
+    onSubmit={onSearch}
+    className="relative"
+  >
+    <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
 
-              <Input
-                aria-label="Search repositories"
-                placeholder="Search repositories…"
-                value={query}
-                onChange={(e) =>
-                  setQuery(
-                    e.target.value
-                  )
-                }
-                className="h-9 w-44 lg:w-64 pl-9 bg-white/5 border-border"
-              />
-            </form>
+    <Input
+      aria-label="Search repositories"
+      placeholder="Search repositories…"
+      value={query}
+      onChange={(e) => {
+        setQuery(e.target.value);
 
+        if (!e.target.value.trim()) {
+          setSearchOpen(false);
+          setSearchResults([]);
+        }
+      }}
+      onFocus={() => {
+        if (query.trim()) {
+          setSearchOpen(true);
+        }
+      }}
+      className="h-9 w-44 lg:w-64 pl-9 bg-white/5 border-border"
+    />
+  </form>
+
+              {searchOpen && (
+                <div className="absolute top-11 right-0 w-80 glass-strong rounded-xl border border-border/60 shadow-xl z-50 overflow-hidden">
+                  {searchLoading ? (
+                    <div className="p-4 flex items-center gap-2 text-sm text-muted-foreground">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Searching repositories...
+                    </div>
+                  ) : searchResults.length === 0 ? (
+                    <div className="p-4 text-center">
+                      <Search className="w-5 h-5 mx-auto mb-2 text-muted-foreground" />
+
+                      <p className="text-sm font-medium">
+                        No repositories found
+                      </p>
+
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Try another repository name.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="py-1">
+                      {searchResults.map(
+                        (analysis: any) => (
+                          <button
+                            key={analysis.id}
+                            type="button"
+                            onClick={() => {
+                              setSearchOpen(false);
+                              setQuery("");
+
+                              navigate({
+                                to: "/repository",
+                                search: {
+                                  repoId: String(
+                                    analysis.id
+                                  ),
+                                  tab: "overview",
+                                },
+                              });
+                            }}
+                            className="w-full text-left px-4 py-3 hover:bg-white/5 transition-colors"
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                                <GitBranch className="w-4 h-4 text-primary" />
+                              </div>
+
+                              <div className="min-w-0 flex-1">
+                                <div className="text-sm font-medium truncate">
+                                  {analysis.repository ??
+                                    "Unknown repository"}
+                                </div>
+
+                                <div className="text-xs text-muted-foreground">
+                                  Score:{" "}
+                                  {analysis.score ?? 0}{" "}
+                                  ·{" "}
+                                  {analysis.grade ??
+                                    "Unknown"}
+                                </div>
+                              </div>
+
+                              <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                            </div>
+                          </button>
+                        )
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
             <div className="hidden xl:flex items-center gap-2 glass rounded-lg px-3 py-1.5 text-xs text-muted-foreground">
               <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
 
