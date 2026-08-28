@@ -822,12 +822,48 @@ function AppShellLayout({
     query,
     setQuery,
   ] = useState("");
+  const [backendOnline, setBackendOnline] = useState(true);
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
 
   const navigate =
     useNavigate();
+  
+  useEffect(() => {
+  let mounted = true;
+
+  const checkBackend = async () => {
+    try {
+      const response = await fetch(
+        "http://127.0.0.1:8000/dashboard/",
+        {
+          method: "GET",
+        }
+      );
+
+      if (mounted) {
+        setBackendOnline(response.ok);
+      }
+    } catch {
+      if (mounted) {
+        setBackendOnline(false);
+      }
+    }
+  };
+
+  void checkBackend();
+
+  const interval = window.setInterval(
+    checkBackend,
+    30000
+  );
+
+  return () => {
+    mounted = false;
+    window.clearInterval(interval);
+  };
+}, []);
 
   useEffect(() => {
     try {
@@ -1133,10 +1169,19 @@ function AppShellLayout({
               )}
             </div>
             <div className="hidden xl:flex items-center gap-2 glass rounded-lg px-3 py-1.5 text-xs text-muted-foreground">
-              <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
+            <span
+              className={cn(
+                "w-2 h-2 rounded-full animate-pulse",
+                backendOnline
+                  ? "bg-success"
+                  : "bg-danger"
+              )}
+            />
 
-              All systems operational
-            </div>
+            {backendOnline
+              ? "All systems operational"
+              : "Backend unavailable"}
+          </div>
 
             <NotificationsMenu />
 
