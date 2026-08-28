@@ -96,35 +96,168 @@ function ProBanner() {
 }
 
 function NotificationsMenu() {
+  const [notifications, setNotifications] = useState([
+    {
+      id: "n1",
+      icon: ShieldCheck,
+      title: "Security scan finished",
+      detail: "vercel/next.js — 0 secrets found",
+      when: "12m",
+      read: false,
+    },
+    {
+      id: "n2",
+      icon: Sparkles,
+      title: "Analysis complete",
+      detail: "supabase/supabase scored 88 (A)",
+      when: "5h",
+      read: false,
+    },
+    {
+      id: "n3",
+      icon: FileText,
+      title: "Docs generated",
+      detail: "linear/linear API reference is ready",
+      when: "2d",
+      read: true,
+    },
+  ]);
+
+  const unreadCount = notifications.filter(
+    (notification) => !notification.read
+  ).length;
+
+  const markAsRead = (id: string) => {
+    setNotifications((current) =>
+      current.map((notification) =>
+        notification.id === id
+          ? { ...notification, read: true }
+          : notification
+      )
+    );
+  };
+
+  const markAllAsRead = () => {
+    setNotifications((current) =>
+      current.map((notification) => ({
+        ...notification,
+        read: true,
+      }))
+    );
+
+    toast.success("All notifications marked as read");
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          aria-label="Open notifications"
+          aria-label={
+            unreadCount > 0
+              ? `Open notifications, ${unreadCount} unread`
+              : "Open notifications"
+          }
           className="relative w-9 h-9 rounded-lg glass flex items-center justify-center hover:border-primary/40 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
         >
           <Bell className="w-4 h-4" />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent" />
+
+          {unreadCount > 0 && (
+            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent" />
+          )}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80 glass-strong">
+
+      <DropdownMenuContent
+        align="end"
+        className="w-80 glass-strong"
+      >
         <DropdownMenuLabel className="flex items-center justify-between">
-          Notifications
-          <button className="text-xs text-primary hover:underline" onClick={() => toast.success("All notifications marked as read")}>
-            Mark all read
-          </button>
+          <div className="flex items-center gap-2">
+            <span>Notifications</span>
+
+            {unreadCount > 0 && (
+              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] text-primary">
+                {unreadCount} new
+              </span>
+            )}
+          </div>
+
+          {unreadCount > 0 && (
+            <button
+              className="text-xs text-primary hover:underline"
+              onClick={markAllAsRead}
+            >
+              Mark all read
+            </button>
+          )}
         </DropdownMenuLabel>
+
         <DropdownMenuSeparator />
-        {notifications.map((n) => (
-          <DropdownMenuItem key={n.id} className="items-start gap-3 py-3">
-            <n.icon className="w-4 h-4 mt-0.5 text-primary shrink-0" />
-            <div className="min-w-0">
-              <div className="text-sm font-medium truncate">{n.title}</div>
-              <div className="text-xs text-muted-foreground line-clamp-2">{n.detail}</div>
-            </div>
-            <span className="ml-auto text-[11px] text-muted-foreground shrink-0">{n.when}</span>
-          </DropdownMenuItem>
-        ))}
+
+        {notifications.length === 0 ? (
+          <div className="py-8 text-center">
+            <Bell className="w-6 h-6 mx-auto mb-2 text-muted-foreground" />
+            <p className="text-sm font-medium">
+              No notifications
+            </p>
+            <p className="text-xs text-muted-foreground mt-1">
+              You're all caught up.
+            </p>
+          </div>
+        ) : (
+          notifications.map((notification) => {
+            const Icon = notification.icon;
+
+            return (
+              <DropdownMenuItem
+                key={notification.id}
+                onClick={() => markAsRead(notification.id)}
+                className={cn(
+                  "items-start gap-3 py-3 cursor-pointer",
+                  !notification.read && "bg-primary/5"
+                )}
+              >
+                <div
+                  className={cn(
+                    "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
+                    notification.read
+                      ? "bg-muted"
+                      : "bg-primary/10"
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      "w-4 h-4",
+                      notification.read
+                        ? "text-muted-foreground"
+                        : "text-primary"
+                    )}
+                  />
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <div className="text-sm font-medium truncate">
+                      {notification.title}
+                    </div>
+
+                    {!notification.read && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+                    )}
+                  </div>
+
+                  <div className="text-xs text-muted-foreground line-clamp-2">
+                    {notification.detail}
+                  </div>
+
+                  <div className="text-[11px] text-muted-foreground mt-1">
+                    {notification.when} ago
+                  </div>
+                </div>
+              </DropdownMenuItem>
+            );
+          })
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
