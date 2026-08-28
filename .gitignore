@@ -68,4 +68,4 @@ Thumbs.db
 # IDE
 # ================================
 .vscode/
-.idea/
+backend/data/settings.json
