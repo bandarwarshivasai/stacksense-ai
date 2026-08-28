@@ -12,6 +12,7 @@ from app.api.routes.dashboard import router as dashboard_router
 from app.api.routes.documentation import router as documentation_router
 from app.api.routes.conversations import router as conversations_router
 from app.api.routes.profile import router as profile_router
+from app.api.routes.settings import router as settings_router
 
 
 app = FastAPI(
@@ -38,3 +39,4 @@ app.include_router(dashboard_router)
 app.include_router(documentation_router)
 app.include_router(conversations_router)
 app.include_router(profile_router)
+app.include_router(settings_router)

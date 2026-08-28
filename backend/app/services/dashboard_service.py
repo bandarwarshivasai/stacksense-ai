@@ -102,3 +102,6 @@ def get_analysis_by_id(analysis_id):
             return item
 
     return None
+
+def clear_analysis_history() -> None:
+    _save_history([])

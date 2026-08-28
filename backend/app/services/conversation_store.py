@@ -372,3 +372,20 @@ def delete_conversation(
 
     finally:
         connection.close()
+        
+def clear_conversations() -> None:
+    connection = _get_connection()
+
+    try:
+        connection.execute(
+            "DELETE FROM messages"
+        )
+
+        connection.execute(
+            "DELETE FROM conversations"
+        )
+
+        connection.commit()
+
+    finally:
+        connection.close()

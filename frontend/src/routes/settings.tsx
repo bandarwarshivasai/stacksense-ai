@@ -221,7 +221,25 @@ function Settings() {
                 title="Clear all analysis history?"
                 description="Every repository report and AI conversation will be permanently deleted."
                 confirmLabel="Clear history"
-                onConfirm={() => toast.success("Analysis history cleared")}
+                onConfirm={async () => {
+                try {
+                  const response = await fetch(
+                    "http://127.0.0.1:8000/settings/history",
+                    {
+                      method: "DELETE",
+                    },
+                  );
+
+                  if (!response.ok) {
+                    throw new Error("Failed to clear history");
+                  }
+
+                  toast.success("Analysis history and conversations cleared");
+                } catch (error) {
+                  console.error(error);
+                  toast.error("Could not clear analysis history");
+                }
+              }}
               />
             </div>
             <div className="flex items-center justify-between glass rounded-xl p-4 flex-wrap gap-3">
