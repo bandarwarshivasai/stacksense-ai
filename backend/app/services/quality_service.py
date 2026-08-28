@@ -266,6 +266,16 @@ def calculate_quality_score(context: Dict):
     security = context["security"]
     repo_path = context["repo_path"]
 
+    analysis_preferences = context.get(
+        "analysis_preferences",
+        {},
+    )
+
+    include_test_coverage = analysis_preferences.get(
+        "Include test coverage signals",
+        False,
+    )
+
     overall = 0
     breakdown = {}
     strengths = []
@@ -576,7 +586,7 @@ def calculate_quality_score(context: Dict):
         testing_score += 2
         testing_reasons.append("Test configuration detected")
 
-    if _has_coverage(config_text):
+    if include_test_coverage and _has_coverage(config_text):
         testing_score += 3
         testing_reasons.append("Coverage tooling detected")
 

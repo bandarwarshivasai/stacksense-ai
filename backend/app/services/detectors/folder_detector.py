@@ -1,6 +1,8 @@
 import os
+
 from app.services.detectors.score_engine import TechnologyScore
 from app.services.analyzers.architecture_analyzer import analyze_architecture
+
 
 # ==========================
 # Folder Mappings
@@ -67,8 +69,9 @@ FOLDER_MAPPINGS = {
     "themes": "Themes",
     "locales": "Localization",
     "i18n": "Internationalization",
-    "compiler": "Compiler"
+    "compiler": "Compiler",
 }
+
 
 # ==========================
 # Ignore These Folders
@@ -89,35 +92,51 @@ SKIP_FOLDERS = {
     "env",
     "target",
     "bin",
-    "obj"
+    "obj",
 }
 
 
-def detect_folder_structure(repo_path: str):
-    
+def detect_folder_structure(
+    repo_path: str,
+    detect_architecture: bool = True,
+):
+
+    """
+    Detect project architecture and repository structure
+    from folder patterns.
+
+    When detect_architecture is False, folder and repository
+    feature detection still runs, but architecture pattern
+    detection is skipped.
+    """
+
     score = TechnologyScore()
-    """
-    Detect project architecture from folder structure.
-    """
 
     result = {
         "architecture": [],
         "repository_features": [],
-        "folders": []
+        "folders": [],
     }
 
     if not os.path.exists(repo_path):
-        return result
+        return {
+            "architecture": [],
+            "repository_features": [],
+            "folders": [],
+            "score": score,
+        }
 
     folder_names = set()
 
     try:
+
         # Walk through the entire repository
         for root, dirs, files in os.walk(repo_path):
 
             # Skip unwanted folders
             dirs[:] = [
-                d for d in dirs
+                d
+                for d in dirs
                 if d.lower() not in SKIP_FOLDERS
             ]
 
@@ -133,57 +152,134 @@ def detect_folder_structure(repo_path: str):
                 # -------------------------
 
                 if folder == "components":
-                    score.add("frontend", "React", 20)
+                    score.add(
+                        "frontend",
+                        "React",
+                        20,
+                    )
 
                 elif folder == "hooks":
-                    score.add("frontend", "React", 20)
+                    score.add(
+                        "frontend",
+                        "React",
+                        20,
+                    )
 
                 elif folder == "controllers":
-                    score.add("backend", "Express", 20)
+                    score.add(
+                        "backend",
+                        "Express",
+                        20,
+                    )
 
                 elif folder == "routes":
-                    score.add("backend", "Express", 20)
+                    score.add(
+                        "backend",
+                        "Express",
+                        20,
+                    )
 
-                elif folder in ["middleware", "middlewares"]:
-                    score.add("backend", "Express", 20)
+                elif folder in [
+                    "middleware",
+                    "middlewares",
+                ]:
+                    score.add(
+                        "backend",
+                        "Express",
+                        20,
+                    )
 
                 elif folder == "services":
-                    score.add("backend", "Express", 20)
+                    score.add(
+                        "backend",
+                        "Express",
+                        20,
+                    )
 
                 elif folder == "prisma":
-                    score.add("orm", "Prisma", 30)
+                    score.add(
+                        "orm",
+                        "Prisma",
+                        30,
+                    )
 
                 elif folder == "migrations":
-                    score.add("database", "SQL", 20)
+                    score.add(
+                        "database",
+                        "SQL",
+                        20,
+                    )
 
     except Exception:
-        return result
+        return {
+            "architecture": [],
+            "repository_features": [],
+            "folders": [],
+            "score": score,
+        }
 
-    # Detect architecture
-    # Collect detected folders
+    # -------------------------
+    # Detect repository folders
+    # -------------------------
+
     for folder in folder_names:
 
         if folder in FOLDER_MAPPINGS:
 
-            result["folders"].append(folder)
-            feature = FOLDER_MAPPINGS[folder]
+            result["folders"].append(
+                folder
+            )
 
-            if feature not in result["repository_features"]:
-                result["repository_features"].append(feature)
+            feature = FOLDER_MAPPINGS[
+                folder
+            ]
 
-    # Analyze architecture using folder patterns
-    result["architecture"] = analyze_architecture(
-        folder_names,
-        score.get_results()
-    )
+            if feature not in result[
+                "repository_features"
+            ]:
+                result[
+                    "repository_features"
+                ].append(feature)
+
+    # -------------------------
+    # Detect architecture
+    # -------------------------
+
+    if detect_architecture:
+
+        result["architecture"] = (
+            analyze_architecture(
+                folder_names,
+                score.get_results(),
+            )
+        )
+
+    else:
+
+        result["architecture"] = []
+
+    # -------------------------
+    # Sort results
+    # -------------------------
 
     result["folders"].sort()
+
     result["architecture"].sort()
-    result["repository_features"].sort()
+
+    result[
+        "repository_features"
+    ].sort()
 
     return {
-        "architecture": result["architecture"],
-        "repository_features": result["repository_features"],
-        "folders": result["folders"],
-        "score": score
+        "architecture":
+            result["architecture"],
+
+        "repository_features":
+            result["repository_features"],
+
+        "folders":
+            result["folders"],
+
+        "score":
+            score,
     }

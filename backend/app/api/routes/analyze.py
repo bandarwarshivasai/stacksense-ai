@@ -28,7 +28,7 @@ def analyze_repository(request: RepositoryRequest):
         print("Saving cache with key:", repo["path"])
         
         save_analysis(repo["path"], detection)
-        save_analysis_history(
+        history_record = save_analysis_history(
         repo,
         analysis,
         detection,
@@ -40,6 +40,7 @@ def analyze_repository(request: RepositoryRequest):
         
         return {
     "success": True,
+    "analysis_id": history_record["id"],
     "repository": repo,
     "analysis": analysis,
 

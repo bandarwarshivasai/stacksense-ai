@@ -99,7 +99,7 @@ def is_security_fixture(file: Path, repo: Path) -> bool:
     return bool(parts.intersection(SECURITY_FIXTURE_DIRS))
 
 
-def detect_security(repo_path: str):
+def detect_security(repo_path: str, deep_scan: bool = True):
 
     repo = Path(repo_path)
 
@@ -199,125 +199,139 @@ def detect_security(repo_path: str):
     # Scan Repository
     # --------------------------------------------------
 
-    for file in repo.rglob("*"):
+    if deep_scan:
 
-        if not file.is_file():
-            continue
+        for file in repo.rglob("*"):
 
-        name = file.name.lower()
+            if not file.is_file():
+                continue
 
-        # Environment Files
-        if name in ENVIRONMENT_FILES:
+            name = file.name.lower()
 
-            fixture = is_security_fixture(file, repo)
+            # --------------------------------------------------
+            # Environment Files
+            # --------------------------------------------------
 
-            result["sensitive_files"]["environment"].append({
-                "file": str(file),
-                "filename": file.name,
-                "example": ".example" in name,
-                "production": ".production" in name,
-                "development": ".development" in name,
-                "test": ".test" in name,
-                "local": ".local" in name,
-                "fixture": fixture
-            })
+            if name in ENVIRONMENT_FILES:
 
-        # --------------------------------------------------
-        # Private Keys
-        # --------------------------------------------------
-
-        if file.suffix.lower() in KEY_EXTENSIONS:
-
-            # Ignore keys that are clearly part of tests,
-            # examples, fixtures, demos, etc.
-            if not is_security_fixture(file, repo):
-
-                result["sensitive_files"]["keys"].append({
-                    "file": str(file),
-                    "filename": file.name,
-                    "extension": file.suffix.lower(),
-                    "encrypted": file.suffix.lower() in {
-                        ".p12",
-                        ".pfx",
-                        ".jks",
-                        ".keystore"
-                    }
-                })
-
-        # --------------------------------------------------
-        # Certificates
-        # --------------------------------------------------
-
-        if file.suffix.lower() in CERTIFICATE_EXTENSIONS:
-
-            if not is_security_fixture(file, repo):
-
-                result["sensitive_files"]["certificates"].append({
-                    "file": str(file),
-                    "filename": file.name,
-                    "extension": file.suffix.lower()
-                })
-
-        # --------------------------------------------------
-    # Credential Files
-    # --------------------------------------------------
-
-    if name in CREDENTIAL_FILES:
-
-        is_actual_credential = True
-
-        # .npmrc is commonly used for normal npm configuration.
-        # Treat it as a credential only when authentication
-        # configuration is actually present.
-        if name == ".npmrc":
-
-            try:
-                content = file.read_text(
-                    encoding="utf-8",
-                    errors="ignore"
-                ).lower()
-
-                npm_auth_indicators = [
-                    "_authtoken",
-                    "_auth=",
-                    "_auth ",
-                    "username=",
-                    "password=",
-                    "always-auth=true",
-                ]
-
-                is_actual_credential = any(
-                    indicator in content
-                    for indicator in npm_auth_indicators
+                fixture = is_security_fixture(
+                    file,
+                    repo
                 )
 
-            except Exception:
-                is_actual_credential = False
+                result["sensitive_files"]["environment"].append({
+                    "file": str(file),
+                    "filename": file.name,
+                    "example": ".example" in name,
+                    "production": ".production" in name,
+                    "development": ".development" in name,
+                    "test": ".test" in name,
+                    "local": ".local" in name,
+                    "fixture": fixture
+                })
 
-        if is_actual_credential:
+            # --------------------------------------------------
+            # Private Keys
+            # --------------------------------------------------
 
-            result["sensitive_files"]["credentials"].append({
-                "file": str(file),
-                "filename": file.name,
-                "type": CREDENTIAL_TYPES.get(
-                    name,
-                    "Unknown"
-                )
-            })
+            if file.suffix.lower() in KEY_EXTENSIONS:
 
-        # Docker Secrets
-        if name in DOCKER_SECRET_FILES:
-            result["sensitive_files"]["docker_secrets"].append({
-                "file": str(file),
-                "filename": file.name
-            })
+                if not is_security_fixture(file, repo):
 
-        # Kubernetes Secrets
-        if name in KUBERNETES_SECRET_FILES:
-            result["sensitive_files"]["kubernetes_secrets"].append({
-                "file": str(file),
-                "filename": file.name
-            })
+                    result["sensitive_files"]["keys"].append({
+                        "file": str(file),
+                        "filename": file.name,
+                        "extension": file.suffix.lower(),
+                        "encrypted": file.suffix.lower() in {
+                            ".p12",
+                            ".pfx",
+                            ".jks",
+                            ".keystore"
+                        }
+                    })
+
+            # --------------------------------------------------
+            # Certificates
+            # --------------------------------------------------
+
+            if file.suffix.lower() in CERTIFICATE_EXTENSIONS:
+
+                if not is_security_fixture(file, repo):
+
+                    result["sensitive_files"]["certificates"].append({
+                        "file": str(file),
+                        "filename": file.name,
+                        "extension": file.suffix.lower()
+                    })
+
+            # --------------------------------------------------
+            # Credential Files
+            # --------------------------------------------------
+
+            if name in CREDENTIAL_FILES:
+
+                is_actual_credential = True
+
+                # .npmrc is commonly used for normal npm configuration.
+                # Treat it as a credential only when authentication
+                # configuration is actually present.
+                if name == ".npmrc":
+
+                    try:
+                        content = file.read_text(
+                            encoding="utf-8",
+                            errors="ignore"
+                        ).lower()
+
+                        npm_auth_indicators = [
+                            "_authtoken",
+                            "_auth=",
+                            "_auth ",
+                            "username=",
+                            "password=",
+                            "always-auth=true",
+                        ]
+
+                        is_actual_credential = any(
+                            indicator in content
+                            for indicator in npm_auth_indicators
+                        )
+
+                    except Exception:
+                        is_actual_credential = False
+
+                if is_actual_credential:
+
+                    result["sensitive_files"]["credentials"].append({
+                        "file": str(file),
+                        "filename": file.name,
+                        "type": CREDENTIAL_TYPES.get(
+                            name,
+                            "Unknown"
+                        )
+                    })
+
+            # --------------------------------------------------
+            # Docker Secrets
+            # --------------------------------------------------
+
+            if name in DOCKER_SECRET_FILES:
+
+                result["sensitive_files"]["docker_secrets"].append({
+                    "file": str(file),
+                    "filename": file.name
+                })
+
+            # --------------------------------------------------
+            # Kubernetes Secrets
+            # --------------------------------------------------
+
+            if name in KUBERNETES_SECRET_FILES:
+
+                result["sensitive_files"]["kubernetes_secrets"].append({
+                    "file": str(file),
+                    "filename": file.name
+                })
 
     # --------------------------------------------------
     # Risk Assessment
@@ -326,23 +340,42 @@ def detect_security(repo_path: str):
     issues = result["risk"]["issues"]
 
     if result["sensitive_files"]["keys"]:
-        issues.append("Private key files detected")
+        issues.append(
+            "Private key files detected"
+        )
 
     if result["sensitive_files"]["credentials"]:
-        issues.append("Credential files detected")
+        issues.append(
+            "Credential files detected"
+        )
 
     score = len(issues)
 
     result["risk"]["score"] = score
 
     if score >= 5:
+
         result["risk"]["level"] = "High"
-        result["risk"]["summary"] = "Multiple security risks detected. Review sensitive files and repository configuration."
+
+        result["risk"]["summary"] = (
+            "Multiple security risks detected. "
+            "Review sensitive files and repository configuration."
+        )
+
     elif score >= 2:
+
         result["risk"]["level"] = "Medium"
-        result["risk"]["summary"] = "Some security improvements are recommended."
+
+        result["risk"]["summary"] = (
+            "Some security improvements are recommended."
+        )
+
     else:
+
         result["risk"]["level"] = "Low"
-        result["risk"]["summary"] = "Repository follows basic security practices."
+
+        result["risk"]["summary"] = (
+            "Repository follows basic security practices."
+        )
 
     return result

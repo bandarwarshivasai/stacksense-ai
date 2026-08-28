@@ -1,7 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { motion } from "framer-motion";
 import {
-  FileCode, Folder, Boxes, Gauge, ShieldCheck, Container, Workflow, Sparkles,
-  Check, X, AlertTriangle, ScrollText, Layers, ArrowUpRight, FileWarning,
+  FileCode,
+  Folder,
+  Boxes,
+  Gauge,
+  ShieldCheck,
+  Container,
+  Workflow,
+  Sparkles,
+  Check,
+  X,
+  AlertTriangle,
+  ScrollText,
+  Layers,
+  ArrowUpRight,
+  FileWarning,
+  Loader2,
 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { AppShell } from "@/components/stacksense/AppShell";
@@ -87,22 +102,109 @@ function RepositoryPage() {
   const analysis = selectedAnalysis ?? storedAnalysis;
 
   if (loading) {
-    return (
-      <AppShell>
-        <div className="min-h-[60vh] flex flex-col items-center justify-center text-center">
-          <div className="w-12 h-12 rounded-full border-4 border-primary/20 border-t-primary animate-spin mb-5" />
+  const loadingSteps = [
+    "Connecting to repository",
+    "Cloning repository",
+    "Scanning files and dependencies",
+    "Detecting technologies",
+    "Analyzing architecture",
+    "Running security analysis",
+    "Calculating quality score",
+    "Preparing AI insights",
+  ];
 
-          <h1 className="text-xl font-semibold">
-            Loading repository analysis...
-          </h1>
+  return (
+    <AppShell>
+      <div className="min-h-[70vh] flex items-center justify-center px-4">
+        <Panel strong className="w-full max-w-2xl p-6 sm:p-8">
 
-          <p className="text-sm text-muted-foreground mt-2 max-w-md">
-            StackSense AI is loading the repository intelligence report.
-          </p>
-        </div>
-      </AppShell>
-    );
-  }
+          {/* Header */}
+          <div className="flex flex-col items-center text-center mb-8">
+
+            <motion.div
+              className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-5"
+              animate={{
+                scale: [1, 1.05, 1],
+              }}
+              transition={{
+                duration: 1.8,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            >
+              <Sparkles className="w-7 h-7 text-primary" />
+            </motion.div>
+
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+              Analyzing your repository
+            </h1>
+
+            <p className="text-sm text-muted-foreground mt-2 max-w-md">
+              StackSense AI is cloning, scanning, and analyzing the repository.
+              This may take a little while for larger projects.
+            </p>
+          </div>
+
+          {/* Animated progress line */}
+          <div className="relative h-2 rounded-full bg-white/5 overflow-hidden mb-8">
+            <motion.div
+              className="absolute inset-y-0 left-0 w-1/3 gradient-primary rounded-full"
+              animate={{
+                x: ["-100%", "300%"],
+              }}
+              transition={{
+                duration: 1.8,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            />
+          </div>
+
+          {/* Analysis stages */}
+          <div className="space-y-3">
+            {loadingSteps.map((label, index) => (
+              <motion.div
+                key={label}
+                initial={{
+                  opacity: 0,
+                  x: -8,
+                }}
+                animate={{
+                  opacity: 1,
+                  x: 0,
+                }}
+                transition={{
+                  delay: index * 0.08,
+                  duration: 0.25,
+                }}
+                className="flex items-center gap-3 rounded-xl border border-border bg-white/5 px-4 py-3"
+              >
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                  <Loader2 className="w-4 h-4 text-primary animate-spin" />
+                </div>
+
+                <span className="text-sm">
+                  {label}
+                </span>
+
+                <span className="ml-auto text-xs text-muted-foreground">
+                  Processing
+                </span>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Footer */}
+          <div className="mt-7 pt-5 border-t border-border flex items-center justify-center gap-2 text-xs text-muted-foreground">
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            Please keep this page open while analysis is running
+          </div>
+
+        </Panel>
+      </div>
+    </AppShell>
+  );
+}
 
   if (!analysis) {
     return (
