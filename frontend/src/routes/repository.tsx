@@ -594,34 +594,63 @@ function TechStack({ analysis }: { analysis: any }) {
 }
 
 function Architecture({ analysis }: { analysis: any }) {
- return (
-  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-    {analysis.architecture.map((item: string) => (
-      <Panel
-        key={item}
-        hover
-        className="p-5 border-primary/30"
-      >
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2 min-w-0">
-            <Layers className="w-4 h-4 text-primary shrink-0" />
-            <span className="font-medium truncate">
-              {item}
+  const architectures = Array.isArray(analysis?.architecture)
+    ? analysis.architecture
+    : [];
+
+  if (architectures.length === 0) {
+    return (
+      <Panel className="p-8 flex flex-col items-center justify-center text-center min-h-[220px]">
+        <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
+          <Layers className="w-6 h-6 text-primary" />
+        </div>
+
+        <h3 className="text-lg font-semibold">
+          No architecture detected
+        </h3>
+
+        <p className="text-sm text-muted-foreground max-w-md mt-2">
+          This repository does not contain enough source-code structure
+          to identify a recognized architectural pattern.
+        </p>
+
+        <p className="text-xs text-muted-foreground max-w-md mt-2">
+          Add or analyze a repository with source files and project
+          structure to generate architecture insights.
+        </p>
+      </Panel>
+    );
+  }
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {architectures.map((item: string) => (
+        <Panel
+          key={item}
+          hover
+          className="p-5 border-primary/30"
+        >
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <Layers className="w-4 h-4 text-primary shrink-0" />
+
+              <h3 className="font-semibold truncate">
+                {item}
+              </h3>
+            </div>
+
+            <span className="text-xs px-2 py-1 rounded-full bg-green-500/10 text-green-500">
+              Detected
             </span>
           </div>
 
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md border text-success bg-success/10 border-success/20">
-            Detected
-          </span>
-        </div>
-
-        <p className="text-sm text-muted-foreground">
-          Architecture detected by StackSense AI.
-        </p>
-      </Panel>
-    ))}
-  </div>
-);
+          <p className="text-sm text-muted-foreground">
+            Architecture detected by StackSense AI.
+          </p>
+        </Panel>
+      ))}
+    </div>
+  );
 }
 
 function Quality({ analysis }: { analysis: any }) {
