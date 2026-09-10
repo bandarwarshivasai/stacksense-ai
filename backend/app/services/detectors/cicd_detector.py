@@ -25,7 +25,11 @@ def detect_cicd(repo_path: str):
 
         if os.path.exists(full_path):
 
-            score.add("devops", technology, confidence)
+            score.add(
+                "devops",
+                technology,
+                confidence
+            )
 
             detected_files.append(full_path)
 

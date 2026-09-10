@@ -112,6 +112,13 @@ class AnalysisPipeline:
         cicd_result = detect_cicd(
             self.repo_path
         )
+        cicd_output = {
+                "score": {
+                    "scores": dict(cicd_result["score"].scores),
+                    "categories": dict(cicd_result["score"].categories),
+                },
+                "files": cicd_result["files"],
+            }
 
         license_result = detect_license(
             self.repo_path
@@ -197,7 +204,7 @@ class AnalysisPipeline:
                 docker_result,
 
             "cicd":
-                cicd_result,
+                cicd_output,
 
             "readme":
                 readme_score,
@@ -277,7 +284,7 @@ class AnalysisPipeline:
                 docker_result,
 
             "cicd":
-                cicd_result,
+                cicd_output,
 
             "license":
                 license_result[
