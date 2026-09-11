@@ -1,11 +1,11 @@
 /**
- * Auth API boundary.
+ * Supabase-backed authentication API.
  *
- * Everything the UI needs from an auth backend lives behind this module.
- * Today it is a mock that resolves against localStorage; to go live, replace the
- * bodies below with real `fetch`/axios calls to the StackSense API — the shape of
- * the exported functions and types must stay the same and no UI change is needed.
+ * The exported types and function shapes are kept compatible with
+ * the existing StackSense UI.
  */
+
+import { supabase } from "./supabase";
 
 export type AuthUser = {
   id: string;
@@ -23,9 +23,6 @@ export type Session = {
 };
 
 export const SESSION_STORAGE_KEY = "stacksense.session";
-const USERS_STORAGE_KEY = "stacksense.users";
-const RESET_TOKENS_KEY = "stacksense.resetTokens";
-const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30;
 
 export class AuthError extends Error {
   field?: string;
@@ -34,35 +31,6 @@ export class AuthError extends Error {
     super(message);
     this.name = "AuthError";
     this.field = field;
-  }
-}
-
-const delay = (ms = 700) =>
-  new Promise((r) => setTimeout(r, ms));
-
-function read<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-
-    return raw
-      ? (JSON.parse(raw) as T)
-      : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function write(
-  key: string,
-  value: unknown,
-) {
-  try {
-    localStorage.setItem(
-      key,
-      JSON.stringify(value),
-    );
-  } catch {
-    /* storage unavailable */
   }
 }
 
@@ -82,101 +50,89 @@ function initialsOf(name: string) {
   ).toUpperCase();
 }
 
-type StoredUser = AuthUser & {
-  password: string;
-};
+function mapUser(user: {
+  id: string;
+  email?: string;
+  user_metadata?: Record<string, unknown>;
+}): AuthUser {
+  const metadata = user.user_metadata ?? {};
 
-function demoUsers(): StoredUser[] {
-  return [
-    {
-      id: "u_demo",
-      name: "Jane Doe",
-      email: "jane@stacksense.ai",
-      plan: "Pro",
-      initials: "JD",
-      password: "stacksense",
-    },
-  ];
-}
+  const name =
+    typeof metadata.full_name === "string"
+      ? metadata.full_name
+      : typeof metadata.name === "string"
+        ? metadata.name
+        : user.email?.split("@")[0] ?? "StackSense User";
 
-function allUsers(): StoredUser[] {
-  const stored = read<StoredUser[]>(
-    USERS_STORAGE_KEY,
-    [],
-  );
-
-  const seeded = stored.length
-    ? stored
-    : demoUsers();
-
-  if (!stored.length) {
-    write(
-      USERS_STORAGE_KEY,
-      seeded,
-    );
-  }
-
-  return seeded;
-}
-
-function toSession(
-  user: StoredUser,
-): Session {
-  const {
-    password: _password,
-    ...safe
-  } = user;
+  const avatarUrl =
+    typeof metadata.avatar_url === "string"
+      ? metadata.avatar_url
+      : undefined;
 
   return {
-    token: `mock_${user.id}_${Date.now()}`,
-    user: safe,
+    id: user.id,
+    name,
+    email: user.email ?? "",
+    avatarUrl,
+    plan: "Free",
+    initials: initialsOf(name),
+  };
+}
+
+function mapSession(
+  session: {
+    access_token: string;
+    expires_at?: number;
+    user: {
+      id: string;
+      email?: string;
+      user_metadata?: Record<string, unknown>;
+    };
+  },
+): Session {
+  return {
+    token: session.access_token,
+    user: mapUser(session.user),
     expiresAt:
-      Date.now() + SESSION_TTL_MS,
+      (session.expires_at ?? 0) * 1000,
   };
 }
 
 export function readStoredSession():
   | Session
   | null {
-  const session = read<
-    Session | null
-  >(
-    SESSION_STORAGE_KEY,
-    null,
-  );
-
-  if (!session) {
-    return null;
-  }
-
-  if (
-    session.expiresAt &&
-    session.expiresAt < Date.now()
-  ) {
-    clearStoredSession();
-    return null;
-  }
-
-  return session;
+  // Supabase owns the real authentication session.
+  // This function remains for compatibility with AuthProvider.
+  return null;
 }
 
 export function persistSession(
-  session: Session,
+  _session: Session,
 ) {
-  write(
-    SESSION_STORAGE_KEY,
-    session,
-  );
+  // Supabase automatically persists the authenticated session.
 }
 
 export function clearStoredSession() {
-  try {
-    localStorage.removeItem(
-      SESSION_STORAGE_KEY,
-    );
-  } catch {
-    /* storage unavailable */
+  // Supabase handles session persistence.
+}
+
+async function getCurrentSession(): Promise<Session> {
+  const {
+    data: { session },
+    error,
+  } = await supabase.auth.getSession();
+
+  if (error) {
+    throw new AuthError(error.message);
   }
+
+  if (!session) {
+    throw new AuthError(
+      "You are not signed in.",
+    );
+  }
+
+  return mapSession(session);
 }
 
 export const authApi = {
@@ -184,68 +140,78 @@ export const authApi = {
     email: string,
     password: string,
   ): Promise<Session> {
-    await delay();
+    const {
+      data,
+      error,
+    } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
 
-    const user = allUsers().find(
-      (u) =>
-        u.email.toLowerCase() ===
-        email.trim().toLowerCase(),
-    );
+    if (error) {
+      const message =
+        error.message.toLowerCase();
 
-    if (!user) {
+      if (
+        message.includes("invalid login credentials")
+      ) {
+        throw new AuthError(
+          "Incorrect email or password.",
+          "password",
+        );
+      }
+
+      if (
+        message.includes("email not confirmed")
+      ) {
+        throw new AuthError(
+          "Please confirm your email before signing in.",
+          "email",
+        );
+      }
+
       throw new AuthError(
-        "No account found with that email.",
-        "email",
+        error.message,
       );
     }
 
-    if (user.password !== password) {
+    if (!data.session) {
       throw new AuthError(
-        "Incorrect password. Try again.",
-        "password",
+        "Unable to create your session.",
       );
     }
 
-    return toSession(user);
+    return mapSession(data.session);
   },
 
   async signInWithProvider(
     provider: "github" | "google",
   ): Promise<Session> {
-    await delay(900);
+    const {
+      data,
+      error,
+    } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: {
+        redirectTo:
+          `${window.location.origin}/dashboard`,
+      },
+    });
 
-    const users = allUsers();
-
-    const email = `${provider}.user@stacksense.ai`;
-
-    let user = users.find(
-      (u) => u.email === email,
-    );
-
-    if (!user) {
-      user = {
-        id: `u_${provider}`,
-        name:
-          provider === "github"
-            ? "GitHub User"
-            : "Google User",
-        email,
-        plan: "Pro",
-        initials:
-          provider === "github"
-            ? "GH"
-            : "GO",
-        password:
-          crypto.randomUUID(),
-      };
-
-      write(
-        USERS_STORAGE_KEY,
-        [...users, user],
+    if (error) {
+      throw new AuthError(
+        error.message,
       );
     }
 
-    return toSession(user);
+    if (data.url) {
+      window.location.assign(data.url);
+    }
+
+    // OAuth redirects away from this page.
+    throw new AuthError(
+      "Redirecting to sign in...",
+    );
   },
 
   async signUp(
@@ -253,123 +219,88 @@ export const authApi = {
     email: string,
     password: string,
   ): Promise<Session> {
-    await delay(900);
+    const {
+      data,
+      error,
+    } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        data: {
+          full_name: name.trim(),
+          name: name.trim(),
+        },
+      },
+    });
 
-    const users = allUsers();
+    if (error) {
+      const message =
+        error.message.toLowerCase();
 
-    if (
-      users.some(
-        (u) =>
-          u.email.toLowerCase() ===
-          email.trim().toLowerCase(),
-      )
-    ) {
+      if (
+        message.includes("already registered") ||
+        message.includes("already exists")
+      ) {
+        throw new AuthError(
+          "An account with this email already exists.",
+          "email",
+        );
+      }
+
       throw new AuthError(
-        "An account with this email already exists.",
+        error.message,
+      );
+    }
+
+    if (!data.session) {
+      throw new AuthError(
+        "Account created. Please check your email to confirm your account.",
         "email",
       );
     }
 
-    const user: StoredUser = {
-      id: `u_${Date.now().toString(36)}`,
-      name: name.trim(),
-      email: email.trim(),
-      plan: "Free",
-      initials: initialsOf(name),
-      password,
-    };
-
-    write(
-      USERS_STORAGE_KEY,
-      [...users, user],
-    );
-
-    return toSession(user);
+    return mapSession(data.session);
   },
 
   async requestPasswordReset(
     email: string,
   ): Promise<{ token: string }> {
-    await delay(800);
-
-    const user = allUsers().find(
-      (u) =>
-        u.email.toLowerCase() ===
-        email.trim().toLowerCase(),
+    const {
+      error,
+    } = await supabase.auth.resetPasswordForEmail(
+      email.trim(),
+      {
+        redirectTo:
+          `${window.location.origin}/reset-password`,
+      },
     );
 
-    if (!user) {
+    if (error) {
       throw new AuthError(
-        "No account found with that email.",
+        error.message,
         "email",
       );
     }
 
-    const token =
-      Math.random()
-        .toString(36)
-        .slice(2, 10);
-
-    const tokens = read<
-      Record<string, string>
-    >(
-      RESET_TOKENS_KEY,
-      {},
-    );
-
-    tokens[token] = user.email;
-
-    write(
-      RESET_TOKENS_KEY,
-      tokens,
-    );
-
-    return { token };
+    return { token: "" };
   },
 
   async resetPassword(
-    token: string,
+    _token: string,
     password: string,
   ): Promise<void> {
-    await delay(800);
+    const {
+      error,
+    } = await supabase.auth.updateUser({
+      password,
+    });
 
-    const tokens = read<
-      Record<string, string>
-    >(
-      RESET_TOKENS_KEY,
-      {},
-    );
-
-    const email = tokens[token];
-
-    if (!email) {
+    if (error) {
       throw new AuthError(
-        "This reset link is invalid or has expired.",
-        "token",
+        error.message,
+        "password",
       );
     }
-
-    const users = allUsers().map(
-      (u) =>
-        u.email === email
-          ? {
-              ...u,
-              password,
-            }
-          : u,
-    );
-
-    write(
-      USERS_STORAGE_KEY,
-      users,
-    );
-
-    delete tokens[token];
-
-    write(
-      RESET_TOKENS_KEY,
-      tokens,
-    );
   },
 
   async updateProfile(
@@ -380,51 +311,55 @@ export const authApi = {
       >
     >,
   ): Promise<AuthUser> {
-    await delay(500);
+    const metadata: Record<string, unknown> = {};
 
-    const session =
-      readStoredSession();
+    if (patch.name !== undefined) {
+      metadata.full_name = patch.name;
+      metadata.name = patch.name;
+    }
 
-    if (!session) {
+    if (patch.avatarUrl !== undefined) {
+      metadata.avatar_url =
+        patch.avatarUrl;
+    }
+
+    const {
+      data,
+      error,
+    } = await supabase.auth.updateUser({
+      ...(patch.email !== undefined
+        ? { email: patch.email }
+        : {}),
+      ...(Object.keys(metadata).length
+        ? { data: metadata }
+        : {}),
+    });
+
+    if (error) {
       throw new AuthError(
-        "You are not signed in.",
+        error.message,
       );
     }
 
-    const updated: AuthUser = {
-      ...session.user,
-      ...patch,
-      initials: patch.name
-        ? initialsOf(patch.name)
-        : session.user.initials,
-    };
+    if (!data.user) {
+      throw new AuthError(
+        "Unable to update your profile.",
+      );
+    }
 
-    const users = allUsers().map(
-      (u) =>
-        u.id === updated.id
-          ? {
-              ...u,
-              ...updated,
-            }
-          : u,
-    );
-
-    write(
-      USERS_STORAGE_KEY,
-      users,
-    );
-
-    persistSession({
-      ...session,
-      user: updated,
-    });
-
-    return updated;
+    return mapUser(data.user);
   },
 
   async signOut(): Promise<void> {
-    await delay(150);
-    clearStoredSession();
+    const {
+      error,
+    } = await supabase.auth.signOut();
+
+    if (error) {
+      throw new AuthError(
+        error.message,
+      );
+    }
   },
 };
 
@@ -441,19 +376,12 @@ export type ProfileRepository = {
   score: number;
   grade: string;
   languages: string[];
-  tech_stack: Record<
-    string,
-    unknown
-  >;
-  security: Record<
-    string,
-    unknown
-  >;
+  tech_stack: Record<string, unknown>;
+  security: Record<string, unknown>;
   total_files: number;
   total_folders: number;
   analyzed_at: string;
 };
-
 
 export type ProfileAchievement = {
   id: string;
@@ -462,14 +390,12 @@ export type ProfileAchievement = {
   earned: boolean;
 };
 
-
 export type ProfileActivity = {
   id: string;
   title: string;
   detail: string;
   when: string;
 };
-
 
 export type ProfileData = {
   statistics: {
@@ -481,10 +407,7 @@ export type ProfileData = {
   analyzed_repositories:
     ProfileRepository[];
 
-  languages: Record<
-    string,
-    number
-  >;
+  languages: Record<string, number>;
 
   achievements:
     ProfileAchievement[];
@@ -492,7 +415,6 @@ export type ProfileData = {
   activity:
     ProfileActivity[];
 };
-
 
 export async function getProfile(): Promise<ProfileData> {
   const response = await fetch(
