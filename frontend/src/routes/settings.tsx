@@ -231,7 +231,7 @@ function Settings() {
 
           const response =
             await fetch(
-              "http://127.0.0.1:8000/settings/preferences",
+              `${import.meta.env.VITE_API_URL}/settings/preferences`,
               {
                 headers: {
                   Authorization:
@@ -352,7 +352,7 @@ function Settings() {
 
       const response =
         await fetch(
-          "http://127.0.0.1:8000/settings/preferences",
+          `${import.meta.env.VITE_API_URL}/settings/preferences`,
           {
             method: "PUT",
             headers: {
@@ -452,7 +452,7 @@ function Settings() {
        */
       const response =
         await fetch(
-          "http://127.0.0.1:8000/settings/preferences",
+          `${import.meta.env.VITE_API_URL}/settings/preferences`,
           {
             method: "PUT",
             headers: {
@@ -998,7 +998,7 @@ function Settings() {
 
                     const response =
                       await fetch(
-                        "http://127.0.0.1:8000/settings/history",
+                        `${import.meta.env.VITE_API_URL}/settings/history`,
                         {
                           method:
                             "DELETE",

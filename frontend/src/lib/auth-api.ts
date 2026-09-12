@@ -424,7 +424,7 @@ export async function getProfile(): Promise<ProfileData> {
   }
 
   const response = await fetch(
-    "http://127.0.0.1:8000/profile/",
+    `${import.meta.env.VITE_API_URL}/profile/`,
     {
       headers: {
         Authorization: `Bearer ${session.access_token}`,

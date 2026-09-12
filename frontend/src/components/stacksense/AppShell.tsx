@@ -848,7 +848,7 @@ function AppShellLayout({
       }
 
       const response = await fetch(
-        "http://127.0.0.1:8000/dashboard/",
+        `${import.meta.env.VITE_API_URL}/dashboard/`,
         {
           method: "GET",
           headers: {
