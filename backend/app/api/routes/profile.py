@@ -1,7 +1,9 @@
 from collections import Counter
 from datetime import datetime
-from fastapi import APIRouter
 
+from fastapi import APIRouter, Depends
+
+from app.api.dependencies import get_current_user
 from app.services.dashboard_service import get_analysis_history
 from app.services.conversation_store import (
     get_conversations,
@@ -182,6 +184,7 @@ def _build_achievements(
 def _build_activity(
     analyses: list[dict],
     conversations: list[dict],
+    user_id: str,
 ) -> list[dict]:
     activities = []
 
@@ -212,7 +215,10 @@ def _build_activity(
         conversation_id = conversation.get("id")
 
         full_conversation = (
-            get_conversation(conversation_id)
+            get_conversation(
+                user_id=user_id,
+                conversation_id=conversation_id,
+            )
             if conversation_id
             else None
         )
@@ -276,9 +282,13 @@ def _build_activity(
 
 
 @router.get("/")
-def get_profile():
-    analyses = get_analysis_history()
-    conversations = get_conversations()
+def get_profile(
+    current_user: dict = Depends(get_current_user),
+):
+    user_id = current_user["id"]
+
+    analyses = get_analysis_history(user_id)
+    conversations = get_conversations(user_id)
 
     repositories_analyzed = len(analyses)
 
@@ -303,7 +313,8 @@ def get_profile():
             continue
 
         full_conversation = get_conversation(
-            conversation_id
+            user_id=user_id,
+            conversation_id=conversation_id,
         )
 
         if full_conversation is None:
@@ -337,6 +348,7 @@ def get_profile():
     activity = _build_activity(
         analyses=analyses,
         conversations=conversations,
+        user_id=user_id,
     )
 
     return {

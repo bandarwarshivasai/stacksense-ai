@@ -417,8 +417,19 @@ export type ProfileData = {
 };
 
 export async function getProfile(): Promise<ProfileData> {
+  const { data: { session } } = await supabase.auth.getSession();
+
+  if (!session?.access_token) {
+    throw new Error("You must be signed in to continue.");
+  }
+
   const response = await fetch(
     "http://127.0.0.1:8000/profile/",
+    {
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+      },
+    },
   );
 
   if (!response.ok) {
