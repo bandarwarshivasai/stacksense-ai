@@ -16,11 +16,16 @@ class ChatRequest(BaseModel):
     question: str
 
 
-rag_service = RAGService()
+rag_service = None
 
 
 @router.post("/")
 def chat(request: ChatRequest):
+    global rag_service
+
+    if rag_service is None:
+        rag_service = RAGService()
+    
     try:
         result = rag_service.ask(
             repo_path=request.repo_path,
