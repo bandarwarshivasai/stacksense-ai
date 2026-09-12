@@ -52,6 +52,13 @@ function Dashboard() {
   const [generatingDocs, setGeneratingDocs] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [documentationMessage, setDocumentationMessage] =
+  useState("");
+  const [documentationDialogOpen, setDocumentationDialogOpen] =
+  useState(false);
+
+  const [selectedDocumentationRepo, setSelectedDocumentationRepo] =
+  useState<any>(null);
 
   useEffect(() => {
   async function loadDashboard() {
@@ -272,18 +279,45 @@ const latestAnalysisId = useMemo(() => {
     )[0]?.id;
 }, [dashboardData]);
 
-const handleGenerateDocs = async () => {
-  if (!latestAnalysisId) {
+const handleGenerateDocs = () => {
+  const analyses = dashboardData?.analyses ?? [];
+
+  if (analyses.length === 0) {
     setError("No analyzed repository available.");
+    return;
+  }
+
+  setError("");
+  setDocumentationMessage("");
+  setSelectedDocumentationRepo(null);
+  setDocumentationDialogOpen(true);
+};
+
+const handleGenerateDocsForRepo = async (
+  analysisId: string
+) => {
+  if (!analysisId) {
+    setError("No analyzed repository selected.");
     return;
   }
 
   try {
     setGeneratingDocs(true);
     setError("");
+    setDocumentationMessage("");
+    setDocumentationDialogOpen(false);
 
-    const result = await generateDocumentation(latestAnalysisId);
+    const result = await generateDocumentation(analysisId);
+
     console.log("Generated documentation:", result);
+
+    if (result.enabled === false) {
+      setDocumentationMessage(
+        result.message ||
+          "Documentation generation is disabled in Settings."
+      );
+      return;
+    }
 
     const documentation = result.documentation ?? {};
     const analysis = documentation.analysis ?? {};
@@ -532,7 +566,7 @@ const handleGenerateDocs = async () => {
     y += 7;
 
     doc.text(
-      `Analysis ID: ${latestAnalysisId}`,
+      `Analysis ID: ${analysisId}`,
       margin,
       y
     );
@@ -1065,216 +1099,627 @@ if (error) {
     </AppShell>
   );
 }
-
-  return (
-    <AppShell>
-      <div className="space-y-8">
-        <FadeIn className="flex flex-wrap items-end justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Welcome back, Jane 👋</h1>
-            <p className="text-muted-foreground mt-1 text-sm sm:text-base">
-              Repository intelligence across your workspace.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link to="/chat">
-              <Button variant="outline" className="h-11">
-                <MessageSquare className="w-4 h-4 mr-1.5" /> Open AI Chat
-              </Button>
-            </Link>
-            <Link to="/analyze">
-              <Button className="gradient-primary text-primary-foreground border-0 h-11">
-                <Plus className="w-4 h-4 mr-1.5" /> Analyze Repository
-              </Button>
-            </Link>
-          </div>
-        </FadeIn>
-
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Repositories analyzed" value={dashboardData?.analyses?.length ?? 0} hint="Total completed analyses" icon={GitBranch} delay={0} />
-          <StatCard label="Files analyzed" value={dashboardData?.analyses?.reduce((sum: number, a: any) => sum + (a.total_files ?? 0), 0).toLocaleString() ?? "0"} hint="Across analyzed repositories" icon={Sparkles} delay={0.05} />
-          <StatCard label="Average repo score" value={dashboardData?.analyses?.length ? Math.round(dashboardData.analyses.reduce((sum: number, a: any) => sum + (a.score ?? 0), 0) / dashboardData.analyses.length) : 0} hint="Across analyzed repositories" icon={Gauge} delay={0.1} />
-          <StatCard label="Repositories secured" value={dashboardData?.analyses?.filter((a: any) => a.security?.risk?.level?.toLowerCase() === "low").length ?? 0} hint="Low-risk repositories" icon={ShieldCheck} delay={0.15} />
+return (
+  <AppShell>
+    <div className="space-y-8">
+      <FadeIn className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            Welcome back, Jane 👋
+          </h1>
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
+            Repository intelligence across your workspace.
+          </p>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-3">
-          <SectionCard
-            title="Repository quality scores"
-            description="AI quality scores across analyzed repositories"
-            className="lg:col-span-2"
-          >
-            <div className="h-64 w-full -ml-2">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={realQualityTrend} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                  <defs>
-                    <linearGradient id="scoreFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#3B82F6" stopOpacity={0.5} />
-                      <stop offset="100%" stopColor="#3B82F6" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
-                  <XAxis dataKey="month" stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis domain={[0, 100]} stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} width={32} />
-                  <Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} />
-                  <Area type="monotone" dataKey="score" stroke="#3B82F6" strokeWidth={2} fill="url(#scoreFill)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </SectionCard>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/chat">
+            <Button variant="outline" className="h-11">
+              <MessageSquare className="w-4 h-4 mr-1.5" />
+              Open AI Chat
+            </Button>
+          </Link>
 
-          <SectionCard
-              title="Languages detected"
-              description="Languages detected across analyzed repositories"
-            >
-            <div className="h-44 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie data={realLanguageDistribution} dataKey="value" innerRadius={44} outerRadius={70} paddingAngle={3} stroke="none">
-                    {realLanguageDistribution.map((l) => <Cell key={l.name} fill={l.color} />)}
-                  </Pie>
-                  <Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-            <ul className="mt-4 space-y-2 text-sm">
-              {realLanguageDistribution.map((l) => (
-                <li key={l.name} className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2 min-w-0">
-                    <span className="w-2 h-2 rounded-full shrink-0" style={{ background: l.color }} />
-                    <span className="truncate">{l.name}</span>
-                  </span>
-                  <span className="text-muted-foreground tabular-nums">{l.value}%</span>
-                </li>
-              ))}
-            </ul>
-          </SectionCard>
+          <Link to="/analyze">
+            <Button className="gradient-primary text-primary-foreground border-0 h-11">
+              <Plus className="w-4 h-4 mr-1.5" />
+              Analyze Repository
+            </Button>
+          </Link>
         </div>
+      </FadeIn>
 
-        <div className="grid gap-4 lg:grid-cols-3">
-          <SectionCard title="Technology breakdown" description="Technologies across analyzed repositories" className="lg:col-span-2">
-            <div className="h-56 w-full -ml-2">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={realTechnologyBreakdown} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
-                  <XAxis dataKey="name" stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} interval={0} angle={-15} textAnchor="end" height={46} />
-                  <YAxis stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} width={28} allowDecimals={false} />
-                  <Tooltip cursor={{ fill: "var(--muted)", fillOpacity: 0.5 }} contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} />
-                  <Bar dataKey="count" fill="#06B6D4" radius={[6, 6, 0, 0]} maxBarSize={44} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </SectionCard>
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label="Repositories analyzed"
+          value={dashboardData?.analyses?.length ?? 0}
+          hint="Total completed analyses"
+          icon={GitBranch}
+          delay={0}
+        />
 
-          <SectionCard title="Recent activity" description="Latest events in your workspace">
-            <ol className="relative space-y-5 pl-5">
-              <span className="absolute left-1 top-1 bottom-1 w-px bg-border" aria-hidden />
-              {realActivityFeed.map((a: any) => (
-            <li key={a.id} className="relative">
-              <span
-                className="absolute -left-4.25 top-1.5 w-2 h-2 rounded-full bg-primary ring-4 ring-primary/10"
-                aria-hidden
-              />
+        <StatCard
+          label="Files analyzed"
+          value={
+            dashboardData?.analyses
+              ?.reduce(
+                (sum: number, a: any) =>
+                  sum + (a.total_files ?? 0),
+                0
+              )
+              .toLocaleString() ?? "0"
+          }
+          hint="Across analyzed repositories"
+          icon={Sparkles}
+          delay={0.05}
+        />
 
-              <Link to="/repository" search={{ repoId: String(a.repositoryId), tab: "overview" }} className="block rounded-lg -ml-2 pl-2 py-1 hover:bg-muted/40 transition-colors">
-                <div className="text-sm font-medium">{a.title}</div>
-                <div className="text-xs text-muted-foreground">{a.detail}</div>
-                <div className="text-[11px] text-muted-foreground mt-0.5">
-                  {a.when}
-                </div>
-              </Link>
-            </li>
-          ))}
-            </ol>
-          </SectionCard>
-        </div>
+        <StatCard
+          label="Average repo score"
+          value={
+            dashboardData?.analyses?.length
+              ? Math.round(
+                  dashboardData.analyses.reduce(
+                    (sum: number, a: any) =>
+                      sum + (a.score ?? 0),
+                    0
+                  ) / dashboardData.analyses.length
+                )
+              : 0
+          }
+          hint="Across analyzed repositories"
+          icon={Gauge}
+          delay={0.1}
+        />
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[
-            { title: "Analyze a repository", desc: "Paste any GitHub URL to begin.", to: "/analyze" as const, icon: SearchIcon },
-            { title: "Ask the AI", desc: "Chat with an analyzed codebase.", to: "/chat" as const, icon: MessageSquare },
-            { title: "Review security", desc: "Risk level, policies & secrets.", to: "/repository" as const, search: { repoId: latestAnalysisId, tab: "security" }, icon: ShieldCheck },
-            { title: "Generate docs", desc: "AI README & API reference.", to: "/repository" as const, icon: FileText, action: handleGenerateDocs },
-          ].map((a) => (
-            <Link key={a.title} to={a.to} search={"search" in a ? a.search : undefined} onClick={(e) => { if ("action" in a && a.action) { e.preventDefault(); void a.action(); } }} className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
-              <Panel hover className="p-5 h-full">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
-                    <a.icon className="w-4 h-4 text-primary" />
-                  </div>
-                  <ArrowUpRight className="w-4 h-4 text-muted-foreground" />
-                </div>
-                <div className="font-medium text-sm">{a.title}</div>
-                <div className="text-xs text-muted-foreground mt-1">{a.desc}</div>
-              </Panel>
-            </Link>
-          ))}
-        </div>
+        <StatCard
+          label="Repositories secured"
+          value={
+            dashboardData?.analyses?.filter(
+              (a: any) =>
+                a.security?.risk?.level?.toLowerCase() === "low"
+            ).length ?? 0
+          }
+          hint="Low-risk repositories"
+          icon={ShieldCheck}
+          delay={0.15}
+        />
+      </div>
 
-        <div>
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <h2 className="text-lg sm:text-xl font-semibold">Recent analyses</h2>
-            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-              <div className="relative flex-1 sm:flex-none">
-                <SearchIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search analyses…"
-                  aria-label="Search analyses"
-                  className="h-9 pl-9 w-full sm:w-56 bg-white/5"
+      <div className="grid gap-4 lg:grid-cols-3">
+        <SectionCard
+          title="Repository quality scores"
+          description="AI quality scores across analyzed repositories"
+          className="lg:col-span-2"
+        >
+          <div className="h-64 w-full -ml-2">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart
+                data={realQualityTrend}
+                margin={{
+                  top: 8,
+                  right: 8,
+                  bottom: 0,
+                  left: 0,
+                }}
+              >
+                <defs>
+                  <linearGradient
+                    id="scoreFill"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="0%"
+                      stopColor="#3B82F6"
+                      stopOpacity={0.5}
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor="#3B82F6"
+                      stopOpacity={0}
+                    />
+                  </linearGradient>
+                </defs>
+
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="rgba(255,255,255,0.06)"
+                  vertical={false}
                 />
+
+                <XAxis
+                  dataKey="month"
+                  stroke="rgba(255,255,255,0.4)"
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                />
+
+                <YAxis
+                  domain={[0, 100]}
+                  stroke="rgba(255,255,255,0.4)"
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                  width={32}
+                />
+
+                <Tooltip
+                  contentStyle={tooltipStyle}
+                  itemStyle={tooltipItemStyle}
+                  labelStyle={tooltipLabelStyle}
+                />
+
+                <Area
+                  type="monotone"
+                  dataKey="score"
+                  stroke="#3B82F6"
+                  strokeWidth={2}
+                  fill="url(#scoreFill)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          title="Languages detected"
+          description="Languages detected across analyzed repositories"
+        >
+          <div className="h-44 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={realLanguageDistribution}
+                  dataKey="value"
+                  innerRadius={44}
+                  outerRadius={70}
+                  paddingAngle={3}
+                  stroke="none"
+                >
+                  {realLanguageDistribution.map((l) => (
+                    <Cell
+                      key={l.name}
+                      fill={l.color}
+                    />
+                  ))}
+                </Pie>
+
+                <Tooltip
+                  contentStyle={tooltipStyle}
+                  itemStyle={tooltipItemStyle}
+                  labelStyle={tooltipLabelStyle}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+
+          <ul className="mt-4 space-y-2 text-sm">
+            {realLanguageDistribution.map((l) => (
+              <li
+                key={l.name}
+                className="flex items-center justify-between gap-2"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <span
+                    className="w-2 h-2 rounded-full shrink-0"
+                    style={{ background: l.color }}
+                  />
+                  <span className="truncate">
+                    {l.name}
+                  </span>
+                </span>
+
+                <span className="text-muted-foreground tabular-nums">
+                  {l.value}%
+                </span>
+              </li>
+            ))}
+          </ul>
+        </SectionCard>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <SectionCard
+          title="Technology breakdown"
+          description="Technologies across analyzed repositories"
+          className="lg:col-span-2"
+        >
+          <div className="h-56 w-full -ml-2">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={realTechnologyBreakdown}
+                margin={{
+                  top: 8,
+                  right: 8,
+                  bottom: 0,
+                  left: 0,
+                }}
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="rgba(255,255,255,0.06)"
+                  vertical={false}
+                />
+
+                <XAxis
+                  dataKey="name"
+                  stroke="var(--muted-foreground)"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                  interval={0}
+                  angle={-15}
+                  textAnchor="end"
+                  height={46}
+                />
+
+                <YAxis
+                  stroke="rgba(255,255,255,0.4)"
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                  width={28}
+                  allowDecimals={false}
+                />
+
+                <Tooltip
+                  cursor={{
+                    fill: "var(--muted)",
+                    fillOpacity: 0.5,
+                  }}
+                  contentStyle={tooltipStyle}
+                  itemStyle={tooltipItemStyle}
+                  labelStyle={tooltipLabelStyle}
+                />
+
+                <Bar
+                  dataKey="count"
+                  fill="#06B6D4"
+                  radius={[6, 6, 0, 0]}
+                  maxBarSize={44}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          title="Recent activity"
+          description="Latest events in your workspace"
+        >
+          <ol className="relative space-y-5 pl-5">
+            <span
+              className="absolute left-1 top-1 bottom-1 w-px bg-border"
+              aria-hidden
+            />
+
+            {realActivityFeed.map((a: any) => (
+              <li key={a.id} className="relative">
+                <span
+                  className="absolute -left-4.25 top-1.5 w-2 h-2 rounded-full bg-primary ring-4 ring-primary/10"
+                  aria-hidden
+                />
+
+                <Link
+                  to="/repository"
+                  search={{
+                    repoId: String(a.repositoryId),
+                    tab: "overview",
+                  }}
+                  className="block rounded-lg -ml-2 pl-2 py-1 hover:bg-muted/40 transition-colors"
+                >
+                  <div className="text-sm font-medium">
+                    {a.title}
+                  </div>
+
+                  <div className="text-xs text-muted-foreground">
+                    {a.detail}
+                  </div>
+
+                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                    {a.when}
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </SectionCard>
+      </div>
+
+      {/* Documentation status message */}
+      {documentationMessage && (
+        <div className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+          {documentationMessage}
+        </div>
+      )}
+      {/* Documentation repository selector */}
+{documentationDialogOpen && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+    <div className="w-full max-w-lg rounded-2xl border border-border bg-card shadow-2xl">
+      <div className="flex items-start justify-between gap-4 border-b border-border p-5">
+        <div>
+          <h2 className="text-lg font-semibold">
+            Generate Documentation
+          </h2>
+
+          <p className="mt-1 text-sm text-muted-foreground">
+            Select the analyzed repository you want documentation for.
+          </p>
+        </div>
+
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            setDocumentationDialogOpen(false);
+            setSelectedDocumentationRepo(null);
+          }}
+        >
+          ✕
+        </Button>
+      </div>
+
+      <div className="max-h-[55vh] overflow-y-auto p-5 space-y-3">
+        {(dashboardData?.analyses ?? []).map((analysis: any) => {
+          const isSelected =
+            selectedDocumentationRepo?.id === analysis.id;
+
+          return (
+            <button
+              key={analysis.id}
+              type="button"
+              onClick={() => {
+                setSelectedDocumentationRepo(analysis);
+              }}
+              className={`w-full rounded-xl border p-4 text-left transition-colors ${
+                isSelected
+                  ? "border-primary bg-primary/10"
+                  : "border-border hover:bg-muted/40"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="font-medium truncate">
+                    {analysis.repository ?? "Unknown Repository"}
+                  </div>
+
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {analysis.total_files ?? 0} files •{" "}
+                    {analysis.total_folders ?? 0} folders
+                  </div>
+                </div>
+
+                {isSelected && (
+                  <div className="text-xs font-medium text-primary shrink-0">
+                    Selected
+                  </div>
+                )}
               </div>
-              <Select value={risk} onValueChange={setRisk}>
-                <SelectTrigger className="h-9 w-32.5" aria-label="Filter by risk">
-                  <Filter className="w-3.5 h-3.5 mr-1" />
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All risk</SelectItem>
-                  <SelectItem value="low">Low risk</SelectItem>
-                  <SelectItem value="medium">Medium risk</SelectItem>
-                  <SelectItem value="high">High risk</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select value={sort} onValueChange={setSort}>
-              <SelectTrigger className="h-9 w-32.5" aria-label="Sort analyses">
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex justify-end gap-2 border-t border-border p-5">
+        <Button
+          variant="outline"
+          onClick={() => {
+            setDocumentationDialogOpen(false);
+            setSelectedDocumentationRepo(null);
+          }}
+        >
+          Cancel
+        </Button>
+
+        <Button
+          disabled={!selectedDocumentationRepo || generatingDocs}
+          onClick={() => {
+            if (!selectedDocumentationRepo?.id) {
+              return;
+            }
+
+            void handleGenerateDocsForRepo(
+              selectedDocumentationRepo.id
+            );
+          }}
+        >
+          {generatingDocs
+            ? "Generating..."
+            : "Generate Documentation"}
+        </Button>
+      </div>
+    </div>
+  </div>
+)}
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          {
+            title: "Analyze a repository",
+            desc: "Paste any GitHub URL to begin.",
+            to: "/analyze" as const,
+            icon: SearchIcon,
+          },
+          {
+            title: "Ask the AI",
+            desc: "Chat with an analyzed codebase.",
+            to: "/chat" as const,
+            icon: MessageSquare,
+          },
+          {
+            title: "Review security",
+            desc: "Risk level, policies & secrets.",
+            to: "/repository" as const,
+            search: {
+              repoId: latestAnalysisId,
+              tab: "security",
+            },
+            icon: ShieldCheck,
+          },
+          {
+            title: "Generate docs",
+            desc: "AI README & API reference.",
+            to: "/repository" as const,
+            icon: FileText,
+            action: handleGenerateDocs,
+          },
+        ].map((a) => (
+          <Link
+            key={a.title}
+            to={a.to}
+            search={"search" in a ? a.search : undefined}
+            onClick={(e) => {
+              if ("action" in a && a.action) {
+                e.preventDefault();
+                void a.action();
+              }
+            }}
+            className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+          >
+            <Panel hover className="p-5 h-full">
+              <div className="flex items-center justify-between mb-3">
+                <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <a.icon className="w-4 h-4 text-primary" />
+                </div>
+
+                <ArrowUpRight className="w-4 h-4 text-muted-foreground" />
+              </div>
+
+              <div className="font-medium text-sm">
+                {a.title}
+              </div>
+
+              <div className="text-xs text-muted-foreground mt-1">
+                {a.desc}
+              </div>
+            </Panel>
+          </Link>
+        ))}
+      </div>
+
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 className="text-lg sm:text-xl font-semibold">
+            Recent analyses
+          </h2>
+
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <div className="relative flex-1 sm:flex-none">
+              <SearchIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search analyses…"
+                aria-label="Search analyses"
+                className="h-9 pl-9 w-full sm:w-56 bg-white/5"
+              />
+            </div>
+
+            <Select
+              value={risk}
+              onValueChange={setRisk}
+            >
+              <SelectTrigger
+                className="h-9 w-32.5"
+                aria-label="Filter by risk"
+              >
+                <Filter className="w-3.5 h-3.5 mr-1" />
                 <SelectValue />
               </SelectTrigger>
 
               <SelectContent>
-                <SelectItem value="score">Top score</SelectItem>
-                <SelectItem value="lowest-score">Lowest score</SelectItem>
-                <SelectItem value="files">Largest</SelectItem>
-                <SelectItem value="smallest">Smallest</SelectItem>
-                <SelectItem value="newest">Newest</SelectItem>
-                <SelectItem value="oldest">Oldest</SelectItem>
-                <SelectItem value="name">Name A–Z</SelectItem>
-                <SelectItem value="name-desc">Name Z–A</SelectItem>
+                <SelectItem value="all">
+                  All risk
+                </SelectItem>
+                <SelectItem value="low">
+                  Low risk
+                </SelectItem>
+                <SelectItem value="medium">
+                  Medium risk
+                </SelectItem>
+                <SelectItem value="high">
+                  High risk
+                </SelectItem>
               </SelectContent>
             </Select>
-            </div>
-          </div>
 
-          {repos.length === 0 ? (
-            <Panel>
-              <EmptyState
-                icon={Activity}
-                title="No analyses match your filters"
-                description="Try a different search term or reset the risk filter to see all analyzed repositories."
-                action={
-                  <Button variant="outline" onClick={() => { setQuery(""); setRisk("all"); }}>
-                    Reset filters
-                  </Button>
-                }
-              />
-            </Panel>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-              {repos.map((r) => <RepoCard key={r.id} repo={r} />)}
-            </div>
-          )}
+            <Select
+              value={sort}
+              onValueChange={setSort}
+            >
+              <SelectTrigger
+                className="h-9 w-32.5"
+                aria-label="Sort analyses"
+              >
+                <SelectValue />
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectItem value="score">
+                  Top score
+                </SelectItem>
+                <SelectItem value="lowest-score">
+                  Lowest score
+                </SelectItem>
+                <SelectItem value="files">
+                  Largest
+                </SelectItem>
+                <SelectItem value="smallest">
+                  Smallest
+                </SelectItem>
+                <SelectItem value="newest">
+                  Newest
+                </SelectItem>
+                <SelectItem value="oldest">
+                  Oldest
+                </SelectItem>
+                <SelectItem value="name">
+                  Name A–Z
+                </SelectItem>
+                <SelectItem value="name-desc">
+                  Name Z–A
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
+
+        {repos.length === 0 ? (
+          <Panel>
+            <EmptyState
+              icon={Activity}
+              title="No analyses match your filters"
+              description="Try a different search term or reset the risk filter to see all analyzed repositories."
+              action={
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setQuery("");
+                    setRisk("all");
+                  }}
+                >
+                  Reset filters
+                </Button>
+              }
+            />
+          </Panel>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            {repos.map((r) => (
+              <RepoCard
+                key={r.id}
+                repo={r}
+              />
+            ))}
+          </div>
+        )}
       </div>
-    </AppShell>
-  );
+    </div>
+  </AppShell>
+);
 }

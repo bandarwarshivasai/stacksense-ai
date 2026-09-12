@@ -1,10 +1,9 @@
-import json
-from pathlib import Path
+from fastapi import APIRouter, Depends, HTTPException
 
-from fastapi import APIRouter, HTTPException
-
+from app.api.dependencies import get_current_user
 from app.services.dashboard_service import get_analysis_by_id
 from app.services.documentation_service import generate_documentation
+from app.services.supabase_service import supabase
 
 
 router = APIRouter(
@@ -13,52 +12,54 @@ router = APIRouter(
 )
 
 
-SETTINGS_PATH = (
-    Path(__file__).resolve().parents[3]
-    / "data"
-    / "settings.json"
-)
+DEFAULT_GENERATE_DOCUMENTATION = True
 
 
-def get_documentation_preference() -> bool:
+def get_documentation_preference(
+    user_id: str,
+) -> bool:
     """
     Read the Generate documentation preference
-    from the shared settings.json file.
+    for the authenticated user from Supabase.
     """
 
-    default_value = True
+    response = (
+        supabase
+        .table("user_settings")
+        .select("analysis")
+        .eq("user_id", user_id)
+        .execute()
+    )
 
-    try:
-        if not SETTINGS_PATH.exists():
-            return default_value
+    rows = response.data or []
 
-        with SETTINGS_PATH.open(
-            "r",
-            encoding="utf-8",
-        ) as file:
-            settings = json.load(file)
+    if not rows:
+        return DEFAULT_GENERATE_DOCUMENTATION
 
-        return settings.get(
-            "analysis",
-            {},
-        ).get(
-            "Generate documentation",
-            default_value,
-        )
+    analysis_settings = rows[0].get(
+        "analysis",
+        {},
+    )
 
-    except (
-        json.JSONDecodeError,
-        OSError,
-    ):
-        return default_value
+    if not isinstance(analysis_settings, dict):
+        return DEFAULT_GENERATE_DOCUMENTATION
+
+    return analysis_settings.get(
+        "Generate documentation",
+        DEFAULT_GENERATE_DOCUMENTATION,
+    )
 
 
 @router.get("/{analysis_id}")
 def get_documentation(
     analysis_id: str,
+    current_user: dict = Depends(get_current_user),
 ):
+    user_id = current_user["id"]
+
     record = get_analysis_by_id(
-        analysis_id
+        user_id=user_id,
+        analysis_id=analysis_id,
     )
 
     if record is None:
@@ -67,8 +68,8 @@ def get_documentation(
             detail="Analysis not found",
         )
 
-    generate_docs = (
-        get_documentation_preference()
+    generate_docs = get_documentation_preference(
+        user_id,
     )
 
     if not generate_docs:
