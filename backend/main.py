@@ -1,4 +1,5 @@
 from dotenv import load_dotenv
+import os
 
 load_dotenv()
 
@@ -24,7 +25,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:8080",
+         os.getenv("FRONTEND_URL", "http://localhost:8080"),
     ],
     allow_credentials=True,
     allow_methods=["*"],
