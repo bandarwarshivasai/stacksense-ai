@@ -69,3 +69,5 @@ Thumbs.db
 # ================================
 .vscode/
 backend/data/settings.json
+
+backend/data/
