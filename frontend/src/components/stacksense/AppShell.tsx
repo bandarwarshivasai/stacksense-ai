@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { getDashboardData } from "@/api/repository";
+import { supabase } from "@/lib/supabase";
 import {
   Link,
   useRouterState,
@@ -829,16 +830,31 @@ function AppShellLayout({
 
   const navigate =
     useNavigate();
-  
-  useEffect(() => {
+ useEffect(() => {
   let mounted = true;
 
   const checkBackend = async () => {
     try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session?.access_token) {
+        if (mounted) {
+          setBackendOnline(false);
+        }
+
+        return;
+      }
+
       const response = await fetch(
         "http://127.0.0.1:8000/dashboard/",
         {
           method: "GET",
+          headers: {
+            Authorization:
+              `Bearer ${session.access_token}`,
+          },
         }
       );
 
@@ -864,7 +880,6 @@ function AppShellLayout({
     window.clearInterval(interval);
   };
 }, []);
-
   useEffect(() => {
     try {
       setCollapsed(

@@ -1,6 +1,9 @@
+
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+
+import { supabase } from "@/lib/supabase";
 
 import { AppShell } from "@/components/stacksense/AppShell";
 import { Switch } from "@/components/ui/switch";
@@ -216,9 +219,25 @@ function Settings() {
         try {
           setLoadingPreferences(true);
 
+          const {
+            data: { session },
+          } = await supabase.auth.getSession();
+
+          if (!session?.access_token) {
+            throw new Error(
+              "You must be signed in to continue.",
+            );
+          }
+
           const response =
             await fetch(
               "http://127.0.0.1:8000/settings/preferences",
+              {
+                headers: {
+                  Authorization:
+                    `Bearer ${session.access_token}`,
+                },
+              },
             );
 
           if (!response.ok) {
@@ -321,6 +340,16 @@ function Settings() {
     setSaving(true);
 
     try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session?.access_token) {
+        throw new Error(
+          "You must be signed in to continue.",
+        );
+      }
+
       const response =
         await fetch(
           "http://127.0.0.1:8000/settings/preferences",
@@ -329,6 +358,8 @@ function Settings() {
             headers: {
               "Content-Type":
                 "application/json",
+              Authorization:
+                `Bearer ${session.access_token}`,
             },
             body: JSON.stringify({
               analysis,
@@ -406,6 +437,16 @@ function Settings() {
     setTheme("dark");
 
     try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session?.access_token) {
+        throw new Error(
+          "You must be signed in to continue.",
+        );
+      }
+
       /*
        * Reset backend preferences too.
        */
@@ -417,6 +458,8 @@ function Settings() {
             headers: {
               "Content-Type":
                 "application/json",
+              Authorization:
+                `Bearer ${session.access_token}`,
             },
             body: JSON.stringify({
               analysis:
@@ -938,12 +981,31 @@ function Settings() {
 
                   try {
 
+                    const {
+                      data: {
+                        session,
+                      },
+                    } =
+                      await supabase.auth.getSession();
+
+                    if (
+                      !session?.access_token
+                    ) {
+                      throw new Error(
+                        "You must be signed in to continue.",
+                      );
+                    }
+
                     const response =
                       await fetch(
                         "http://127.0.0.1:8000/settings/history",
                         {
                           method:
                             "DELETE",
+                          headers: {
+                            Authorization:
+                              `Bearer ${session.access_token}`,
+                          },
                         },
                       );
 

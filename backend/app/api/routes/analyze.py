@@ -32,7 +32,10 @@ def analyze_repository(
     try:
         repo = clone_repository(request.repo_url)
         analysis = scan_repository(repo["path"])
-        detection = detect_tech_stack(repo["path"])
+        detection = detect_tech_stack(
+        repo["path"],
+        user_id=current_user["id"],
+    )
 
         # Convert custom TechnologyScore objects into
         # JSON-compatible dictionaries before storing/returning.

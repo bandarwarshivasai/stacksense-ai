@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+from app.services.supabase_service import supabase
+
 from app.services.detectors.config_detector import detect_config
 from app.services.detectors.dependency_detector import detect_dependencies
 from app.services.detectors.folder_detector import detect_folder_structure
@@ -17,17 +19,17 @@ from app.services.pipeline.registry import DetectorRegistry
 from app.services.recommendation_service import generate_recommendations
 
 
-def get_analysis_preferences():
+def get_analysis_preferences(user_id=None):
     """
-    Load repository analysis preferences from the
-    same settings.json used by the Settings page.
-    """
+    Load repository analysis preferences.
 
-    settings_path = (
-        Path(__file__).resolve().parents[3]
-        / "data"
-        / "settings.json"
-    )
+    If a user_id is provided, load the user's preferences
+    from Supabase.
+
+    If no user_id is provided, fall back to the legacy
+    settings.json file for internal callers that do not
+    yet provide a user ID.
+    """
 
     defaults = {
         "Deep security scan": True,
@@ -35,6 +37,46 @@ def get_analysis_preferences():
         "Detect architecture patterns": True,
         "Include test coverage signals": False,
     }
+
+    # --------------------------------------------------
+    # Supabase user settings
+    # --------------------------------------------------
+
+    if user_id:
+        try:
+            response = (
+                supabase
+                .table("user_settings")
+                .select("analysis")
+                .eq("user_id", user_id)
+                .maybe_single()
+                .execute()
+            )
+
+            settings = response.data or {}
+
+            return {
+                **defaults,
+                **(settings.get("analysis") or {}),
+            }
+
+        except Exception as error:
+            print(
+                "Failed to load user analysis preferences:",
+                error,
+            )
+
+            return defaults
+
+    # --------------------------------------------------
+    # Legacy fallback
+    # --------------------------------------------------
+
+    settings_path = (
+        Path(__file__).resolve().parents[3]
+        / "data"
+        / "settings.json"
+    )
 
     try:
         if not settings_path.exists():
@@ -63,15 +105,22 @@ def get_analysis_preferences():
 
 class AnalysisPipeline:
 
-    def __init__(self, repo_path):
+    def __init__(
+        self,
+        repo_path,
+        user_id=None,
+    ):
         self.repo_path = repo_path
+        self.user_id = user_id
 
     def run(self):
 
         registry = DetectorRegistry()
 
         # Load current analysis preferences.
-        analysis_preferences = get_analysis_preferences()
+        analysis_preferences = get_analysis_preferences(
+            self.user_id
+        )
 
         # --------------------------------------------------
         # Detect technologies
@@ -112,13 +161,18 @@ class AnalysisPipeline:
         cicd_result = detect_cicd(
             self.repo_path
         )
+
         cicd_output = {
-                "score": {
-                    "scores": dict(cicd_result["score"].scores),
-                    "categories": dict(cicd_result["score"].categories),
-                },
-                "files": cicd_result["files"],
-            }
+            "score": {
+                "scores": dict(
+                    cicd_result["score"].scores
+                ),
+                "categories": dict(
+                    cicd_result["score"].categories
+                ),
+            },
+            "files": cicd_result["files"],
+        }
 
         license_result = detect_license(
             self.repo_path
