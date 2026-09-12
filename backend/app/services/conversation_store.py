@@ -1,391 +1,297 @@
-import sqlite3
 from datetime import datetime, timezone
-from pathlib import Path
-from uuid import uuid4
+from uuid import UUID
 
-
-# backend/data/chat_history.db
-DATABASE_PATH = (
-    Path(__file__).resolve().parents[2]
-    / "data"
-    / "chat_history.db"
-)
-
-
-def _get_connection() -> sqlite3.Connection:
-    DATABASE_PATH.parent.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
-
-    connection = sqlite3.connect(
-        DATABASE_PATH
-    )
-
-    connection.row_factory = sqlite3.Row
-
-    return connection
+from app.services.supabase_service import supabase
 
 
 def _now() -> str:
-    return datetime.now(
-        timezone.utc
-    ).isoformat()
+    return datetime.now(timezone.utc).isoformat()
 
 
-def initialize_database() -> None:
-    connection = _get_connection()
-
+def _conversation_uuid(conversation_id: str) -> str:
     try:
-        connection.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS conversations (
-                id TEXT PRIMARY KEY,
-                repository_key TEXT NOT NULL,
-                repo_path TEXT NOT NULL,
-                title TEXT NOT NULL,
-                pinned INTEGER NOT NULL DEFAULT 0,
-                created_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL
-            );
+        return str(UUID(conversation_id))
+    except ValueError:
+        return conversation_id
 
-            CREATE TABLE IF NOT EXISTS messages (
-                id TEXT PRIMARY KEY,
-                conversation_id TEXT NOT NULL,
-                role TEXT NOT NULL,
-                content TEXT NOT NULL,
-                created_at TEXT NOT NULL,
-                FOREIGN KEY (
-                    conversation_id
-                )
-                REFERENCES conversations(id)
-                ON DELETE CASCADE
-            );
 
-            CREATE INDEX IF NOT EXISTS
-            idx_conversations_updated
-            ON conversations(updated_at);
+def _format_conversation(row: dict) -> dict:
+    return {
+        "id": row["id"],
+        "repository_key": row["repository_key"],
+        "repo_path": row["repo_path"],
+        "title": row["title"],
+        "pinned": bool(row["pinned"]),
+        "created_at": row["created_at"],
+        "updated_at": row["updated_at"],
+    }
 
-            CREATE INDEX IF NOT EXISTS
-            idx_messages_conversation
-            ON messages(conversation_id);
-            """
-        )
 
-        connection.commit()
-
-    finally:
-        connection.close()
+def _format_message(row: dict) -> dict:
+    return {
+        "id": row["id"],
+        "conversation_id": row["conversation_id"],
+        "role": row["role"],
+        "content": row["content"],
+        "created_at": row["created_at"],
+    }
 
 
 def create_conversation(
+    user_id: str,
     repo_path: str,
     repository_key: str,
     title: str = "New chat",
 ) -> dict:
-    conversation_id = str(uuid4())
     timestamp = _now()
 
-    connection = _get_connection()
-
-    try:
-        connection.execute(
-            """
-            INSERT INTO conversations (
-                id,
-                repository_key,
-                repo_path,
-                title,
-                pinned,
-                created_at,
-                updated_at
-            )
-            VALUES (?, ?, ?, ?, 0, ?, ?)
-            """,
-            (
-                conversation_id,
-                repository_key,
-                repo_path,
-                title,
-                timestamp,
-                timestamp,
-            ),
+    response = (
+        supabase
+        .table("conversations")
+        .insert(
+            {
+                "user_id": user_id,
+                "repository_key": repository_key,
+                "repo_path": repo_path,
+                "title": title,
+                "pinned": False,
+                "created_at": timestamp,
+                "updated_at": timestamp,
+            }
         )
+        .execute()
+    )
 
-        connection.commit()
+    if not response.data:
+        raise RuntimeError("Failed to create conversation.")
 
-    finally:
-        connection.close()
-
-    return {
-        "id": conversation_id,
-        "repository_key": repository_key,
-        "repo_path": repo_path,
-        "title": title,
-        "pinned": False,
-        "created_at": timestamp,
-        "updated_at": timestamp,
-    }
+    return _format_conversation(response.data[0])
 
 
 def add_message(
+    user_id: str,
     conversation_id: str,
     role: str,
     content: str,
 ) -> dict:
-    message_id = str(uuid4())
+    conversation_id = _conversation_uuid(conversation_id)
+
+    # Explicit ownership check because the backend uses the Supabase
+    # secret key, which bypasses RLS.
+    conversation_response = (
+        supabase
+        .table("conversations")
+        .select("id")
+        .eq("id", conversation_id)
+        .eq("user_id", user_id)
+        .maybe_single()
+        .execute()
+    )
+
+    if not conversation_response.data:
+        raise ValueError("Conversation not found.")
+
     timestamp = _now()
 
-    connection = _get_connection()
-
-    try:
-        cursor = connection.execute(
-            """
-            INSERT INTO messages (
-                id,
-                conversation_id,
-                role,
-                content,
-                created_at
-            )
-            VALUES (?, ?, ?, ?, ?)
-            """,
-            (
-                message_id,
-                conversation_id,
-                role,
-                content,
-                timestamp,
-            ),
+    response = (
+        supabase
+        .table("messages")
+        .insert(
+            {
+                "conversation_id": conversation_id,
+                "role": role,
+                "content": content,
+                "created_at": timestamp,
+            }
         )
+        .execute()
+    )
 
-        connection.execute(
-            """
-            UPDATE conversations
-            SET updated_at = ?
-            WHERE id = ?
-            """,
-            (
-                timestamp,
-                conversation_id,
-            ),
+    if not response.data:
+        raise RuntimeError("Failed to save message.")
+
+    supabase.table("conversations").update(
+        {
+            "updated_at": timestamp,
+        }
+    ).eq(
+        "id",
+        conversation_id,
+    ).eq(
+        "user_id",
+        user_id,
+    ).execute()
+
+    return _format_message(response.data[0])
+
+
+def get_conversations(user_id: str) -> list[dict]:
+    response = (
+        supabase
+        .table("conversations")
+        .select(
+            "id,repository_key,repo_path,title,pinned,created_at,updated_at"
         )
-
-        connection.commit()
-
-    finally:
-        connection.close()
-
-    return {
-        "id": message_id,
-        "conversation_id": conversation_id,
-        "role": role,
-        "content": content,
-        "created_at": timestamp,
-    }
-
-
-def get_conversations() -> list[dict]:
-    connection = _get_connection()
-
-    try:
-        rows = connection.execute(
-            """
-            SELECT
-                id,
-                repository_key,
-                repo_path,
-                title,
-                pinned,
-                created_at,
-                updated_at
-            FROM conversations
-            ORDER BY
-                pinned DESC,
-                updated_at DESC
-            """
-        ).fetchall()
-
-    finally:
-        connection.close()
+        .eq("user_id", user_id)
+        .order("pinned", desc=True)
+        .order("updated_at", desc=True)
+        .execute()
+    )
 
     return [
-        {
-            "id": row["id"],
-            "repository_key": row["repository_key"],
-            "repo_path": row["repo_path"],
-            "title": row["title"],
-            "pinned": bool(row["pinned"]),
-            "created_at": row["created_at"],
-            "updated_at": row["updated_at"],
-        }
-        for row in rows
+        _format_conversation(row)
+        for row in (response.data or [])
     ]
 
 
 def get_conversation(
+    user_id: str,
     conversation_id: str,
 ) -> dict | None:
-    connection = _get_connection()
+    conversation_id = _conversation_uuid(conversation_id)
 
-    try:
-        conversation = connection.execute(
-            """
-            SELECT
-                id,
-                repository_key,
-                repo_path,
-                title,
-                pinned,
-                created_at,
-                updated_at
-            FROM conversations
-            WHERE id = ?
-            """,
-            (conversation_id,),
-        ).fetchone()
+    conversation_response = (
+        supabase
+        .table("conversations")
+        .select(
+            "id,repository_key,repo_path,title,pinned,created_at,updated_at"
+        )
+        .eq("id", conversation_id)
+        .eq("user_id", user_id)
+        .maybe_single()
+        .execute()
+    )
 
-        if conversation is None:
-            return None
+    if not conversation_response.data:
+        return None
 
-        messages = connection.execute(
-            """
-            SELECT
-                id,
-                conversation_id,
-                role,
-                content,
-                created_at
-            FROM messages
-            WHERE conversation_id = ?
-            ORDER BY created_at ASC
-            """,
-            (conversation_id,),
-        ).fetchall()
+    message_response = (
+        supabase
+        .table("messages")
+        .select(
+            "id,conversation_id,role,content,created_at"
+        )
+        .eq("conversation_id", conversation_id)
+        .order("created_at")
+        .execute()
+    )
 
-    finally:
-        connection.close()
+    conversation = _format_conversation(
+        conversation_response.data
+    )
 
-    return {
-        "id": conversation["id"],
-        "repository_key": conversation["repository_key"],
-        "repo_path": conversation["repo_path"],
-        "title": conversation["title"],
-        "pinned": bool(conversation["pinned"]),
-        "created_at": conversation["created_at"],
-        "updated_at": conversation["updated_at"],
-        "messages": [
-            {
-                "id": message["id"],
-                "conversation_id": message["conversation_id"],
-                "role": message["role"],
-                "content": message["content"],
-                "created_at": message["created_at"],
-            }
-            for message in messages
-        ],
-    }
-    
+    conversation["messages"] = [
+        _format_message(row)
+        for row in (message_response.data or [])
+    ]
+
+    return conversation
+
+
 def set_title(
+    user_id: str,
     conversation_id: str,
     title: str,
 ) -> dict | None:
-    connection = _get_connection()
+    conversation_id = _conversation_uuid(conversation_id)
+    timestamp = _now()
 
-    try:
-        cursor = connection.execute(
-            """
-            UPDATE conversations
-            SET
-                title = ?,
-                updated_at = ?
-            WHERE id = ?
-            """,
-            (
-                title,
-                _now(),
-                conversation_id,
-            ),
+    response = (
+        supabase
+        .table("conversations")
+        .update(
+            {
+                "title": title,
+                "updated_at": timestamp,
+            }
         )
+        .eq("id", conversation_id)
+        .eq("user_id", user_id)
+        .execute()
+    )
 
-        connection.commit()
+    if not response.data:
+        return None
 
-        if cursor.rowcount == 0:
-            return None
-
-    finally:
-        connection.close()
-
-    return get_conversation(conversation_id)
+    return get_conversation(
+        user_id,
+        conversation_id,
+    )
 
 
 def set_pinned(
+    user_id: str,
     conversation_id: str,
     pinned: bool,
 ) -> dict | None:
-    connection = _get_connection()
+    conversation_id = _conversation_uuid(conversation_id)
+    timestamp = _now()
 
-    try:
-        cursor = connection.execute(
-            """
-            UPDATE conversations
-            SET
-                pinned = ?,
-                updated_at = ?
-            WHERE id = ?
-            """,
-            (
-                1 if pinned else 0,
-                _now(),
-                conversation_id,
-            ),
+    response = (
+        supabase
+        .table("conversations")
+        .update(
+            {
+                "pinned": pinned,
+                "updated_at": timestamp,
+            }
         )
+        .eq("id", conversation_id)
+        .eq("user_id", user_id)
+        .execute()
+    )
 
-        connection.commit()
+    if not response.data:
+        return None
 
-        if cursor.rowcount == 0:
-            return None
-
-    finally:
-        connection.close()
-
-    return get_conversation(conversation_id)
+    return get_conversation(
+        user_id,
+        conversation_id,
+    )
 
 
 def delete_conversation(
+    user_id: str,
     conversation_id: str,
 ) -> bool:
-    connection = _get_connection()
+    conversation_id = _conversation_uuid(conversation_id)
 
-    try:
-        cursor = connection.execute(
-            """
-            DELETE FROM conversations
-            WHERE id = ?
-            """,
-            (conversation_id,),
-        )
+    response = (
+        supabase
+        .table("conversations")
+        .delete()
+        .eq("id", conversation_id)
+        .eq("user_id", user_id)
+        .execute()
+    )
 
-        connection.commit()
+    return bool(response.data)
 
-        return cursor.rowcount > 0
 
-    finally:
-        connection.close()
-        
-def clear_conversations() -> None:
-    connection = _get_connection()
+def clear_conversations(user_id: str) -> None:
+    conversations_response = (
+        supabase
+        .table("conversations")
+        .select("id")
+        .eq("user_id", user_id)
+        .execute()
+    )
 
-    try:
-        connection.execute(
-            "DELETE FROM messages"
-        )
+    conversation_ids = [
+        row["id"]
+        for row in (conversations_response.data or [])
+    ]
 
-        connection.execute(
-            "DELETE FROM conversations"
-        )
+    if not conversation_ids:
+        return
 
-        connection.commit()
+    for conversation_id in conversation_ids:
+        supabase.table("messages").delete().eq(
+            "conversation_id",
+            conversation_id,
+        ).execute()
 
-    finally:
-        connection.close()
+    supabase.table("conversations").delete().eq(
+        "user_id",
+        user_id,
+    ).execute()

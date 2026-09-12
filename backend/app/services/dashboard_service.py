@@ -1,107 +1,139 @@
-import json
-import os
 from datetime import datetime, timezone
-from uuid import uuid4
+
+from app.services.supabase_service import supabase
 
 
-HISTORY_FILE = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
-    "data",
-    "analysis_history.json",
-)
-
-
-def _ensure_history_file():
-    os.makedirs(os.path.dirname(HISTORY_FILE), exist_ok=True)
-
-    if not os.path.exists(HISTORY_FILE):
-        with open(HISTORY_FILE, "w", encoding="utf-8") as file:
-            json.dump([], file, indent=2)
-
-
-def _load_history():
-    _ensure_history_file()
-
-    try:
-        with open(HISTORY_FILE, "r", encoding="utf-8") as file:
-            return json.load(file)
-    except (json.JSONDecodeError, OSError):
-        return []
-
-
-def _save_history(history):
-    _ensure_history_file()
-
-    with open(HISTORY_FILE, "w", encoding="utf-8") as file:
-        json.dump(history, file, indent=2, default=str)
-
-
-def save_analysis_history(repo, analysis, detection, repo_url):
-    history = _load_history()
+def save_analysis_history(
+    repo,
+    analysis,
+    detection,
+    repo_url,
+    user_id,
+):
+    quality = detection.get("quality", {})
+    tech_stack = detection.get("tech_stack", {})
+    security = detection.get("security", {})
 
     record = {
-        "id": str(uuid4()),
+        "user_id": user_id,
         "repository": repo["repository"],
         "url": repo_url,
         "path": repo["path"],
-        "score": detection.get("quality", {}).get("overall_score", 0),
-        "grade": detection.get("quality", {}).get("grade", "Unknown"),
-        "languages": detection.get("tech_stack", {}).get("languages", []),
-        "tech_stack": detection.get("tech_stack", {}),
-        "security": detection.get("security", {}),
+        "score": quality.get("overall_score", 0),
+        "grade": quality.get("grade", "Unknown"),
+        "languages": tech_stack.get("languages", []),
+        "tech_stack": tech_stack,
+        "security": security,
         "total_files": analysis.get("total_files", 0),
         "total_folders": analysis.get("total_folders", 0),
         "analyzed_at": datetime.now(timezone.utc).isoformat(),
         "full_analysis": {
             "repository": repo,
             "analysis": analysis,
-            "tech_stack": detection.get("tech_stack", {}),
+            "tech_stack": tech_stack,
             "architecture": detection.get("architecture", []),
-            "repository_features": detection.get("repository_features", []),
+            "repository_features": detection.get(
+                "repository_features", []
+            ),
             "folders": detection.get("folders", []),
             "docker": detection.get("docker", {}),
             "cicd": detection.get("cicd", {}),
-            "security": detection.get("security", {}),
-            "quality": detection.get("quality", {}),
-            "recommendations": detection.get("recommendations", []),
+            "security": security,
+            "quality": quality,
+            "recommendations": detection.get(
+                "recommendations", []
+            ),
             "ai_summary": detection.get("ai_summary", {}),
             "license": detection.get("license", {}),
             "evidence": detection.get("evidence", {}),
         },
+        "recommendations": detection.get("recommendations", []),
+        "architecture": detection.get("architecture", []),
+        "repository_features": detection.get(
+            "repository_features", []
+        ),
+        "folders": detection.get("folders", []),
+        "docker": detection.get("docker", {}),
+        "cicd": detection.get("cicd", {}),
+        "license": detection.get("license", {}),
+        "quality": quality,
+        "ai_summary": detection.get("ai_summary", {}),
+        "evidence": detection.get("evidence", {}),
     }
 
-    matching_index = next(
-        (
-            index
-            for index, item in enumerate(history)
-            if item.get("url") == repo_url
-            or item.get("repository") == repo["repository"]
-        ),
-        None,
+    existing = (
+        supabase.table("analysis_history")
+        .select("id")
+        .eq("user_id", user_id)
+        .eq("url", repo_url)
+        .limit(1)
+        .execute()
     )
 
-    if matching_index is not None:
-        history[matching_index] = record
+    if existing.data:
+        analysis_id = existing.data[0]["id"]
+
+        response = (
+            supabase.table("analysis_history")
+            .update(record)
+            .eq("id", analysis_id)
+            .eq("user_id", user_id)
+            .execute()
+        )
     else:
-        history.append(record)
+        response = (
+            supabase.table("analysis_history")
+            .insert(record)
+            .execute()
+        )
 
-    _save_history(history)
+    if not response.data:
+        raise RuntimeError("Failed to save analysis history")
 
-    return record
+    saved = response.data[0]
+
+    return {
+        "id": saved["id"],
+        **{
+            key: value
+            for key, value in record.items()
+            if key != "user_id"
+        },
+    }
 
 
-def get_analysis_history():
-    return _load_history()
+def get_analysis_history(user_id):
+    response = (
+        supabase.table("analysis_history")
+        .select("*")
+        .eq("user_id", user_id)
+        .order("analyzed_at", desc=True)
+        .execute()
+    )
+
+    return response.data or []
 
 
-def get_analysis_by_id(analysis_id):
-    history = _load_history()
+def get_analysis_by_id(analysis_id, user_id):
+    response = (
+        supabase.table("analysis_history")
+        .select("*")
+        .eq("id", analysis_id)
+        .eq("user_id", user_id)
+        .limit(1)
+        .execute()
+    )
 
-    for item in history:
-        if item.get("id") == analysis_id:
-            return item
+    if not response.data:
+        return None
 
-    return None
+    return response.data[0]
 
-def clear_analysis_history() -> None:
-    _save_history([])
+
+def clear_analysis_history(user_id):
+    (
+        supabase.table("analysis_history")
+        .delete()
+        .eq("user_id", user_id)
+        .execute()
+    )

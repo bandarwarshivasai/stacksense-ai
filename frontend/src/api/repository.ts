@@ -1,10 +1,29 @@
+import { supabase } from "@/lib/supabase";
+
 const API_BASE = "http://127.0.0.1:8000";
 
+async function getAuthHeaders(): Promise<Record<string, string>> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  if (!session?.access_token) {
+    throw new Error("You must be signed in to continue.");
+  }
+
+  return {
+    Authorization: `Bearer ${session.access_token}`,
+  };
+}
+
 export async function analyzeRepository(repoUrl: string) {
+  const authHeaders = await getAuthHeaders();
+
   const response = await fetch(`${API_BASE}/analyze/`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      ...authHeaders,
     },
     body: JSON.stringify({
       repo_url: repoUrl,
@@ -17,8 +36,15 @@ export async function analyzeRepository(repoUrl: string) {
 
   return await response.json();
 }
+
 export async function getDashboardData() {
-  const response = await fetch(`${API_BASE}/dashboard/`);
+  const authHeaders = await getAuthHeaders();
+
+  const response = await fetch(`${API_BASE}/dashboard/`, {
+    headers: {
+      ...authHeaders,
+    },
+  });
 
   if (!response.ok) {
     throw new Error("Failed to load dashboard data");
@@ -26,8 +52,15 @@ export async function getDashboardData() {
 
   return await response.json();
 }
+
 export async function getAnalysisById(repoId: string) {
-  const response = await fetch(`${API_BASE}/dashboard/${repoId}`);
+  const authHeaders = await getAuthHeaders();
+
+  const response = await fetch(`${API_BASE}/dashboard/${repoId}`, {
+    headers: {
+      ...authHeaders,
+    },
+  });
 
   if (!response.ok) {
     if (response.status === 404) {
@@ -47,9 +80,19 @@ export async function getAnalysisById(repoId: string) {
 
   return fullAnalysis ?? null;
 }
-export async function generateDocumentation(analysisId: string) {
+
+export async function generateDocumentation(
+  analysisId: string
+) {
+  const authHeaders = await getAuthHeaders();
+
   const response = await fetch(
-    `http://127.0.0.1:8000/documentation/${analysisId}`
+    `${API_BASE}/documentation/${analysisId}`,
+    {
+      headers: {
+        ...authHeaders,
+      },
+    }
   );
 
   if (!response.ok) {
@@ -58,17 +101,22 @@ export async function generateDocumentation(analysisId: string) {
 
   return response.json();
 }
+
 export async function askRepositoryAI(
   repoPath: string,
   question: string
 ) {
+  const authHeaders = await getAuthHeaders();
+
   const repositoryKey =
-    repoPath.split(/[\\/]/).filter(Boolean).pop() || "repository";
+    repoPath.split(/[\\/]/).filter(Boolean).pop() ||
+    "repository";
 
   const response = await fetch(`${API_BASE}/chat/`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      ...authHeaders,
     },
     body: JSON.stringify({
       repo_path: repoPath,
@@ -87,8 +135,18 @@ export async function askRepositoryAI(
 
   return await response.json();
 }
+
 export async function getConversations() {
-  const response = await fetch(`${API_BASE}/conversations/`);
+  const authHeaders = await getAuthHeaders();
+
+  const response = await fetch(
+    `${API_BASE}/conversations/`,
+    {
+      headers: {
+        ...authHeaders,
+      },
+    }
+  );
 
   if (!response.ok) {
     throw new Error("Failed to load conversations");
@@ -101,12 +159,15 @@ export async function pinConversation(
   conversationId: string,
   pinned: boolean
 ) {
+  const authHeaders = await getAuthHeaders();
+
   const response = await fetch(
     `${API_BASE}/conversations/${conversationId}/pin`,
     {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
+        ...authHeaders,
       },
       body: JSON.stringify({
         pinned,
@@ -120,9 +181,19 @@ export async function pinConversation(
 
   return await response.json();
 }
-export async function getConversation(conversationId: string) {
+
+export async function getConversation(
+  conversationId: string
+) {
+  const authHeaders = await getAuthHeaders();
+
   const response = await fetch(
-    `${API_BASE}/conversations/${conversationId}`
+    `${API_BASE}/conversations/${conversationId}`,
+    {
+      headers: {
+        ...authHeaders,
+      },
+    }
   );
 
   if (!response.ok) {
@@ -131,17 +202,21 @@ export async function getConversation(conversationId: string) {
 
   return await response.json();
 }
+
 export async function addConversationMessage(
   conversationId: string,
   role: "user" | "assistant",
   content: string
 ) {
+  const authHeaders = await getAuthHeaders();
+
   const response = await fetch(
     `${API_BASE}/conversations/${conversationId}/messages`,
     {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...authHeaders,
       },
       body: JSON.stringify({
         role,
@@ -151,22 +226,28 @@ export async function addConversationMessage(
   );
 
   if (!response.ok) {
-    throw new Error("Failed to save conversation message");
+    throw new Error(
+      "Failed to save conversation message"
+    );
   }
 
   return await response.json();
 }
+
 export async function createConversation(
   repoPath: string,
   repositoryKey: string,
   title: string = "New chat"
 ) {
+  const authHeaders = await getAuthHeaders();
+
   const response = await fetch(
     `${API_BASE}/conversations/`,
     {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...authHeaders,
       },
       body: JSON.stringify({
         repo_path: repoPath,
@@ -187,12 +268,15 @@ export async function updateConversationTitle(
   conversationId: string,
   title: string
 ) {
+  const authHeaders = await getAuthHeaders();
+
   const response = await fetch(
     `${API_BASE}/conversations/${conversationId}/title`,
     {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
+        ...authHeaders,
       },
       body: JSON.stringify({
         title,
@@ -201,18 +285,26 @@ export async function updateConversationTitle(
   );
 
   if (!response.ok) {
-    throw new Error("Failed to update conversation title");
+    throw new Error(
+      "Failed to update conversation title"
+    );
   }
 
   return await response.json();
 }
+
 export async function deleteConversation(
   conversationId: string
 ) {
+  const authHeaders = await getAuthHeaders();
+
   const response = await fetch(
     `${API_BASE}/conversations/${conversationId}`,
     {
       method: "DELETE",
+      headers: {
+        ...authHeaders,
+      },
     }
   );
 
