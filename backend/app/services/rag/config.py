@@ -13,7 +13,7 @@ EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 EMBEDDING_DIMENSION = 384
 
 # Number of repository chunks processed per local embedding batch.
-EMBEDDING_BATCH_SIZE = 32
+EMBEDDING_BATCH_SIZE = 8
 
 
 EXCLUDED_DIRECTORIES = {
