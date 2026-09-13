@@ -1,8 +1,9 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.services.rag.rag_service import RAGService
 from app.services.github_service import clone_repository
+from app.api.dependencies import get_current_user
 
 
 router = APIRouter(
@@ -22,7 +23,10 @@ rag_service = None
 
 
 @router.post("/")
-def chat(request: ChatRequest):
+def chat(
+    request: ChatRequest,
+    current_user: dict = Depends(get_current_user),
+):
     global rag_service
 
     if rag_service is None:
