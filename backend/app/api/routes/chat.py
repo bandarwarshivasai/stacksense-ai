@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from app.services.rag.rag_service import RAGService
+from app.services.github_service import clone_repository
 
 
 router = APIRouter(
@@ -12,6 +13,7 @@ router = APIRouter(
 
 class ChatRequest(BaseModel):
     repo_path: str
+    repo_url: str
     repository_key: str
     question: str
 
@@ -27,8 +29,10 @@ def chat(request: ChatRequest):
         rag_service = RAGService()
     
     try:
+        repo = clone_repository(request.repo_url)
+
         result = rag_service.ask(
-            repo_path=request.repo_path,
+            repo_path=repo["path"],
             repository_key=request.repository_key,
             question=request.question,
         )

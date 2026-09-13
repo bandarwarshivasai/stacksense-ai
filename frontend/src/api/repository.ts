@@ -104,8 +104,10 @@ export async function generateDocumentation(
 
 export async function askRepositoryAI(
   repoPath: string,
+  repoUrl: string,
   question: string
-) {
+)
+{
   const authHeaders = await getAuthHeaders();
 
   const repositoryKey =
@@ -119,10 +121,11 @@ export async function askRepositoryAI(
       ...authHeaders,
     },
     body: JSON.stringify({
-      repo_path: repoPath,
-      repository_key: repositoryKey,
-      question,
-    }),
+  repo_path: repoPath,
+  repo_url: repoUrl,
+  repository_key: repositoryKey,
+  question,
+}),
   });
 
   if (!response.ok) {

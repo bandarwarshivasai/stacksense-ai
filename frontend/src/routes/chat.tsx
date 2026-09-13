@@ -264,9 +264,10 @@ function Chat() {
           }
 
           const result = await askRepositoryAI(
-            repo,
-            value
-          );
+          repo,
+          selectedRepo.url,
+          value
+        );
 
         setMessages((m) => [
           ...m,
@@ -333,9 +334,10 @@ function Chat() {
       }
 
       const result = await askRepositoryAI(
-        repo,
-        value,
-      );
+      repo,
+      selectedRepo.url,
+      value,
+    );
 
       setMessages((messages) =>
         messages.map((message) =>
