@@ -519,6 +519,52 @@ class RetrievalService:
 
             return max(-0.30, min(0.60, score))
 
+        if intent == "general":
+            score = 0.0
+
+            if is_readme:
+                if path in {
+                    "readme",
+                    "readme.md",
+                    "readme.txt",
+                    "readme.mdx",
+                }:
+                    score += 0.70
+                else:
+                    score += 0.20
+
+            if is_source:
+                score += 0.30
+
+            if is_code:
+                score += 0.15
+
+            if chunk_type == "configuration":
+                score += 0.05
+
+            # Repository metadata is weak evidence for
+            # general questions about repository purpose.
+            metadata_files = {
+                "license",
+                ".gitignore",
+                ".gitattributes",
+                ".npmrc",
+            }
+
+            if path in metadata_files:
+                score -= 0.40
+
+            if (
+                path.startswith(".github/")
+                and (
+                    "security" in path
+                    or "contributing" in path
+                )
+            ):
+                score -= 0.30
+
+            return max(-0.50, min(0.70, score))
+
         return 0.15 if is_code else 0.0
 
     # ============================================================
