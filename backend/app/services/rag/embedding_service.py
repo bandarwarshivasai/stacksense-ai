@@ -1,5 +1,3 @@
-
-
 from app.services.rag.config import (
     EMBEDDING_MODEL,
     EMBEDDING_DIMENSION,
@@ -10,25 +8,28 @@ class EmbeddingService:
     """
     Local embedding service for StackSense AI RAG.
 
-    Repository chunks and user questions are converted into
-    vectors locally. ChromaDB stores the repository vectors
-    and performs semantic similarity search.
+    Uses ChromaDB's ONNX implementation of
+    all-MiniLM-L6-v2 instead of SentenceTransformers/PyTorch.
 
-    Gemini is NOT used for embeddings.
-    Gemini is reserved for final grounded answer generation.
+    This keeps the same 384-dimensional embedding model
+    while using a much lighter runtime for deployment.
     """
 
     def __init__(self):
-        from sentence_transformers import SentenceTransformer
+        from chromadb.utils.embedding_functions import (
+            ONNXMiniLM_L6_V2,
+        )
+
         print(
             f"Loading embedding model: {EMBEDDING_MODEL}"
         )
 
-        self.model = SentenceTransformer(
-            EMBEDDING_MODEL
-        )
+        self.model = ONNXMiniLM_L6_V2()
 
-        dimension = self.model.get_embedding_dimension()
+        # Verify the expected embedding dimension.
+        test_embedding = self.model(["StackSense AI"])
+
+        dimension = len(test_embedding[0])
 
         if dimension != EMBEDDING_DIMENSION:
             raise RuntimeError(
@@ -68,15 +69,14 @@ class EmbeddingService:
 
             cleaned_texts.append(text)
 
-        embeddings = self.model.encode(
-            cleaned_texts,
-            batch_size=32,
-            show_progress_bar=False,
-            normalize_embeddings=True,
-            convert_to_numpy=True,
+        embeddings = self.model(
+            cleaned_texts
         )
 
-        return embeddings.tolist()
+        return [
+            list(embedding)
+            for embedding in embeddings
+        ]
 
     # ============================================================
     # QUERY EMBEDDING
@@ -89,9 +89,8 @@ class EmbeddingService:
         """
         Generate an embedding for a user's question.
 
-        The same embedding model is used for documents and
-        queries so that both vectors exist in the same semantic
-        vector space.
+        Uses the same all-MiniLM-L6-v2 model as
+        repository document embeddings.
         """
 
         if not question or not question.strip():
@@ -99,10 +98,8 @@ class EmbeddingService:
                 "Question cannot be empty."
             )
 
-        embedding = self.model.encode(
-            question,
-            normalize_embeddings=True,
-            convert_to_numpy=True,
-        )
+        embedding = self.model(
+            [question]
+        )[0]
 
-        return embedding.tolist()
+        return list(embedding)
