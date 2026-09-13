@@ -1,4 +1,5 @@
 import os
+import time
 
 from dotenv import load_dotenv
 from google import genai
@@ -206,10 +207,26 @@ this question reliably."
 
         prompt = self.build_prompt(context)
 
-        response = self.client.models.generate_content(
-            model=self.MODEL_NAME,
-            contents=prompt,
-        )
+        max_attempts = 3
+
+        for attempt in range(max_attempts):
+            try:
+                response = self.client.models.generate_content(
+                    model=self.MODEL_NAME,
+                    contents=prompt,
+                )
+                break
+
+            except Exception as error:
+                if attempt == max_attempts - 1:
+                    raise
+
+                print(
+                    f"Gemini request failed (attempt {attempt + 1}/{max_attempts}). "
+                    f"Retrying in 2 seconds..."
+                )
+
+                time.sleep(2)
 
         if not response.text:
             raise RuntimeError(
