@@ -1,4 +1,4 @@
-from sentence_transformers import SentenceTransformer
+
 
 from app.services.rag.config import (
     EMBEDDING_MODEL,
@@ -19,6 +19,7 @@ class EmbeddingService:
     """
 
     def __init__(self):
+        from sentence_transformers import SentenceTransformer
         print(
             f"Loading embedding model: {EMBEDDING_MODEL}"
         )
