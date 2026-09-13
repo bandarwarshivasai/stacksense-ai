@@ -74,7 +74,7 @@ class EmbeddingService:
         )
 
         return [
-            list(embedding)
+            [float(value) for value in embedding]
             for embedding in embeddings
         ]
 
@@ -102,4 +102,4 @@ class EmbeddingService:
             [question]
         )[0]
 
-        return list(embedding)
+        return [float(value) for value in embedding]
