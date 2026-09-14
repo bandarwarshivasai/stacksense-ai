@@ -94,70 +94,6 @@ type Activity = {
   when: string;
 };
 
-type ProfilePreferences = {
-  title: string;
-  location: string;
-  website: string;
-  githubUsername: string;
-};
-
-/* ============================================================
-   STORAGE
-============================================================ */
-
-const PROFILE_PREFERENCES_KEY = "stacksense.profile.preferences";
-
-const DEFAULT_PROFILE_PREFERENCES: ProfilePreferences = {
-  title: "Senior Frontend Engineer",
-  location: "Kompally",
-  website: "shiva.dev",
-  githubUsername: "janedoe",
-};
-
-function readProfilePreferences(
-  userId?: string
-): ProfilePreferences {
-  try {
-    const key = userId
-      ? `${PROFILE_PREFERENCES_KEY}.${userId}`
-      : PROFILE_PREFERENCES_KEY;
-
-    const raw = localStorage.getItem(key);
-
-    if (!raw) {
-      return DEFAULT_PROFILE_PREFERENCES;
-    }
-
-    const parsed =
-      JSON.parse(raw) as Partial<ProfilePreferences>;
-
-    return {
-      ...DEFAULT_PROFILE_PREFERENCES,
-      ...parsed,
-    };
-  } catch {
-    return DEFAULT_PROFILE_PREFERENCES;
-  }
-}
-
-function saveProfilePreferences(
-  preferences: ProfilePreferences,
-  userId?: string
-) {
-  try {
-    const key = userId
-      ? `${PROFILE_PREFERENCES_KEY}.${userId}`
-      : PROFILE_PREFERENCES_KEY;
-
-    localStorage.setItem(
-      key,
-      JSON.stringify(preferences)
-    );
-  } catch {
-    /* localStorage unavailable */
-  }
-}
-
 /* ============================================================
    PROFILE
 ============================================================ */
@@ -195,36 +131,9 @@ function Profile() {
     name,
     setName,
   ] = useState(
-    user?.name ?? "Jane Doe"
-  );
+  user?.name ?? "StackSense User"
+);
 
-  const [
-    title,
-    setTitle,
-  ] = useState(
-    DEFAULT_PROFILE_PREFERENCES.title
-  );
-
-  const [
-    location,
-    setLocation,
-  ] = useState(
-    DEFAULT_PROFILE_PREFERENCES.location
-  );
-
-  const [
-    website,
-    setWebsite,
-  ] = useState(
-    DEFAULT_PROFILE_PREFERENCES.website
-  );
-
-  const [
-    githubUsername,
-    setGithubUsername,
-  ] = useState(
-    DEFAULT_PROFILE_PREFERENCES.githubUsername
-  );
 
   const [
     avatar,
@@ -244,63 +153,14 @@ function Profile() {
   ] = useState(false);
 
   const [
-    draft,
-    setDraft,
-  ] = useState({
-    name:
-      user?.name ?? "Jane Doe",
-    title:
-      DEFAULT_PROFILE_PREFERENCES.title,
-    location:
-      DEFAULT_PROFILE_PREFERENCES.location,
-    website:
-      DEFAULT_PROFILE_PREFERENCES.website,
-    githubUsername:
-      DEFAULT_PROFILE_PREFERENCES.githubUsername,
-  });
+  draft,
+  setDraft,
+] = useState({
+  name,
+});
 
   const fileRef =
     useRef<HTMLInputElement>(null);
-
-  /* ==========================================================
-     LOAD PROFILE PREFERENCES
-  ========================================================== */
-
-  useEffect(() => {
-    const preferences =
-      readProfilePreferences(
-        user?.id
-      );
-
-    setTitle(
-      preferences.title
-    );
-
-    setLocation(
-      preferences.location
-    );
-
-    setWebsite(
-      preferences.website
-    );
-
-    setGithubUsername(
-      preferences.githubUsername
-    );
-
-    setDraft({
-      name:
-        user?.name ?? "Jane Doe",
-      title:
-        preferences.title,
-      location:
-        preferences.location,
-      website:
-        preferences.website,
-      githubUsername:
-        preferences.githubUsername,
-    });
-  }, [user?.id]);
 
   /* ==========================================================
      LOAD REAL PROFILE DATA
@@ -334,28 +194,6 @@ function Profile() {
   }, []);
 
   /* ==========================================================
-     REFRESH PROFILE WHEN WINDOW BECOMES ACTIVE
-  ========================================================== */
-
-  useEffect(() => {
-    const handleFocus = () => {
-      loadProfile();
-    };
-
-    window.addEventListener(
-      "focus",
-      handleFocus
-    );
-
-    return () => {
-      window.removeEventListener(
-        "focus",
-        handleFocus
-      );
-    };
-  }, []);
-
-  /* ==========================================================
      SYNC AUTH USER
   ========================================================== */
 
@@ -377,16 +215,12 @@ function Profile() {
   ========================================================== */
 
   const openEdit = () => {
-    setDraft({
-      name,
-      title,
-      location,
-      website,
-      githubUsername,
-    });
+  setDraft({
+    name,
+  });
 
-    setOpen(true);
-  };
+  setOpen(true);
+};
 
   const save = async () => {
     if (!draft.name.trim()) {
@@ -404,43 +238,10 @@ function Profile() {
         name: draft.name.trim(),
       });
 
-      const updatedPreferences: ProfilePreferences = {
-        title:
-          draft.title.trim(),
-        location:
-          draft.location.trim(),
-        website:
-          draft.website.trim(),
-        githubUsername:
-          draft.githubUsername
-            .trim()
-            .replace(/^@/, ""),
-      };
-
-      saveProfilePreferences(
-        updatedPreferences,
-        user?.id
-      );
-
       setName(
         draft.name.trim()
       );
 
-      setTitle(
-        updatedPreferences.title
-      );
-
-      setLocation(
-        updatedPreferences.location
-      );
-
-      setWebsite(
-        updatedPreferences.website
-      );
-
-      setGithubUsername(
-        updatedPreferences.githubUsername
-      );
 
       setOpen(false);
 
@@ -508,7 +309,6 @@ function Profile() {
       (part: string) =>
         part[0]
     )
-    .filter(Boolean)
     .slice(0, 2)
     .join("")
     .toUpperCase();
@@ -531,16 +331,12 @@ function Profile() {
 
   const perfectScoreCount =
     realRepos.filter(
-      (repo) =>
-        repo.score >= 90
+      (repo) => repo.score >= 90
     ).length;
 
   const securityFindingCount =
     realRepos.reduce(
-      (
-        total,
-        repo
-      ) => {
+      (total, repo) => {
         const security =
           repo.security ?? {};
 
@@ -568,15 +364,6 @@ function Profile() {
       0
     );
 
-  /*
-   * These achievements are based on actual repository
-   * analysis data instead of hardcoded 4/6 values.
-   *
-   * Architecture/documentation currently use the number
-   * of analyzed repositories because the profile endpoint
-   * does not yet expose separate architecture/documentation
-   * counters.
-   */
   const architectureCount =
     realRepos.length;
 
@@ -588,43 +375,37 @@ function Profile() {
       id: "first-analysis",
       title: "First Analysis",
       desc: "Analyzed your first repository",
-      earned:
-        repositoryCount >= 1,
+      earned: repositoryCount >= 1,
     },
     {
       id: "security-sentinel",
       title: "Security Sentinel",
       desc: "Resolved 25 security findings",
-      earned:
-        securityFindingCount >= 25,
+      earned: securityFindingCount >= 25,
     },
     {
       id: "conversationalist",
       title: "Conversationalist",
       desc: "1,000 AI queries sent",
-      earned:
-        aiQueryCount >= 1000,
+      earned: aiQueryCount >= 1000,
     },
     {
       id: "architect",
       title: "Architect",
       desc: "Mapped 10 architectures",
-      earned:
-        architectureCount >= 10,
+      earned: architectureCount >= 10,
     },
     {
       id: "documentarian",
       title: "Documentarian",
       desc: "Generated 50 documents",
-      earned:
-        documentationCount >= 50,
+      earned: documentationCount >= 50,
     },
     {
       id: "perfect-score",
       title: "Perfect Score",
       desc: "Reach an A+ on 5 repositories",
-      earned:
-        perfectScoreCount >= 5,
+      earned: perfectScoreCount >= 5,
     },
   ];
 
@@ -642,26 +423,18 @@ function Profile() {
     [...realRepos]
       .sort(
         (a, b) =>
-          new Date(
-            b.analyzed_at
-          ).getTime() -
-          new Date(
-            a.analyzed_at
-          ).getTime()
+          new Date(b.analyzed_at).getTime() -
+          new Date(a.analyzed_at).getTime()
       )
       .slice(0, 5)
       .map(
         (repo) => ({
-          id:
-            `analysis-${repo.id}`,
-          title:
-            "Analysis completed",
-          detail:
-            `${repo.repository} scored ${repo.score} (${repo.grade})`,
-          when:
-            formatRelativeTime(
-              repo.analyzed_at
-            ),
+          id: `analysis-${repo.id}`,
+          title: "Analysis completed",
+          detail: `${repo.repository} scored ${repo.score} (${repo.grade})`,
+          when: formatRelativeTime(
+            repo.analyzed_at
+          ),
         })
       );
 
@@ -683,7 +456,6 @@ function Profile() {
               <div className="relative shrink-0">
 
                 <button
-                  type="button"
                   onClick={() =>
                     fileRef.current?.click()
                   }
@@ -722,27 +494,9 @@ function Profile() {
                 </h1>
 
                 <p className="text-muted-foreground">
-                  {title}
+                   StackSense AI User
                 </p>
 
-                <div className="flex flex-wrap gap-x-4 gap-y-2 mt-3 text-sm text-muted-foreground">
-
-                  <span className="flex items-center gap-1">
-                    <Github className="w-4 h-4" />
-                    @{githubUsername}
-                  </span>
-
-                  <span className="flex items-center gap-1">
-                    <MapPin className="w-4 h-4" />
-                    {location}
-                  </span>
-
-                  <span className="flex items-center gap-1">
-                    <LinkIcon className="w-4 h-4" />
-                    {website}
-                  </span>
-
-                </div>
 
               </div>
 
@@ -774,17 +528,10 @@ function Profile() {
                   <div className="space-y-3">
 
                     {(
-                      [
-                        ["Full name", "name"],
-                        ["Title", "title"],
-                        ["Location", "location"],
-                        ["Website", "website"],
                         [
-                          "GitHub username",
-                          "githubUsername",
-                        ],
-                      ] as const
-                    ).map(
+                          ["Full name", "name"],
+                        ] as const
+                      ).map(
                       ([label, key]) => (
                         <div
                           key={key}
@@ -798,9 +545,7 @@ function Profile() {
 
                           <Input
                             id={`field-${key}`}
-                            value={
-                              draft[key]
-                            }
+                            value={draft[key]}
                             onChange={(e) =>
                               setDraft(
                                 (current) => ({
