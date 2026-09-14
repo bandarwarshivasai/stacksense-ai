@@ -20,6 +20,7 @@ import type { AnalyzedRepo } from "@/lib/analysis-data";
 import { getDashboardData, generateDocumentation } from "@/api/repository";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [
@@ -45,6 +46,8 @@ const tooltipItemStyle = { color: "var(--popover-foreground)" } as const;
 const tooltipLabelStyle = { color: "var(--muted-foreground)" } as const;
 
 function Dashboard() {
+  const { user } = useAuth();
+  console.log("LOGGED IN USER:", user);
   const [query, setQuery] = useState("");
   const [risk, setRisk] = useState("all");
   const [sort, setSort] = useState("score");
@@ -1099,13 +1102,14 @@ if (error) {
     </AppShell>
   );
 }
+
 return (
   <AppShell>
     <div className="space-y-8">
       <FadeIn className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-            Welcome back, Jane 👋
+            Welcome back, {user?.name ?? "User"} 👋
           </h1>
           <p className="text-muted-foreground mt-1 text-sm sm:text-base">
             Repository intelligence across your workspace.
